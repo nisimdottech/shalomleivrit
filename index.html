@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f2e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>שָׁלוֹם לְעִבְרִית</title>
+<style>
+  :root {
+    --bg: #f7f2e7; --paper: #fffdf8; --ink: #2b2d42; --soft: #8a8fa3; --line: #e5dccb;
+    --accent: #2f7d76; --accent-soft: #dcefeb; --warm: #e08a4f; --warm-soft: #fbe7d7;
+    --good: #4f9d69; --good-soft: #dff0e3;
+    --white: #fff; --tint: rgba(255,255,255,.4); --onAccent: #fff; --text2: #4a4d63; --mid: #fff6d6; --warnInk: #a5512a;
+    --z: 1;
+    --he: Arial, "Arial Hebrew", "Noto Sans Hebrew", "Segoe UI", sans-serif;
+    /* real book faces: Windows (David, Frank Ruehl), Mac/iOS (New Peninim, Times), Android/Linux (Noto Serif Hebrew, Culmus) */
+    --book: "David CLM", David, "Frank Ruehl CLM", FrankRuehl, "New Peninim MT", "Noto Serif Hebrew", "Times New Roman", serif;
+    --read: var(--book); --readW: 400;
+  }
+  html[data-font="pc"] { --read: var(--he); --readW: 700; }
+  /* dark: warm off-white text on soft charcoal, like reading at night; never pure black/white */
+  html[data-theme="dark"] {
+    --bg: #1e2127; --paper: #282c34; --ink: #ece6d8; --soft: #9da3b3; --line: #3b414c;
+    --accent: #6cbdb3; --accent-soft: #24403d; --warm: #eba574; --warm-soft: #4b3526;
+    --good: #74c38d; --good-soft: #233d2c;
+    --white: #30353e; --tint: rgba(255,255,255,.03); --onAccent: #10221f; --text2: #c9c4b8; --mid: #4a4428; --warnInk: #f0aa7c;
+    color-scheme: dark;
+  }
+  .stage, .guide { zoom: var(--z); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--read); background: var(--bg); color: var(--ink);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    touch-action: manipulation; overscroll-behavior: none;
+  }
+  button { font-family: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+  .screen { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column;
+    padding: max(10px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  .screen.active { display: flex; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; gap: 12px; min-height: 64px; width: 100%; max-width: 960px; margin: 0 auto; }
+  .top .title { font-size: 26px; font-weight: 700; flex: 1; }
+  .round { width: 58px; height: 58px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--line); background: var(--paper);
+    font-size: 26px; display: grid; place-items: center; padding: 0; }
+  .round:active { transform: scale(.94); }
+  .dots { display: flex; gap: 7px; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; background: var(--line); }
+  .dots i.done { background: var(--accent); }
+  .dots i.now { background: var(--warm); }
+
+  /* spoken instruction line */
+  .guide { display: flex; align-items: center; gap: 12px; margin: 6px auto 0; background: var(--paper); border: 2px solid var(--line);
+    border-radius: 999px; padding: 8px 22px 8px 10px; font-size: clamp(19px, 4.4vw, 26px); font-weight: 600; max-width: 96%; text-align: right; }
+  .guide::after { content: "🔊"; font-size: .9em; opacity: .7; }
+
+  .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+    width: 100%; max-width: 960px; margin: 0 auto; padding: 14px 0; }
+
+  .speaking { animation: glow 1s ease-in-out infinite alternate; }
+  .mute { position: relative; }
+  .mute::before { content: "🔇"; position: absolute; top: -10px; left: -10px; font-size: 26px; line-height: 1; background: var(--white); border-radius: 50%; padding: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15); animation: rise .2s ease both; z-index: 2; }
+  @keyframes glow { from { box-shadow: 0 0 0 0 rgba(224,138,79,.0); } to { box-shadow: 0 0 0 8px rgba(224,138,79,.35); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes nudge { 0%,100% { transform: translateX(0); } 30% { transform: translateX(-6px); } 70% { transform: translateX(6px); } }
+
+  /* home */
+  .menu { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 880px; }
+  .lvl { border: 2px solid var(--line); border-radius: 26px; padding: 10px 12px 12px; background: var(--tint); }
+  .lvl.now { border-color: var(--accent); background: var(--accent-soft); }
+  .lvl.later { opacity: .55; }
+  .lvlHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 2px 4px 10px; }
+  .lvlNum { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: var(--paper); border: 2px solid var(--line);
+    display: grid; place-items: center; font-size: 22px; font-weight: 700; color: var(--accent); }
+  .lvl.now .lvlNum { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
+  .lvlName { flex: 1 1 150px; display: flex; flex-direction: column; }
+  .lvlName b { font-size: clamp(22px, 5vw, 28px); }
+  .lvlName small { font-size: clamp(16px, 3.6vw, 19px); color: var(--soft); }
+  .here { font-size: 17px; font-weight: 700; color: var(--onAccent); background: var(--accent); border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
+  .bar { display: block; width: 70px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; flex-shrink: 0; }
+  .bar i { display: block; height: 100%; background: var(--good); }
+  .acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px; }
+  .act { display: flex; align-items: center; gap: 14px; background: var(--paper); border: 2px solid var(--line); border-radius: 20px;
+    padding: 10px 14px; text-align: right; min-height: 84px; }
+  .act:active { transform: scale(.98); background: var(--accent-soft); }
+  .act .big { font-size: clamp(30px, 6.5vw, 40px); line-height: 1.3; color: var(--accent); font-weight: 700; white-space: nowrap; min-width: 92px; text-align: center; }
+  .act .txt { display: flex; flex-direction: column; gap: 2px; }
+  .act .txt b { font-size: clamp(20px, 4.4vw, 24px); }
+  .act .txt small { font-size: clamp(16px, 3.5vw, 18px); color: var(--soft); line-height: 1.45; }
+  .brand { flex: 1; display: flex; align-items: center; gap: 14px; padding: 6px 0; }
+  .brandMark { position: relative; width: 62px; height: 62px; flex-shrink: 0; border-radius: 18px; background: var(--paper); border: 2px solid var(--line);
+    display: grid; place-items: center; font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1; padding-bottom: 6px;
+    box-shadow: 0 3px 0 var(--line); transform: rotate(-4deg); }
+  .brandMark i { position: absolute; bottom: 7px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--warm); }
+  .brandText h1 { margin: 0; font-size: clamp(28px, 6.6vw, 38px); font-weight: 800; line-height: 1.15; letter-spacing: .01em; }
+  .brandText h1 .b2 { color: var(--accent); position: relative; white-space: nowrap; }
+  .brandText h1 .b2::after { content: ""; position: absolute; right: 0; left: 0; bottom: -3px; height: 6px; border-radius: 3px; background: var(--warm-soft); z-index: -1; }
+  .brandSub { font-size: clamp(15px, 3.4vw, 18px); color: var(--soft); font-weight: 600; margin-top: 2px; }
+  .parentHint { font-size: 14px; color: var(--soft); text-align: center; max-width: 560px; margin: 0 auto; line-height: 1.5; }
+  #parentBtn { position: relative; overflow: hidden; width: auto; border-radius: 999px; padding: 0 16px; gap: 6px; display: flex; font-size: 18px; font-weight: 700; color: var(--soft); }
+  #parentBtn span { font-size: 22px; }
+  .holdTip { position: fixed;background: var(--ink); color: var(--bg); font-size: 16px; padding: 6px 12px; border-radius: 10px; z-index: 5; animation: rise .2s ease both; }
+  #parentBtn.holding { box-shadow: inset 0 0 0 30px var(--accent-soft); transition: box-shadow 1.4s linear; }
+
+  /* letters board */
+  .focus { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 40px); background: var(--paper);
+    border: 2px solid var(--line); border-radius: 28px; padding: 10px 26px; min-height: 150px; width: 100%; max-width: 720px; }
+  .focus .big { font-size: clamp(90px, 20vw, 140px); font-weight: 700; line-height: 1.15; border-radius: 20px; padding: 0 14px; background: none; border: none; }
+  .focus .info { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .focus .lname { font-size: clamp(28px, 6vw, 40px); font-weight: 700; color: var(--accent); background: none; border: none; border-radius: 14px; padding: 2px 10px; }
+  .exWord { display: flex; align-items: center; gap: 10px; font-size: clamp(30px, 6.5vw, 44px); font-weight: 700; background: none; border: none; border-radius: 14px; padding: 2px 10px; }
+  .exWord .pic { font-size: 1.2em; }
+  .hl { color: var(--warm); }
+  .lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(58px, 12vw, 78px), 1fr)); gap: 10px; width: 100%; max-width: 900px; }
+  .ltile { aspect-ratio: 1; background: var(--paper); border: 2px solid var(--line); border-radius: 18px; font-size: clamp(32px, 7vw, 46px); font-weight: 700; padding: 0; }
+  .ltile.off { opacity: .4; }
+  .ltile.on { border-color: var(--accent); background: var(--accent-soft); }
+  .ltile:active { transform: scale(.94); }
+  .rowLabel { grid-column: 1 / -1; font-size: 18px; color: var(--soft); margin-top: 6px; }
+
+  /* mixer */
+  .mixShow { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .combo { font-size: clamp(120px, 28vw, 200px); font-weight: 700; line-height: 1.2; background: var(--paper); border: 2px solid var(--line);
+    border-radius: 34px; min-width: clamp(170px, 40vw, 260px); padding: 0 20px; }
+  .vname { font-size: clamp(24px, 5vw, 32px); font-weight: 700; color: var(--accent); background: none; border: none; border-radius: 14px; padding: 4px 14px; min-height: 48px; }
+  .vrow, .lrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; }
+  .vbtn { min-width: clamp(64px, 13vw, 88px); height: clamp(76px, 15vw, 100px); background: var(--paper); border: 2px solid var(--line); border-radius: 20px;
+    font-size: clamp(40px, 8.5vw, 58px); font-weight: 700; padding: 0 8px; }
+  .vbtn.on { border-color: var(--warm); background: var(--warm-soft); }
+  .lbtn { width: clamp(50px, 10vw, 64px); height: clamp(50px, 10vw, 64px); background: var(--paper); border: 2px solid var(--line); border-radius: 14px;
+    font-size: clamp(26px, 5.5vw, 36px); font-weight: 700; padding: 0; }
+  .lbtn.on { border-color: var(--accent); background: var(--accent-soft); }
+  .vbtn.off:not(.on), .lbtn.off:not(.on) { opacity: .5; }
+
+  /* listen */
+  .playBig { width: 110px; height: 110px; border-radius: 50%; border: none; background: var(--accent); color: var(--onAccent); font-size: 48px; }
+  .playBig:active { transform: scale(.95); }
+  .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 3vw, 24px); }
+  .opt { width: clamp(108px, 27vw, 190px); height: clamp(120px, 30vw, 200px); background: var(--paper); border: 3px solid var(--line); border-radius: 28px;
+    font-size: clamp(64px, 15vw, 120px); font-weight: 700; line-height: 1; padding: 0; animation: rise .3s ease both; }
+  .opt:active { transform: scale(.96); }
+  .opt.right { border-color: var(--good); background: var(--good-soft); }
+  .opt.no { opacity: .35; animation: nudge .35s; }
+  .opt.pic { font-weight: 400; }
+
+  /* slow reading */
+  .word { display: flex; justify-content: center; gap: clamp(18px, 5vw, 40px); direction: rtl; font-size: clamp(66px, 15vw, 124px); font-weight: 700; transition: gap .6s ease; flex-wrap: nowrap; }
+  .chip { line-height: 1.35; padding: 0 10px; border-radius: 22px; background: var(--paper); border: 2px solid var(--line); border-bottom-width: 7px; transition: all .4s ease; }
+  .chip.cur { border-color: var(--warm); background: var(--warm-soft); }
+  .chip.read { color: var(--accent); }
+  .word.joined, .sentence.joined, .slots.joined { gap: 0; background: var(--paper); border: 2px solid var(--line); border-radius: 26px; padding: 0 16px; }
+  .sentence.joined { gap: .28em; }
+  .joined .chip { background: none; border-color: transparent; padding: 0; border-radius: 0; color: var(--ink); }
+  .joined.speaking, .joined.heard { border-color: var(--accent); }
+  .sentence { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 3vw, 26px); direction: rtl; font-size: clamp(44px, 9.5vw, 80px); font-weight: 700; transition: gap .6s ease; max-width: 100%; }
+  .sylRow { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 3vw, 22px); font-size: clamp(56px, 12vw, 96px); font-weight: 700; }
+  .picBig { font-size: clamp(90px, 22vw, 150px); line-height: 1.2; background: var(--paper); border: 2px solid var(--line); border-radius: 30px; padding: 4px 26px; }
+  .slots { display: flex; gap: 10px; direction: rtl; transition: gap .6s ease; }
+  .slot { min-width: clamp(84px, 19vw, 130px); height: clamp(90px, 20vw, 130px); border: 3px dashed var(--line); border-radius: 22px; background: var(--tint);
+    font-size: clamp(50px, 11vw, 84px); font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 8px; }
+  .slot.filled { border-style: solid; border-color: var(--accent); background: var(--paper); color: var(--accent); }
+  .slots.joined .slot { border-color: transparent; background: none; min-width: 0; padding: 0; color: var(--ink); }
+  .opt.syl { width: auto; min-width: clamp(96px, 22vw, 150px); height: clamp(96px, 21vw, 136px); padding: 0 12px; font-size: clamp(46px, 10vw, 80px); }
+  .opt.syl.used { visibility: hidden; }
+  .opt.pic.two { font-size: clamp(40px, 9vw, 70px); }
+  .step { margin-right: auto; direction: ltr; unicode-bidi: isolate; font-size: 18px; font-weight: 700; color: var(--soft); }
+  .lessonBtn { display: block; width: 100%; margin-top: 10px; background: var(--accent); color: var(--onAccent); border: none; border-radius: 18px; padding: 12px 16px;
+    font-size: clamp(20px, 4.6vw, 24px); font-weight: 700; }
+  .lessonBtn:active { transform: scale(.98); }
+  .map { display: grid; grid-template-columns: repeat(6, minmax(0, 64px)); gap: 4px; }
+  .map .mh { text-align: center; font-size: 22px; font-weight: 700; color: var(--soft); }
+  .map .mc { text-align: center; font-size: 24px; font-weight: 700; border-radius: 8px; background: var(--white); border: 1px solid var(--line); }
+  .map .mc.good { background: var(--good-soft); border-color: var(--good); }
+  .map .mc.mid { background: var(--mid); }
+  .map .mc.bad { background: var(--warm-soft); border-color: var(--warm); }
+  .pics { display: flex; gap: clamp(12px, 3vw, 24px); justify-content: center; min-height: 10px; }
+  .softBtn { background: var(--paper); border: 2px solid var(--line); border-radius: 22px; padding: 12px 28px; font-size: 26px; font-weight: 700; }
+  .softBtn.main { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
+  .softBtn:active { transform: scale(.97); }
+  .hidden { visibility: hidden; }
+
+  /* end */
+  .endMark { font-size: 110px; color: var(--good); line-height: 1; }
+  .endText { font-size: clamp(30px, 7vw, 44px); font-weight: 700; }
+  .endDots { display: flex; gap: 8px; }
+  .endDots i { width: 18px; height: 18px; border-radius: 50%; background: var(--good); }
+  .endDots i.later { background: var(--warm); opacity: .6; }
+  .endBtns { display: flex; gap: 16px; }
+
+  /* parent area */
+  #parent { -webkit-user-select: text; user-select: text; font-family: var(--he); }
+  .fontSample { font-family: var(--read); font-weight: var(--readW); font-size: 40px; line-height: 1.4; margin: 8px 0; }
+  .pwrap { width: 100%; max-width: 820px; margin: 0 auto; padding-bottom: 40px; font-size: 17px; line-height: 1.5; }
+  .pwrap h3 { margin: 26px 0 8px; font-size: 21px; }
+  .pwrap p { margin: 6px 0; color: var(--text2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tog { min-width: 52px; height: 52px; padding: 0 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); font-size: 24px; font-weight: 700; }
+  .tog.small { font-size: 17px; height: 44px; }
+  .tog.on { border-color: var(--accent); background: var(--accent-soft); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0; }
+  .card { background: var(--paper); border: 2px solid var(--line); border-radius: 18px; padding: 12px 16px; }
+  .recList { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; margin-top: 8px; }
+  .recRow { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px; }
+  .recRow .lab { flex: 1; font-size: 26px; font-weight: 700; }
+  .recRow .lab small { font-size: 15px; font-weight: 400; color: var(--soft); margin-right: 8px; }
+  .recRow .has { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+  .recRow .has.yes { background: var(--good); }
+  .mini { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); font-size: 18px; padding: 0; }
+  .mini.rec { color: #c0392b; }
+  .mini.recording { background: #c0392b; color: #fff; }
+  .note { font-size: 15px; color: var(--soft); }
+  select { font: inherit; font-size: 16px; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--line); background: var(--white); color: var(--ink); max-width: 260px; }
+  .wzLabel { font-size: clamp(90px, 22vw, 160px); font-weight: 700; line-height: 1.2; text-align: center; }
+  .wzLabel.small { font-size: clamp(28px, 6vw, 42px); max-width: 90%; }
+  .wzSub { font-size: 22px; color: var(--soft); min-height: 30px; text-align: center; }
+  .meter { width: min(420px, 80%); height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .06s; }
+  .wzStatus { font-size: 26px; font-weight: 700; min-height: 38px; text-align: center; }
+  .warn { color: var(--warnInk); font-weight: 700; }
+  .auEdit { width: min(640px, 94%); -webkit-user-select: text; user-select: text; }
+  .auEdit.hidden { display: none; }
+  #auInput { font: inherit; font-size: 28px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--white); color: var(--ink); flex: 1; min-width: 220px; -webkit-user-select: text; user-select: text; }
+  input[type=range] { width: 220px; }
+
+  /* everything the child reads uses the reading font (book or computer, set by the parent) */
+  .focus .big, .focus .lname, .exWord, .combo, .vname, .vbtn, .lbtn, .ltile, .opt, .word, .sentence, .sylRow, .slot,
+  .wzLabel, .act .big, .brandMark, .map .mc, .recRow .lab, .guide {
+    font-family: var(--read); font-weight: var(--readW); }
+  .top .title, .lvlName b, .act .txt b, .endText { font-family: var(--read); font-weight: 700; }
+  .brandText h1 { font-family: var(--book); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen active">
+  <div class="top">
+    <div class="brand">
+      <div class="brandMark" aria-hidden="true">א<i></i></div>
+      <div class="brandText">
+        <h1><span>שָׁלוֹם</span> <span class="b2">לְעִבְרִית</span></h1>
+        <div class="brandSub">קוֹרְאִים צַעַד אַחַר צַעַד</div>
+      </div>
+    </div>
+    <button class="round" id="parentBtn" aria-label="הורים"><span>⚙</span>הוֹרִים</button>
+  </div>
+  <div class="stage">
+    <div class="menu" id="freeMenu"></div>
+  </div>
+  <div class="parentHint">להורים: לחיצה ארוכה על ⚙ פותחת הגדרות – אילו אותיות ותנועות כבר נלמדו, והקלטת הצלילים בקול שלכם.</div>
+</section>
+
+<!-- ============ LETTERS BOARD ============ -->
+<section id="board" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title">אוֹתִיּוֹת</div></div>
+  <button class="guide" data-ins="board"></button>
+  <div class="stage">
+    <div class="focus" id="bFocus"></div>
+    <div class="lgrid" id="bGrid"></div>
+  </div>
+</section>
+
+<!-- ============ LETTER + NIKUD ============ -->
+<section id="mixer" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title">אוֹת וְנִקּוּד</div></div>
+  <button class="guide" data-ins="mixer"></button>
+  <div class="stage">
+    <div class="mixShow">
+      <button class="combo" id="mxCombo"></button>
+      <button class="vname" id="mxName"></button>
+    </div>
+    <div class="vrow" id="mxVowels"></div>
+    <div class="lrow" id="mxLetters"></div>
+  </div>
+</section>
+
+<!-- ============ LISTEN & CHOOSE ============ -->
+<section id="listen" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="lsDots"></div></div>
+  <button class="guide" data-ins="listen"></button>
+  <div class="stage">
+    <button class="playBig" id="lsPlay" aria-label="שוב">🔊</button>
+    <div class="choices" id="lsChoices"></div>
+  </div>
+</section>
+
+<!-- ============ SLOW READING ============ -->
+<section id="read" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="rdDots"></div></div>
+  <button class="guide" id="rdGuide"></button>
+  <div class="stage">
+    <div class="word" id="rdWord"></div>
+    <div class="pics" id="rdPics"></div>
+    <button class="softBtn main hidden" id="rdNext">הַבָּא ←</button>
+  </div>
+</section>
+
+<!-- ============ FIRST SOUND ============ -->
+<section id="sound" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="sdDots"></div></div>
+  <button class="guide" data-ins="sound"></button>
+  <div class="stage">
+    <button class="picBig" id="sdPic"></button>
+    <div class="choices" id="sdChoices"></div>
+  </div>
+</section>
+
+<!-- ============ SYLLABLE ROWS ============ -->
+<section id="rows" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="rwDots"></div></div>
+  <button class="guide" data-ins="rows"></button>
+  <div class="stage">
+    <div class="sylRow" id="rwRow"></div>
+    <button class="softBtn main hidden" id="rwNext">הַבָּא ←</button>
+  </div>
+</section>
+
+<!-- ============ BUILD A WORD ============ -->
+<section id="build" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="bdDots"></div></div>
+  <button class="guide" data-ins="build"></button>
+  <div class="stage">
+    <button class="picBig" id="bdPic"></button>
+    <div class="slots" id="bdSlots"></div>
+    <div class="choices" id="bdCards"></div>
+    <button class="softBtn main hidden" id="bdNext">הַבָּא ←</button>
+  </div>
+</section>
+
+<!-- ============ SENTENCE ============ -->
+<section id="sentence" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="stDots"></div></div>
+  <button class="guide" id="stGuide"></button>
+  <div class="stage">
+    <div class="sentence" id="stText"></div>
+    <div class="pics" id="stPics"></div>
+    <button class="softBtn main hidden" id="stNext">הַבָּא ←</button>
+  </div>
+</section>
+
+<!-- ============ END OF ROUND ============ -->
+<section id="end" class="screen">
+  <div class="stage">
+    <div class="endMark">✓</div>
+    <div class="endText">סִיַּמְנוּ! כָּל הַכָּבוֹד</div>
+    <div class="endDots" id="endDots"></div>
+    <div class="endBtns">
+      <button class="softBtn main" id="again">עוֹד סִבּוּב</button>
+      <button class="softBtn home">🏠</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTINUOUS RECORDING ============ -->
+<section id="recwiz" class="screen">
+  <div class="top"><button class="round" id="wzBack" aria-label="חזרה">→</button><div class="title">הקלטה רציפה</div><span class="step" id="wzCount"></span></div>
+  <div class="stage">
+    <div class="wzLabel" id="wzLabel"></div>
+    <div class="wzSub" id="wzSub"></div>
+    <div class="meter"><i id="wzMeter"></i></div>
+    <div class="wzStatus" id="wzStatus"></div>
+    <div class="endBtns">
+      <button class="softBtn" id="wzRedo">↺ שוב</button>
+      <button class="softBtn" id="wzPlay">▶ השמעה</button>
+      <button class="softBtn" id="wzSkip">הבא ←</button>
+    </div>
+    <button class="softBtn main" id="wzPause"></button>
+  </div>
+</section>
+
+<!-- ============ PRONUNCIATION CHECK ============ -->
+<section id="audit" class="screen">
+  <div class="top"><button class="round" id="auBack" aria-label="חזרה">→</button><div class="title">בדיקת הגייה</div><span class="step" id="auCount"></span></div>
+  <div class="stage">
+    <button class="wzLabel" id="auLabel" style="background:none;border:none"></button>
+    <div class="wzSub" id="auSub"></div>
+    <div class="wzStatus" id="auStatus"></div>
+    <div class="endBtns">
+      <button class="softBtn main" id="auGood">👍 נכון</button>
+      <button class="softBtn" id="auAlt">🔄 נוסח אחר</button>
+      <button class="softBtn" id="auBad">👎 אקליט בעצמי</button>
+    </div>
+    <div class="endBtns">
+      <button class="softBtn" id="auPlay">▶ שוב</button>
+      <button class="softBtn" id="auEditBtn">✏️ תיקון</button>
+      <button class="softBtn" id="auPrev">→ הקודם</button>
+    </div>
+    <div class="auEdit hidden" id="auEditBox">
+      <p class="note">כתבו איך לקרוא את זה, בניקוד או בלי (למשל: "כֹּל הַכָּבוֹד", "כול הכבוד"). הילד ימשיך לראות את הכתיב הרגיל.</p>
+      <div class="row">
+        <input type="text" id="auInput" dir="rtl" lang="he">
+        <button class="tog small on" id="auSave">שמירה והשמעה</button>
+        <button class="tog small" id="auClear">ביטול התיקון</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARENTS ============ -->
+<section id="parent" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title">הגדרות להורים</div></div>
+  <div class="pwrap">
+    <h3>איך להשתמש</h3>
+    <div class="card">
+      <p>• עשר דקות ביום, עם מבוגר לידו, עדיפות על תרגול ארוך פעם בשבוע.</p>
+      <p>• הפעילויות מסודרות בשישה שלבים, כמו בכיתה: אותיות ← אות וניקוד ← הברות ← מילים קצרות ← מילים ארוכות ← משפטים. הכפתור "מתחילים" בשלב המסומן מריץ ברצף כמה פעילויות קצרות של השלב (כ-5 דקות), וחוזר קצת גם על השלב הקודם, בלי שהילד צריך לבחור.</p>
+      <p>• בקשו שיקרא בקול <b>לפני</b> שהוא לוחץ. הלחיצה היא כדי לבדוק את עצמו, לא כדי לוותר על הקריאה.</p>
+      <p>• סמנו למטה רק אותיות ותנועות שכבר נלמדו בכיתה. הוסיפו אחת בכל פעם, כשהקודמות כבר ירוקות במפת ההברות.</p>
+      <p>• אם יש תסכול, עברו ל"אות וניקוד" והקשיבו לצלילים יחד.</p>
+    </div>
+
+    <h3>השלב שלו עכשיו</h3>
+    <p>השלב קובע מה ירוץ בכפתור "מתחילים" ואיזה שלב מסומן במסך הבית. השלבים הבאים נשארים פתוחים, אבל חיוורים. הפס הירוק מראה כמה מהפריטים בשלב כבר נקראים טוב (לפחות פעמיים, כמעט בלי טעויות). כשהפס כמעט מלא, אפשר לעבור לשלב הבא.</p>
+    <div class="chips" id="pLevel"></div>
+    <p class="note" id="pLevelNote"></p>
+
+    <h3>מסך הבית</h3>
+    <div class="row" id="pGuided"></div>
+
+    <h3>מראה</h3>
+    <div class="row"><b>צבעים:</b> <span class="chips" id="pTheme"></span></div>
+    <div class="row"><b>גודל:</b> <span class="chips" id="pSize"></span></div>
+
+    <h3>גופן לקריאה</h3>
+    <p>האותיות, ההברות, המילים והמשפטים מוצגים בגופן אמיתי: גופן של ספר (כמו בספרי קריאה), או גופן מחשב רגיל. כדאי לבחור את מה שדומה לחוברות בכיתה.</p>
+    <div class="row" id="pFont"></div>
+    <div class="card fontSample">אַבָּא קוֹרֵא סֵפֶר. דָּג בַּיָּם.</div>
+
+    <h3>קול</h3>
+    <div class="card">
+      <p>סדר העדיפויות: <b>הקלטה שלכם</b> ← <b>קול ממוחשב טבעי</b> (למשל בדפדפן Microsoft Edge, או Google באנדרואיד) ← שקט. קול רובוטי לא יגיע לילד. כשאין צליל, מופיע 🔇 על הכפתור.</p>
+      <p>קול ממוחשב לא יודע לקרוא הברה בודדת, ולכן האפליקציה כותבת לו כל הברה ככתיב שנשמע בדיוק כמוה (בָּ ← "בָּה"). לרוב זה עובד, אבל <b>כדאי לעבור פעם אחת על "בדיקת הגייה"</b>: מקשיבים לכל הברה, 👍 אם נכון, 🔄 לנוסח אחר, 👎 אם צריך להקליט. הילד ישמע רק מה שאישרתם או הקלטתם.</p>
+      <div class="row">
+        <button class="tog small on" id="auditSyl">🔊 בדיקת הגייה: הברות</button>
+        <button class="tog small" id="auditNames">בדיקת הגייה: שמות אותיות</button>
+      </div>
+      <div class="row"><b>הברות (בָּ, שְׁ):</b> <span class="chips" id="pTtsSyl"></span></div>
+      <div class="row"><b>שמות אותיות, מילים, משפטים והנחיות:</b> <span class="chips" id="pTtsWords"></span></div>
+      <div class="row">
+        <label>קול ממוחשב: <select id="voiceSel"></select></label>
+        <button class="tog small" id="voiceTest">▶ בדיקה</button>
+        <label>קצב <input type="range" id="rate" min="0.5" max="1.1" step="0.05"></label>
+      </div>
+      <p class="note" id="voiceStatus"></p>
+    </div>
+
+    <h3>אותיות שכבר נלמדו</h3>
+    <p>התרגולים משתמשים רק באותיות ובתנועות המסומנות. התחילו ממעט, והוסיפו בהדרגה בקצב של הכיתה.</p>
+    <div class="chips" id="pLetters"></div>
+    <div class="row"><button class="tog small" id="pAllL">הכל</button><button class="tog small" id="pNoL">נקה</button></div>
+
+    <h3>תנועות (ניקוד) שכבר נלמדו</h3>
+    <div class="chips" id="pVowels"></div>
+
+    <h3>שומעים ובוחרים</h3>
+    <div class="row">שאלות בסבב:<span class="chips" id="pLen"></span></div>
+
+    <h3>קוראים לאט</h3>
+    <div class="row">מילים בסבב: <span class="chips" id="pReadLen"></span></div>
+    <p class="note" id="pWordCount"></p>
+
+    <h3>מה כדאי לחזק</h3>
+    <div class="card" id="pWeak"></div>
+
+    <h3>מפת הברות</h3>
+    <p class="note">ירוק = זוהה נכון ברוב הפעמים · צהוב = בדרך · כתום = עדיין קשה · לבן = עוד לא תורגל. (לפי "צליל ראשון" ו"שומעים ובוחרים".)</p>
+    <div class="map" id="pMap"></div>
+
+    <h3>הקלטות בקול שלכם</h3>
+    <div class="card" id="recSummary"></div>
+    <p><b>הקלטה רציפה</b>: מופיע צליל, אומרים אותו, וההקלטה נעצרת לבד, נשמעת, ועוברת לצליל הבא. השקט בהתחלה ובסוף נחתך, ועוצמת הקול מאוזנת. דברו בקול חם ונעים, כמו כשמקריאים לילד, בקצב רגיל וברור, בלי למתוח ובלי להוסיף "אֶה". במקום שקט, קרוב למכשיר. כדאי להקליט גם את ההנחיות (לשונית "הנחיות"), כדי שהילד ישמע רק קול מוכר.</p>
+    <div class="row" id="recTabs"></div>
+    <div class="row">
+      <button class="tog small on" id="wizMissing">🎙️ הקלטה רציפה: מה שחסר בלשונית</button>
+      <button class="tog small" id="wizAll">הקלטה רציפה: הכל בלשונית מחדש</button>
+      <button class="tog small" id="auditTab">🔊 בדיקת הגייה של הלשונית</button>
+    </div>
+    <div class="recList" id="recList"></div>
+    <p class="note" id="recMsg"></p>
+    <div class="row">
+      <button class="tog small" id="recExport">⬇ ייצוא כל ההקלטות לקובץ</button>
+      <label class="tog small" style="display:inline-flex;align-items:center;cursor:pointer">⬆ ייבוא מקובץ<input type="file" id="recImport" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="note">ההקלטות נשמרות בדפדפן של המכשיר הזה. הייצוא מאפשר גיבוי והעברה למכשיר אחר (למשל להקליט במחשב ולייבא בטאבלט). כדי שההקלטות יהיו חלק מהאפליקציה עצמה, שמרו את הקובץ בשם <b>audio/pack.json</b> בתיקיית האפליקציה.</p>
+
+    <h3>איפוס</h3>
+    <button class="tog small" id="resetStats">איפוס נתוני התרגול</button>
+  </div>
+</section>
+
+<script>
+/* ================= DATA ================= */
+const DAGESH = 'ּ', SHIN_DOT = 'ׁ', SIN_DOT = 'ׂ', HOLAM = 'ֹ', HIRIK = 'ִ';
+const MARK2V = { 'ָ': 'kamatz', 'ַ': 'patach', 'ֲ': 'patach', 'ֵ': 'tsere', 'ֶ': 'segol', 'ֱ': 'segol',
+  'ִ': 'hirik', 'ֹ': 'holam', 'ֳ': 'kamatz', 'ֻ': 'kubutz', 'ְ': 'shva' };
+
+// ex = example word (with a picture) that contains the letter
+const LETTERS = [
+  { id: 'alef', ch: 'א', name: 'אָלֶף', ex: ['אַרְנָב', '🐰'] },
+  { id: 'bet', ch: 'בּ', name: 'בֵּית', ex: ['בַּיִת', '🏠'] },
+  { id: 'vet', ch: 'ב', name: 'בֵית', say: 'וֵית', ex: ['דֹּב', '🐻'] },
+  { id: 'gimel', ch: 'ג', name: 'גִּימֶל', ex: ['גָּמָל', '🐫'] },
+  { id: 'dalet', ch: 'ד', name: 'דָּלֶת', ex: ['דָּג', '🐟'] },
+  { id: 'he', ch: 'ה', name: 'הֵא', ex: ['הַר', '⛰️'] },
+  { id: 'vav', ch: 'ו', name: 'וָו', ex: ['וֶרֶד', '🌹'] },
+  { id: 'zayin', ch: 'ז', name: 'זַיִן', ex: ['זֵר', '💐'] },
+  { id: 'het', ch: 'ח', name: 'חֵית', ex: ['חָתוּל', '🐱'] },
+  { id: 'tet', ch: 'ט', name: 'טֵית', ex: ['טִיל', '🚀'] },
+  { id: 'yod', ch: 'י', name: 'יוֹד', ex: ['יָד', '✋'] },
+  { id: 'kaf', ch: 'כּ', name: 'כַּף', ex: ['כַּדּוּר', '⚽'] },
+  { id: 'khaf', ch: 'כ', name: 'כָף', say: 'חָף', ex: ['כּוֹכָב', '⭐'] },
+  { id: 'lamed', ch: 'ל', name: 'לָמֶד', ex: ['לֵב', '❤️'] },
+  { id: 'mem', ch: 'מ', name: 'מֵם', ex: ['מִיץ', '🧃'] },
+  { id: 'nun', ch: 'נ', name: 'נוּן', ex: ['נֵר', '🕯️'] },
+  { id: 'samekh', ch: 'ס', name: 'סָמֶךְ', ex: ['סוּס', '🐴'] },
+  { id: 'ayin', ch: 'ע', name: 'עַיִן', ex: ['עֵץ', '🌳'] },
+  { id: 'pe', ch: 'פּ', name: 'פֵּא', ex: ['פִּיל', '🐘'] },
+  { id: 'fe', ch: 'פ', name: 'פֵא', ex: ['סֵפֶר', '📖'] },
+  { id: 'tsadi', ch: 'צ', name: 'צָדִי', ex: ['צָב', '🐢'] },
+  { id: 'kuf', ch: 'ק', name: 'קוֹף', ex: ['קוֹף', '🐵'] },
+  { id: 'resh', ch: 'ר', name: 'רֵישׁ', ex: ['רֶגֶל', '🦶'] },
+  { id: 'shin', ch: 'שׁ', name: 'שִׁין', ex: ['שֶׁמֶשׁ', '☀️'] },
+  { id: 'sin', ch: 'שׂ', name: 'שִׂין', ex: ['כֶּבֶשׂ', '🐑'] },
+  { id: 'tav', ch: 'ת', name: 'תָּו', ex: ['תּוּת', '🍓'] }
+];
+const FINALS = [
+  { id: 'khaf-f', ch: 'ך', name: 'כָף סוֹפִית', say: 'חָף סוֹפִית', base: 'khaf', ex: ['מֶלֶךְ', '👑'] },
+  { id: 'mem-f', ch: 'ם', name: 'מֵם סוֹפִית', base: 'mem', ex: ['יָם', '🌊'] },
+  { id: 'nun-f', ch: 'ן', name: 'נוּן סוֹפִית', base: 'nun', ex: ['עָנָן', '☁️'] },
+  { id: 'fe-f', ch: 'ף', name: 'פֵא סוֹפִית', base: 'fe', ex: ['כַּף', '🥄'] },
+  { id: 'tsadi-f', ch: 'ץ', name: 'צָדִי סוֹפִית', base: 'tsadi', ex: ['חֵץ', '🏹'] }
+];
+const VOWELS = [
+  { id: 'kamatz', name: 'קָמָץ', g: 'a', m: 'ָ' },
+  { id: 'patach', name: 'פַּתָּח', g: 'a', m: 'ַ' },
+  { id: 'tsere', name: 'צֵירֵי', g: 'e', m: 'ֵ' },
+  { id: 'segol', name: 'סֶגּוֹל', g: 'e', m: 'ֶ' },
+  { id: 'hirik', name: 'חִירִיק', g: 'i', m: 'ִ' },
+  { id: 'holam', name: 'חוֹלָם', g: 'o', m: 'ֹ' },
+  { id: 'holam-male', name: 'חוֹלָם מָלֵא', g: 'o', add: 'וֹ' },
+  { id: 'kubutz', name: 'קֻבּוּץ', g: 'u', m: 'ֻ' },
+  { id: 'shuruk', name: 'שׁוּרוּק', g: 'u', add: 'וּ' },
+  { id: 'shva', name: 'שְׁוָא', g: 'shva', m: 'ְ' }
+];
+// how a syllable is handed to the speech engine: consonant + a vowel ending that engines read reliably
+const G_TAIL = { a: 'ָה', e: 'ֶה', i: 'ִי', o: 'וֹ', u: 'וּ', shva: 'ְ' };
+const G_ORDER = ['a', 'e', 'i', 'o', 'u', 'shva'];
+
+// words for slow reading, split into syllables with |
+const WORDS = [
+  ['דָּג', '🐟'], ['יָד', '✋'], ['צָב', '🐢'], ['יָם', '🌊'], ['אַף', '👃'], ['כַּף', '🥄'], ['הַר', '⛰️'], ['סַל', '🧺'], ['פַּח', '🗑️'],
+  ['אַ|בָּא', '👨'], ['סַ|בָּא', '👴'], ['גָּ|מָל', '🐫'], ['פָּ|נָס', '🔦'], ['בָּ|צָל', '🧅'], ['אַ|גָּס', '🍐'], ['עָ|נָן', '☁️'],
+  ['חָ|לָב', '🥛'], ['מַ|פָּה', '🗺️'], ['בָּ|נָ|נָה', '🍌'],
+  ['עֵץ', '🌳'], ['לֵב', '❤️'], ['נֵר', '🕯️'], ['עֵט', '🖊️'], ['זֵר', '💐'], ['אֵשׁ', '🔥'], ['חֵץ', '🏹'],
+  ['שֶׁ|מֶשׁ', '☀️'], ['דֶּ|לֶת', '🚪'], ['סֵ|פֶר', '📖'], ['גֶּ|שֶׁם', '🌧️'], ['רֶ|גֶל', '🦶'], ['לֶ|חֶם', '🍞'], ['קֶ|שֶׁת', '🌈'],
+  ['כֶּ|לֶב', '🐶'], ['גֶּ|זֶר', '🥕'], ['פֶּ|רַח', '🌸'], ['וֶ|רֶד', '🌹'], ['גֶּ|רֶב', '🧦'], ['כֶּ|בֶשׂ', '🐑'],
+  ['פִּיל', '🐘'], ['טִיל', '🚀'], ['מִיץ', '🧃'], ['שִׁיר', '🎵'], ['אִ|מָּא', '👩'], ['סִי|רָה', '⛵'], ['תִּי|רָס', '🌽'],
+  ['כָּ|רִישׁ', '🦈'], ['צִי|פּוֹר', '🐦'], ['בַּ|יִת', '🏠'],
+  ['תֹּף', '🥁'], ['דֹּב', '🐻'], ['קוֹף', '🐵'], ['שׁוֹר', '🐂'], ['חוֹף', '🏖️'], ['יוֹ|נָה', '🕊️'], ['כּוֹ|כָב', '⭐'], ['שָׁ|עוֹן', '⏰'],
+  ['בַּ|לּוֹן', '🎈'], ['לִי|מוֹן', '🍋'], ['אֹ|זֶן', '👂'], ['אֹ|רֶז', '🍚'], ['כּוֹ|בַע', '🎩'], ['סֻ|לָּם', '🪜'],
+  ['סוּס', '🐴'], ['תּוּת', '🍓'], ['שׁוּם', '🧄'], ['כַּ|דּוּר', '⚽'], ['תַּ|פּוּז', '🍊'], ['חָ|תוּל', '🐱'], ['שׁוּ|עָל', '🦊'], ['דֻּ|בִּי', '🧸'],
+  ['נְ|מָ|לָה', '🐜'], ['זְ|אֵב', '🐺'], ['דְּ|בוֹ|רָה', '🐝'], ['מְ|נוֹ|רָה', '💡'], ['מְ|כוֹ|נִית', '🚗'], ['אַרְ|נָב', '🐰'],
+  ['עַכְ|בָּר', '🐭'], ['פַּרְ|פַּר', '🦋'], ['קֻפְ|סָה', '📦'], ['מֶ|לֶךְ', '👑']
+].map(([s, e]) => ({ s, e, w: s.replace(/\|/g, '') }));
+
+const INS = {
+  board: 'לוֹחֲצִים עַל אוֹת, וְשׁוֹמְעִים אֶת הַשֵּׁם שֶׁלָּהּ',
+  mixer: 'בּוֹחֲרִים אוֹת וְנִקּוּד, וְשׁוֹמְעִים',
+  listen: 'מַקְשִׁיבִים, וּמוֹצְאִים מָה שָׁמַעְנוּ',
+  read: 'קוֹרְאִים כָּל חֵלֶק בְּקוֹל, וְאָז לוֹחֲצִים לִבְדֹּק',
+  whole: 'עַכְשָׁו כָּל הַמִּלָּה בְּיַחַד',
+  pic: 'אֵיזוֹ תְּמוּנָה מַתְאִימָה?',
+  sound: 'אֵיךְ מַתְחִילָה הַמִּלָּה?',
+  rows: 'קוֹרְאִים בְּקוֹל, וְלוֹחֲצִים לִבְדֹּק',
+  build: 'בּוֹנִים אֶת הַמִּלָּה שֶׁשָּׁמַעְנוּ',
+  sentence: 'קוֹרְאִים כָּל מִלָּה בְּקוֹל, וְלוֹחֲצִים לִבְדֹּק',
+  sentWhole: 'עַכְשָׁו כָּל הַמִּשְׁפָּט בְּיַחַד',
+  sentPic: 'אֵיזוֹ תְּמוּנָה מַתְאִימָה?',
+  end: 'סִיַּמְנוּ! כָּל הַכָּבוֹד',
+  lessonEnd: 'סִיַּמְנוּ לְהַיּוֹם. כָּל הַכָּבוֹד!'
+};
+const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
+  sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
+  end: 'סיום', lessonEnd: 'סיום רצף השלב' };
+
+// short sentences; e = the picture that matches
+const SENTENCES = [
+  ['זֶה כּוֹבַע', '🎩'], ['זֶה בָּצָל', '🧅'], ['זֶה תּוּת', '🍓'], ['דָּג בַּיָּם', '🐟🌊'], ['אַבָּא בַּבַּיִת', '👨🏠'],
+  ['יָד וְרֶגֶל', '✋🦶'], ['יֵשׁ לִי כֶּלֶב', '🐶'], ['יֵשׁ גֶּשֶׁם', '🌧️'], ['הַסּוּס רָץ', '🐴💨'], ['הַפִּיל גָּדוֹל', '🐘'],
+  ['הַשֶּׁמֶשׁ חַמָּה', '☀️'], ['הַנֵּר דּוֹלֵק', '🕯️'], ['הַבַּלּוֹן אָדֹם', '🎈'], ['הַחָתוּל יָשֵׁן', '🐱💤'], ['הַקּוֹף עַל הָעֵץ', '🐵🌳'],
+  ['דֹּב אוֹכֵל דְּבַשׁ', '🐻🍯'], ['סַבָּא שׁוֹתֶה מִיץ', '👴🧃'], ['יֶלֶד קוֹרֵא סֵפֶר', '👦📖'], ['אִמָּא אוֹכֶלֶת תַּפּוּחַ', '👩🍎']
+].map(([s, e]) => ({ s, e, words: s.split(' ') }));
+
+// letters that look alike (good distractors) and letters that sound the same (never offered together when listening to sounds)
+const LOOKALIKE = [['bet', 'vet', 'kaf', 'khaf'], ['dalet', 'resh'], ['he', 'het', 'tav'], ['vav', 'zayin', 'yod'], ['gimel', 'nun'],
+  ['tet', 'mem'], ['ayin', 'tsadi'], ['shin', 'sin'], ['pe', 'fe'], ['samekh', 'mem']];
+const SAMESOUND = [['alef', 'ayin'], ['vet', 'vav'], ['het', 'khaf'], ['tet', 'tav'], ['kaf', 'kuf'], ['samekh', 'sin']];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const graphemes = s => s.match(/[א-ת][֑-ׇ]*/g) || [];
+const plain = s => s.replace(/[֑-ׇ|]/g, '');
+const HTTP = /^https?:/.test(location.protocol);
+
+/* ---------- Hebrew reading layer: what the speech engine gets, so it reads like a Hebrew reader would ----------
+   Speech engines read nikud literally. Where the written nikud does not tell the sound (קָמָץ קָטָן: כָּל = "kol"),
+   the text is rewritten in phonetic nikud (holam) before it is spoken. The child still sees the normal spelling. */
+const KAMATZ = 'ָ', HATAF_KAMATZ = 'ֳ', KAMATZ_KATAN = 'ׇ', MAQAF = '־';
+const normG = g => g[0] + [...g.slice(1)].filter(c => c !== MAQAF).sort().join('');
+const normW = w => graphemes(w).map(normG).join('');
+// words whose first kamatz is a kamatz katan (after an optional one-letter prefix: ה ו ב כ ל מ ש)
+const KK_WORDS = new Set(['כָּל', 'כָל', 'חָכְמָה', 'תָּכְנִית', 'אָזְנַיִם', 'אָזְנָיו', 'צָהֳרַיִם', 'אָרְכּוֹ', 'רָחְבּוֹ', 'גָּדְלוֹ', 'קָדְשׁוֹ',
+  'יָפְיוֹ', 'עָנְיוֹ', 'חָפְשִׁי', 'חָפְשָׁה', 'סָלְלָה', 'אָכְלָה', 'קָרְבָּן', 'מָחֳרָת', 'צָרְכִּי'].map(normW));
+function kamatzToHolam(gs, from) {
+  for (let i = from; i < gs.length; i++) if (gs[i].includes(KAMATZ)) { gs[i] = gs[i].replace(KAMATZ, HOLAM); return; }
+}
+// one letter as the speech engine should get it: dots in the standard order (שׁ/שׂ dot, dagesh, vowel), and a dagesh
+// only where it changes the sound (בּ כּ פּ, וּ, final הּ). Cantillation and meteg are dropped.
+const SOUND_DAGESH = 'בכךפףוה';
+function tidyG(g) {
+  const b = g[0], m = [...g.slice(1)];
+  const dots = m.filter(c => c === SHIN_DOT || c === SIN_DOT);
+  const vowels = m.filter(c => c !== SHIN_DOT && c !== SIN_DOT && c !== DAGESH && c >= 'ְ' && c !== 'ֽ');
+  return b + dots.join('') + (m.includes(DAGESH) && SOUND_DAGESH.includes(b) ? DAGESH : '') + vowels.join('');
+}
+// שְׁוָא נָע / נָח as read in Israel today. Speech engines say every shva as "e", so a silent shva is removed.
+// Said: at the start of a word, the second of two shvas, before the same letter (הַלְלוּ),
+// on a doubled letter right after a prefix (הַמְּנוֹרָה). Silent: at the end of a word and anywhere else inside it (לִבְדֹּק).
+const SHVA = 'ְ';
+function shvaPass(gs) {
+  const only = i => !!gs[i] && gs[i].includes(SHVA) && vowelIdsIn(gs[i]).length === 1;
+  const drop = new Set();
+  for (let i = 1; i < gs.length; i++) {
+    if (!only(i)) continue;
+    if (i === gs.length - 1) { drop.add(i); continue; }
+    if (only(i - 1)) continue;                        // second of two shvas: said (the first was made silent)
+    if (only(i + 1)) { drop.add(i); continue; }
+    if (gs[i + 1][0] === gs[i][0]) continue;
+    if (i === 1 && 'הוּבכלמש'.includes(gs[0][0]) && gs[i].includes(DAGESH) && !'בכפ'.includes(gs[i][0])) continue;
+    drop.add(i);
+  }
+  return gs.map((g, i) => drop.has(i) ? g.replace(SHVA, '') : g);
+}
+function phonWord(w) {
+  let gs = graphemes(w.replace(new RegExp(KAMATZ_KATAN, 'g'), HOLAM));
+  if (!gs.length) return w;
+  // kamatz right before a hataf kamatz is always katan (צָהֳרַיִם, נָעֳמִי)
+  for (let i = 0; i < gs.length - 1; i++) if (gs[i].includes(KAMATZ) && gs[i + 1].includes(HATAF_KAMATZ)) gs[i] = gs[i].replace(KAMATZ, HOLAM);
+  for (let p = 0; p <= 1 && p < gs.length; p++) {
+    if (p === 1 && !'הוּבכלמש'.includes(gs[0][0])) break;
+    if (KK_WORDS.has(gs.slice(p).map(normG).join(''))) { kamatzToHolam(gs, p); break; }
+  }
+  return shvaPass(gs).map(tidyG).join('');
+}
+const phon = text => text.replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).map(phonWord).join(MAQAF));
+
+/* Natural voices are built for ordinary Hebrew without nikud and follow nikud only partly (a ב without its
+   marks becomes "b"). For whole words and sentences they get full spelling (כתיב מלא) instead:
+   לִבְדֹּק → לבדוק, דֹּב → דוב, בַּרְוָז → ברווז, עַגְבָנִיָּה → עגבנייה. */
+function maleWord(w) {
+  const gs = graphemes(w.replace(new RegExp(KAMATZ_KATAN, 'g'), HOLAM));
+  for (let i = 0; i < gs.length - 1; i++) if (gs[i].includes(KAMATZ) && gs[i + 1].includes(HATAF_KAMATZ)) gs[i] = gs[i].replace(KAMATZ, HOLAM);
+  for (let p = 0; p <= 1 && p < gs.length; p++) {
+    if (p === 1 && !'הוּבכלמש'.includes(gs[0][0])) break;
+    if (KK_WORDS.has(gs.slice(p).map(normG).join(''))) { kamatzToHolam(gs, p); break; }
+  }
+  const onlyShva = g => !!g && vowelIdsIn(g).length === 1 && g.includes(SHVA);
+  let out = '';
+  gs.forEach((g, i) => {
+    const b = g[0], prev = gs[i - 1] || '', next = gs[i + 1] || '', v = vowelIdsIn(g);
+    if (b === 'ו' && i > 0) {
+      const vowelVav = (g.includes(HOLAM) || g === 'ו' + DAGESH) && !vowelIdsIn(prev).length;
+      if (i === gs.length - 1 && g === 'ו' && prev.includes(KAMATZ)) out += 'יו';   // עַכְשָׁו → עכשיו
+      else out += vowelVav || !v.length ? 'ו' : 'וו';     // a consonant ו inside a word is written twice
+    } else if (b === 'י' && i > 0 && g.includes(DAGESH) && !('הבלכ'.includes(prev[0]) && /[ַָ]/.test(prev))
+        && !(next[0] === 'ו' && !vowelIdsIn(g).length)) {
+      out += 'יי';                         // סִיַּמְנוּ → סיימנו, עַגְבָנִיָּה → עגבנייה; but הַיּוֹם, בַּיָּם keep one י
+    } else out += b;
+    if (b !== 'ו' && (g.includes(HOLAM) || g.includes(HATAF_KAMATZ)) && next !== 'א') out += 'ו';
+    if (g.includes('ֻ')) out += 'ו';                                  // קֻבּוּץ
+    if (g.includes(HIRIK) && b !== 'י' && next && next[0] !== 'י' && !onlyShva(next)) out += 'י';   // open syllable gets a י
+  });
+  return out;
+}
+const male = text => text.replace(/\|/g, '').replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).map(maleWord).join(' '));
+const hasNikud = t => /[ְ-ׇּׁׂ]/.test(t);
+
+const L = {}; [...LETTERS, ...FINALS].forEach(l => L[l.id] = l);
+const V = {}; VOWELS.forEach(v => V[v.id] = v);
+const CH2ID = {}; LETTERS.forEach(l => { if (l.ch.length === 1) CH2ID[l.ch] = l.id; });
+const baseId = id => (L[id] && L[id].base) || id;
+const withV = (ch, v) => !v ? ch : (ch === 'ו' && v.id === 'holam-male') ? ch + HOLAM : ch + (v.m || v.add);
+const vowelIdsIn = gr => [...gr].map(c => MARK2V[c]).filter(Boolean);
+const groupIn = gr => { const v = vowelIdsIn(gr)[0]; return v ? V[v].g : null; };
+const sameSound = (a, b) => a === b || SAMESOUND.some(p => p.includes(a) && p.includes(b));
+const lookalikes = id => [...new Set(LOOKALIKE.filter(p => p.includes(id)).flat())].filter(x => x !== id);
+
+function unitOf(gr) {
+  const b = gr[0], d = gr.includes(DAGESH);
+  switch (b) {
+    case 'ב': return d ? 'bet' : 'vet';
+    case 'כ': return d ? 'kaf' : 'khaf';
+    case 'פ': return d ? 'pe' : 'fe';
+    case 'ש': return gr.includes(SIN_DOT) ? 'sin' : 'shin';
+    case 'ך': return 'khaf-f'; case 'ם': return 'mem-f'; case 'ן': return 'nun-f'; case 'ף': return 'fe-f'; case 'ץ': return 'tsadi-f';
+  }
+  return CH2ID[b];
+}
+// which letters and vowels a child must know to read a word
+function analyze(s) {
+  const gs = graphemes(s.replace(/\|/g, '')), letters = new Set(), vowels = new Set();
+  gs.forEach((gr, i) => {
+    const prev = gs[i - 1] || '';
+    if (i > 0 && gr[0] === 'ו' && gr.includes(HOLAM) && !vowelIdsIn(prev).length) { vowels.add('holam-male'); return; }
+    if (i > 0 && gr === 'ו' + DAGESH && !vowelIdsIn(prev).length) { vowels.add('shuruk'); return; }
+    if (gr === 'י' && prev.includes(HIRIK)) return;                                    // חִירִיק מָלֵא
+    if ((gr === 'ה' || gr === 'א') && i === gs.length - 1 && i > 0 && vowelIdsIn(prev).length) return;  // silent ending
+    letters.add(baseId(unitOf(gr)));
+    vowelIdsIn(gr).forEach(v => vowels.add(v));
+  });
+  return { letters: [...letters], vowels: [...vowels] };
+}
+// the opening consonant + vowel of a word (what a child hears first)
+function firstCV(w) {
+  const gs = graphemes(w.w), f = gs[0];
+  let vid = vowelIdsIn(f)[0];
+  if (!vid && gs[1] === 'ו' + HOLAM) vid = 'holam-male';
+  if (!vid && gs[1] === 'ו' + DAGESH) vid = 'shuruk';
+  return vid ? { id: baseId(unitOf(f)), v: V[vid] } : null;
+}
+WORDS.forEach(w => { Object.assign(w, analyze(w.s)); w.fc = firstCV(w); });
+SENTENCES.forEach(x => {
+  const ls = new Set(), vs = new Set();
+  x.words.forEach(wd => { const a = analyze(wd); a.letters.forEach(l => ls.add(l)); a.vowels.forEach(v => vs.add(v)); });
+  x.letters = [...ls]; x.vowels = [...vs];
+});
+
+/* sound items: { key, text, label } — key finds a recording, text feeds the speech engine */
+// cat: 'syl' and 'name' are short sounds (computer voices say them badly), 'word' and 'ins' are words and sentences
+const G_NAMES = { a: 'קָמָץ / פַּתָּח', e: 'צֵירֵי / סֶגּוֹל', i: 'חִירִיק', o: 'חוֹלָם', u: 'שׁוּרוּק / קֻבּוּץ', shva: 'שְׁוָא' };
+const nameItem = id => ({ key: 'name-' + id, cat: 'name', text: L[id].say || L[id].name, label: L[id].ch, sub: L[id].name });
+// speech engines read real words well but not a bare syllable, so each syllable is spelled
+// as a word-like string that sounds exactly like it (בָּ → "בָּה" / "בָּא"), with fallbacks
+function sylAlts(id, g) {
+  const c = L[id].ch, K = 'ָ', P = 'ַ', S = 'ֶ', T = 'ֵ', H = 'ִ', O = 'ֹ', U = 'ֻ', Q = 'ְ';
+  return ({
+    a: [c + K + 'ה', c + K + 'א', c + P + 'ה', c + K],
+    e: [c + S + 'ה', c + T + 'ה', c + S + 'א', c + S],
+    i: [c + H + 'י', c + H + 'יא', c + H],
+    o: [c + 'ו' + O, c + O + 'ה', c + O + 'א', c + O],
+    u: [c + 'ו' + DAGESH, c + 'ו' + DAGESH + 'א', c + U],
+    shva: [c + S, c + Q, c + S + 'ה']
+  })[g];
+}
+const sylItem = (id, g) => { const alts = sylAlts(id, g); return { key: `syl-${id}-${g}`, cat: 'syl', alts, text: alts[0], label: sylLabel(id, g), sub: `${L[id].name} + ${G_NAMES[g]}` }; };
+const vowelNameItem = v => ({ key: 'vowel-' + v.id, cat: 'name', text: v.name, label: withV('◌', v), sub: v.name });
+const wordItem = w => ({ key: 'word-' + plain(w.w), cat: 'word', text: w.w, label: w.w });
+const insItem = k => ({ key: 'ins-' + k, cat: 'ins', text: INS[k], label: INS_LABEL[k], sub: INS[k], small: true });
+function sylLabel(id, g) {
+  const vs = VOWELS.filter(v => v.g === g).map(v => withV(L[id].ch, v));
+  return vs.join(' ');
+}
+// a syllable of a word: either consonant+vowel (shares the recording with the letter+nikud screen) or a closed syllable
+function cvOf(p) {
+  const gs = graphemes(p); if (!gs.length) return null;
+  const id = baseId(unitOf(gs[0])), g1 = groupIn(gs[0]);
+  if (gs.length === 1 && g1) return { id, g: g1 };
+  if (gs.length === 2) {
+    const s = gs[1];
+    if (!g1 && s[0] === 'ו' && s.includes(HOLAM)) return { id, g: 'o' };
+    if (!g1 && s === 'ו' + DAGESH) return { id, g: 'u' };
+    if (g1 && (s === 'ה' || s === 'א' || (s === 'י' && g1 === 'i'))) return { id, g: g1 };
+  }
+  return null;
+}
+function partItem(p) {
+  const cv = cvOf(p);
+  if (cv) return Object.assign(sylItem(cv.id, cv.g), { label: p });
+  return { key: 'part-' + p, cat: 'syl', text: p, label: p, sub: 'חֵלֶק שֶׁל מִלָּה' };
+}
+
+/* ================= SAVE ================= */
+const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', theme: 'light', size: 1, guided: false,
+  voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {} };
+let settings = Object.assign({}, DEF);
+try { Object.assign(settings, JSON.parse(localStorage.getItem('shalom-settings') || '{}')); } catch (e) {}
+if (!settings.levelSet) settings.level = 1;
+function applyFont() {
+  const r = document.documentElement;
+  r.dataset.font = settings.font; r.dataset.theme = settings.theme;
+  r.style.setProperty('--z', settings.size);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = settings.theme === 'dark' ? '#1e2127' : '#f7f2e7';
+}
+applyFont();
+let stats = {};
+try { stats = JSON.parse(localStorage.getItem('shalom-stats') || '{}'); } catch (e) {}
+const saveSettings = () => { try { localStorage.setItem('shalom-settings', JSON.stringify(settings)); } catch (e) {} };
+const saveStats = () => { try { localStorage.setItem('shalom-stats', JSON.stringify(stats)); } catch (e) {} };
+function record(key, label, ok) { const s = stats[key] || (stats[key] = { n: 0, w: 0, label }); s.n++; if (!ok) s.w++; s.label = label; saveStats(); }
+
+const learnedLetters = () => { const l = settings.letters.filter(id => L[id] && !L[id].base); return l.length >= 3 ? l : LETTERS.map(x => x.id); };
+const learnedVowels = () => settings.vowels.filter(id => V[id]);
+
+/* ================= RECORDINGS (IndexedDB) ================= */
+const Rec = {
+  known: new Set(),
+  open() {
+    if (this.p) return this.p;
+    this.p = new Promise(res => {
+      if (!window.indexedDB) return res(null);
+      try {
+        const r = indexedDB.open('shalom-rec', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('rec');
+        r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+      } catch (e) { res(null); }
+    });
+    return this.p;
+  },
+  async tx(mode, fn) {
+    const db = await this.open(); if (!db) return null;
+    return new Promise(res => { const q = fn(db.transaction('rec', mode).objectStore('rec')); q.onsuccess = () => res(q.result); q.onerror = () => res(null); });
+  },
+  async load() { const k = await this.tx('readonly', s => s.getAllKeys()); this.known = new Set(k || []); },
+  get(k) { return this.known.has(k) ? this.tx('readonly', s => s.get(k)) : Promise.resolve(null); },
+  async put(k, blob) { await this.tx('readwrite', s => s.put(blob, k)); this.known.add(k); },
+  async del(k) { await this.tx('readwrite', s => s.delete(k)); this.known.delete(k); },
+  async all() {
+    const db = await this.open(); if (!db) return [];
+    return new Promise(res => {
+      const out = [], q = db.transaction('rec').objectStore('rec').openCursor();
+      q.onsuccess = () => { const c = q.result; if (c) { out.push([c.key, c.value]); c.continue(); } else res(out); };
+      q.onerror = () => res(out);
+    });
+  }
+};
+Rec.load().then(() => { if (typeof ENTER !== 'undefined' && ENTER.home) ENTER.home(); });
+function dataToBlob(d) {
+  const [h, b64] = d.split(','), mime = (h.match(/data:([^;]+)/) || [])[1] || 'audio/wav';
+  const bin = atob(b64), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: mime });
+}
+const blobToData = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+
+/* ================= SOUND ================= */
+// recordings shipped with the app: an exported recordings file saved as audio/pack.json
+const packed = new Map();
+if (HTTP) fetch('audio/pack.json').then(r => r.ok ? r.json() : null)
+  .then(p => { if (p && p.items) { Object.entries(p.items).forEach(([k, d]) => packed.set(k, d)); if (ENTER.home) ENTER.home(); } }).catch(() => {});
+const hasAudio = k => Rec.known.has(k) || packed.has(k);
+
+let heVoices = [], heVoice = null;
+// natural (neural) voices first, e.g. Edge's Hila/Avri; the old Windows desktop voice last
+const voiceScore = v => (/natural|neural|online|enhanced|premium/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) - (/asaf/i.test(v.name) ? 3 : 0);
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  heVoices = speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
+  heVoice = heVoices.find(v => v.voiceURI === settings.voice) || heVoices[0] || null;
+  renderVoiceStatus();
+  try { if (ENTER.home) ENTER.home(); } catch (e) { /* still loading */ }
+}
+const naturalVoice = () => !!heVoice && voiceScore(heVoice) >= 2;
+if (typeof settings.ttsSyl === 'boolean') settings.ttsSyl = 'natural';
+if (typeof settings.ttsWords === 'boolean') settings.ttsWords = settings.ttsWords ? 'natural' : 'off';
+if (!settings.sylFix || typeof settings.sylFix !== 'object') settings.sylFix = {};
+// what the parent approved per voice: key -> index of the spelling that sounds right, or -1 = "record it instead"
+function fixes() { const v = heVoice ? heVoice.voiceURI : '-'; return settings.sylFix[v] || (settings.sylFix[v] = {}); }
+function ttsText(it) {
+  const own = (settings.say || {})[it.key];
+  if (own) return own;                       // the parent's corrected spelling for the voice
+  const f = fixes()[it.key];
+  if (f === -1) return null;
+  const alts = altsOf(it);
+  return alts[Math.min(f || 0, alts.length - 1)] || null;
+}
+// spellings to try: syllables have their own list; words and sentences can also go without nikud,
+// which lets a natural voice use its own knowledge of Hebrew
+function altsOf(it) {
+  if (it.alts) return it.alts;
+  if (!it.text) return [];
+  const bare = it.text.replace(/[֑-ׇ|]/g, '');
+  // letter and vowel names keep nikud (without it בֵּית reads "bayit"); words and sentences go in full spelling first
+  const list = it.cat === 'name' ? [it.text, bare] : [male(it.text), it.text, bare];
+  return list.filter((x, i) => x && list.indexOf(x) === i);
+}
+// the child never hears the robotic voice; syllables the parent marked 👎 are never spoken by the computer
+const ttsAllowed = it => {
+  if (!ttsText(it)) return false;
+  const mode = it.cat === 'syl' ? settings.ttsSyl : settings.ttsWords;
+  if (mode === 'off') return false;
+  return mode === 'any' || naturalVoice();
+};
+const needsRecording = it => !hasAudio(it.key) && !ttsAllowed(it);
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+function tts(text) {
+  return new Promise(res => {
+    if (!('speechSynthesis' in window) || !text) return res();
+    if (hasNikud(text)) text = phon(text);
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = heVoice ? heVoice.lang : 'he-IL'; if (heVoice) u.voice = heVoice; u.rate = settings.rate;
+    let done = false; const fin = () => { if (!done) { done = true; clearTimeout(to); res(); } };
+    const to = setTimeout(fin, 2000 + text.length * 260 / settings.rate);
+    u.onend = fin; u.onerror = fin;
+    speechSynthesis.speak(u);
+  });
+}
+
+const player = new Audio();
+let pendingEnd = null;
+function playSrc(src) {
+  return new Promise((res, rej) => {
+    pendingEnd = res;
+    player.onended = () => { pendingEnd = null; res(); };
+    player.onerror = () => { pendingEnd = null; rej(); };
+    player.src = src;
+    const p = player.play(); if (p) p.catch(() => { pendingEnd = null; rej(); });
+  });
+}
+// iOS: unlock audio + speech on the first touch
+function silentWav() {
+  const n = 400, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+document.addEventListener('pointerdown', function unlock() {
+  document.removeEventListener('pointerdown', unlock, true);
+  try { player.src = silentWav(); player.play().catch(() => {}); } catch (e) {}
+  try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+}, true);
+
+const Sound = {
+  token: 0, el: null,
+  stop() {
+    this.token++;
+    try { player.pause(); } catch (e) {}
+    if (pendingEnd) { const r = pendingEnd; pendingEnd = null; r(); }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (this.el) { this.el.classList.remove('speaking'); this.el = null; }
+  },
+  // plays items one after another; resolves true if it finished without being interrupted
+  async play(items, node) {
+    this.stop();
+    const t = this.token; items = items.filter(Boolean);
+    if (node) { this.el = node; node.classList.add('speaking'); }
+    await wait(60);
+    let heard = 0;
+    for (let i = 0; i < items.length; i++) {
+      if (t !== this.token) return false;
+      if (await this.one(items[i], t)) { heard++; if (i < items.length - 1) await wait(280); }
+    }
+    if (t !== this.token) return false;
+    if (this.el) { this.el.classList.remove('speaking'); this.el = null; }
+    // nothing could be played: show it, so silence never looks like a broken button
+    if (!heard && node && items.length) { node.classList.remove('mute'); void node.offsetWidth; node.classList.add('mute'); setTimeout(() => node.classList.remove('mute'), 1200); }
+    return true;
+  },
+  // resolves true if something was played
+  async one(it, t) {
+    let blob = await Rec.get(it.key);
+    if (t !== this.token) return;
+    if (!blob && packed.has(it.key)) blob = dataToBlob(packed.get(it.key));
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      try { await playSrc(url); } catch (e) {}
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return true;
+    }
+    // better silent than a wrong sound
+    if (!ttsAllowed(it)) return false;
+    await tts(ttsText(it));
+    return true;
+  }
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.stop(); });
+
+/* ================= NAVIGATION ================= */
+let current = 'home', lastRound = null, lastV = null, roundN = null, roundV = null, lesson = null;
+const ENTER = {};
+const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence'];
+const takeN = d => { const n = roundN || d; roundN = null; return n; };
+// variant of an activity: 'name'/'syl' for listening, 'easy'/'long' for words
+const takeV = d => { const v = roundV || d; roundV = null; return v; };
+PRACTICE.forEach(id => $(`#${id} .top`).appendChild(el('span', 'step', '')));
+function go(id) {
+  Sound.stop();
+  if (id !== 'parent' && id !== 'recwiz') Mic.close();
+  if (current === 'recwiz' && id !== 'recwiz') { wizHalt(); wiz = null; }
+  if (id === 'home' || id === 'parent') lesson = null;
+  if (PRACTICE.includes(id) && !lesson) { lastRound = id; lastV = roundV; }
+  $$('.step').forEach(s => s.textContent = lesson ? `${lesson.i + 1} / ${lesson.steps.length}` : '');
+  current = id;
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  window.scrollTo(0, 0);
+  if (ENTER[id]) ENTER[id]();
+}
+$$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+$$('.home').forEach(b => b.onclick = () => go('home'));
+$$('.guide[data-ins]').forEach(b => { b.textContent = INS[b.dataset.ins]; b.onclick = () => Sound.play([insItem(b.dataset.ins)], b); });
+function dots(node, total, q, results) {
+  node.innerHTML = '';
+  for (let i = 0; i < total; i++) node.appendChild(el('i', i < q ? 'done' : i === q ? 'now' : ''));
+}
+
+// parent gate: press and hold
+(function () {
+  const b = $('#parentBtn'); let t = null, tip = null;
+  const end = () => { clearTimeout(t); t = null; b.classList.remove('holding'); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('holding'); t = setTimeout(() => { t = null; end(); go('parent'); }, 1400); });
+  // a short tap only explains how to get in (the hold keeps the child out)
+  b.addEventListener('pointerup', () => {
+    if (t && !tip) { tip = el('div', 'holdTip', 'להגדרות: לוחצים ומחזיקים 2 שניות'); const r = b.getBoundingClientRect(); tip.style.left = r.left + 'px'; tip.style.top = (r.bottom + 6) + 'px'; $('#home').appendChild(tip); setTimeout(() => { tip.remove(); tip = null; }, 2500); }
+    end();
+  });
+  ['pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, end));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+})();
+
+/* ================= LETTERS BOARD ================= */
+let boardFirst = true;
+ENTER.board = () => {
+  const grid = $('#bGrid'); grid.innerHTML = '';
+  const known = new Set(learnedLetters());
+  const add = l => {
+    const b = el('button', 'ltile' + (known.has(baseId(l.id)) || l.base ? '' : ' off'), l.ch);
+    b.onclick = () => focusLetter(l, b);
+    grid.appendChild(b);
+  };
+  LETTERS.forEach(add);
+  grid.appendChild(el('div', 'rowLabel', 'אוֹתִיּוֹת סוֹפִיּוֹת'));
+  FINALS.forEach(add);
+  $('#bFocus').innerHTML = '';
+  focusLetter(LETTERS[0], null, true);
+  if (boardFirst) { boardFirst = false; Sound.play([insItem('board')], $('#board .guide')); }
+};
+function focusLetter(l, tile, silent) {
+  $$('#bGrid .ltile').forEach(t => t.classList.toggle('on', t === tile));
+  const f = $('#bFocus'); f.innerHTML = '';
+  const big = el('button', 'big', l.ch);
+  const info = el('div', 'info');
+  const nm = el('button', 'lname', l.name);
+  const [word, pic] = l.ex;
+  const ex = el('button', 'exWord');
+  const wspan = el('span');
+  graphemes(word).forEach(gr => { const s = el('span', unitOf(gr) === l.id ? 'hl' : '', ''); s.textContent = gr; wspan.appendChild(s); });
+  ex.appendChild(wspan); ex.appendChild(el('span', 'pic', pic));
+  info.appendChild(nm); info.appendChild(ex);
+  f.appendChild(big); f.appendChild(info);
+  const wi = { key: 'word-' + plain(word), cat: 'word', text: word };
+  big.onclick = () => Sound.play([nameItem(l.id)], big);
+  nm.onclick = () => Sound.play([nameItem(l.id)], nm);
+  ex.onclick = () => Sound.play([wi], ex);
+  if (!silent) Sound.play([nameItem(l.id), wi], big);
+}
+
+/* ================= LETTER + NIKUD ================= */
+const mx = { letter: 'bet', vowel: 'kamatz' };
+let mixerFirst = true;
+// exploring: everything is shown; what was not learned yet is only faded
+function mixerVowels() { return VOWELS.map(x => x.id); }
+ENTER.mixer = () => {
+  renderMixer();
+  if (mixerFirst) { mixerFirst = false; Sound.play([insItem('mixer')], $('#mixer .guide')); }
+};
+function mixSound() { return mx.vowel ? sylItem(mx.letter, V[mx.vowel].g) : nameItem(mx.letter); }
+function renderMixer() {
+  const ch = L[mx.letter].ch, v = mx.vowel ? V[mx.vowel] : null;
+  const combo = $('#mxCombo'); combo.textContent = withV(ch, v);
+  combo.onclick = () => Sound.play([mixSound()], combo);
+  const nm = $('#mxName');
+  nm.textContent = v ? v.name : L[mx.letter].name;
+  nm.onclick = () => Sound.play(v ? [vowelNameItem(v), v.g !== 'shva' ? mixSound() : null] : [nameItem(mx.letter)], nm);
+
+  const vr = $('#mxVowels'); vr.innerHTML = '';
+  const none = el('button', 'vbtn' + (v ? '' : ' on'), ch);
+  none.onclick = () => { mx.vowel = null; renderMixer(); Sound.play([nameItem(mx.letter)], $('#mxCombo')); };
+  vr.appendChild(none);
+  const kv = learnedVowels();
+  mixerVowels().forEach(id => {
+    const b = el('button', 'vbtn' + (id === mx.vowel ? ' on' : '') + (kv.includes(id) ? '' : ' off'), withV(ch, V[id]));
+    b.onclick = () => { mx.vowel = id; renderMixer(); Sound.play([mixSound()], $('#mxCombo')); };
+    vr.appendChild(b);
+  });
+
+  const lr = $('#mxLetters'); lr.innerHTML = '';
+  const kl = new Set(settings.letters);
+  LETTERS.forEach(({ id }) => {
+    const b = el('button', 'lbtn' + (id === mx.letter ? ' on' : '') + (kl.has(id) ? '' : ' off'), L[id].ch);
+    b.onclick = () => { mx.letter = id; renderMixer(); Sound.play([mixSound()], $('#mxCombo')); };
+    lr.appendChild(b);
+  });
+}
+
+/* ================= LISTEN & CHOOSE ================= */
+let ls = {}, recentKeys = [];
+ENTER.listen = () => { ls = { q: 0, total: takeN(settings.len), results: [], mode: takeV(settings.level <= 1 ? 'name' : 'syl') }; nextListen(true); };
+function weightedPick(cands) {
+  const ws = cands.map(c => { const s = stats[c.item.key] || { n: 0, w: 0 }; const err = (s.w + 0.5) / (s.n + 1); return (1 + 4 * err) * (recentKeys.includes(c.item.key) ? 0.08 : 1); });
+  let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < cands.length; i++) { r -= ws[i]; if (r <= 0) return cands[i]; }
+  return cands[cands.length - 1];
+}
+function dispVowel(g) { const vs = learnedVowels().filter(id => V[id].g === g); return V[vs.length ? rnd(vs) : VOWELS.find(v => v.g === g).id]; }
+function makeListenItem() {
+  const letters = learnedLetters();
+  const groups = [...new Set(learnedVowels().map(id => V[id].g))].filter(g => g !== 'shva');
+  let mode = ls.mode;
+  if (!groups.length) mode = 'name';
+  const opt = (id, g) => mode === 'name'
+    ? { id, g: null, disp: L[id].ch, item: nameItem(id) }
+    : { id, g, disp: withV(L[id].ch, dispVowel(g)), item: sylItem(id, g) };
+  const cands = mode === 'name' ? letters.map(id => opt(id)) : letters.flatMap(id => groups.map(g => opt(id, g)));
+  const t = weightedPick(cands);
+  const pool = letters.length >= 3 ? letters : LETTERS.map(l => l.id);
+  const used = [t];
+  const clash = o => used.some(u => u.item.key === o.item.key || (mode === 'syl' && u.g === o.g && sameSound(u.id, o.id)) || u.disp === o.disp);
+  const tryAdd = o => { if (o && !clash(o)) { used.push(o); return true; } return false; };
+  if (mode === 'name') {
+    const look = shuffle(lookalikes(t.id).filter(x => pool.includes(x)));
+    if (look.length) tryAdd(opt(look[0]));
+  } else {
+    const og = shuffle(groups.filter(g => g !== t.g));
+    if (og.length) tryAdd(opt(t.id, og[0]));
+    const look = shuffle(lookalikes(t.id).filter(x => pool.includes(x) && !sameSound(x, t.id)));
+    if (look.length) tryAdd(opt(look[0], t.g));
+  }
+  let guard = 0;
+  while (used.length < 3 && guard++ < 200) {
+    const id = rnd(pool);
+    tryAdd(mode === 'name' ? opt(id) : opt(id, rnd(groups)));
+  }
+  recentKeys.push(t.item.key); if (recentKeys.length > 4) recentKeys.shift();
+  return { target: t, options: shuffle(used) };
+}
+function nextListen(first) {
+  if (ls.q >= ls.total) return finish(ls.results);
+  dots($('#lsDots'), ls.total, ls.q);
+  const it = makeListenItem(); ls.cur = it; ls.firstTry = true; ls.locked = false;
+  const box = $('#lsChoices'); box.innerHTML = '';
+  const play = $('#lsPlay');
+  play.onclick = () => Sound.play([it.target.item], play);
+  it.options.forEach(o => {
+    const b = el('button', 'opt', '');
+    b.textContent = o.disp;
+    b.onclick = async () => {
+      if (ls.locked || b.classList.contains('no')) return;
+      if (o === it.target) {
+        ls.locked = true; b.classList.add('right');
+        record(it.target.item.key, it.target.disp, ls.firstTry);
+        ls.results.push(ls.firstTry);
+        await Sound.play([o.item], b);
+        if (current !== 'listen' || ls.cur !== it) return;
+        await wait(500);
+        if (current !== 'listen' || ls.cur !== it) return;
+        ls.q++; nextListen();
+      } else {
+        ls.firstTry = false; b.classList.add('no');
+        // let the child hear what they chose, then the sound they were looking for
+        await Sound.play([o.item], b);
+      }
+    };
+    box.appendChild(b);
+  });
+  Sound.play(first ? [insItem('listen'), it.target.item] : [it.target.item], play);
+}
+
+/* ================= SLOW READING ================= */
+let rd = {}, recentWords = [];
+// long = three parts or more, or a shva (נְמָלָה, אַרְנָב)
+const longWord = w => w.s.split('|').length >= 3 || /ְ[^א-ת]*[א-ת]/.test(w.w);
+const defaultWordV = () => settings.level >= 5 ? 'long' : 'easy';
+function wordPool(v) {
+  const kl = new Set(learnedLetters()), kv = new Set(learnedVowels());
+  const src = v === 'easy' ? WORDS.filter(w => !longWord(w)) : v === 'long' ? WORDS.filter(longWord) : WORDS;
+  const ex = src.filter(w => w.letters.every(l => kl.has(l)) && w.vowels.every(x => kv.has(x)));
+  if (ex.length >= 3) return ex;
+  if (v) return wordPool();
+  let p = WORDS.filter(w => w.vowels.every(x => kv.has(x)));
+  if (p.length < 3) p = WORDS;
+  return p;
+}
+ENTER.read = () => { rd = { q: 0, total: takeN(settings.readLen), results: [], v: takeV(defaultWordV()) }; nextWord(true); };
+function pickWord() {
+  const p = wordPool(rd.v);
+  let avail = p.filter(w => !recentWords.includes(w.w));
+  if (!avail.length) avail = p;
+  const w = rnd(avail);
+  recentWords.push(w.w); if (recentWords.length > Math.max(1, Math.floor(p.length * 0.6))) recentWords.shift();
+  return w;
+}
+function setGuide(k) { const g = $('#rdGuide'); g.textContent = INS[k]; g.onclick = () => Sound.play([insItem(k)], g); return g; }
+function nextWord(first) {
+  if (rd.q >= rd.total) return finish(rd.results);
+  dots($('#rdDots'), rd.total, rd.q);
+  const w = pickWord(); rd.w = w; rd.firstTry = true; rd.stage = 'parts';
+  const g = setGuide('read');
+  const box = $('#rdWord'); box.className = 'word'; box.innerHTML = '';
+  $('#rdPics').innerHTML = ''; $('#rdNext').classList.add('hidden');
+  const parts = w.s.split('|');
+  const chips = parts.map((p, i) => {
+    const c = el('span', 'chip' + (i === 0 ? ' cur' : ''), '');
+    c.textContent = p;
+    c.onclick = async e => {
+      if (rd.stage !== 'parts') return;
+      e.stopPropagation();
+      c.classList.add('read');
+      const idx = chips.indexOf(c);
+      chips.forEach(x => x.classList.remove('cur'));
+      const nextC = chips.find((x, j) => j > idx && !x.classList.contains('read')) || chips.find(x => !x.classList.contains('read'));
+      if (nextC) nextC.classList.add('cur');
+      const single = parts.length === 1;
+      const done = await Sound.play([single ? wordItem(w) : partItem(p)], c);
+      if (rd.w !== w || rd.stage !== 'parts' || !done) return;
+      if (single) { box.classList.add('joined'); showPics(w); }
+      else if (chips.every(x => x.classList.contains('read'))) joinWord(w, box);
+    };
+    box.appendChild(c);
+    return c;
+  });
+  box.onclick = null;
+  if (first) Sound.play([insItem('read')], g);
+}
+function joinWord(w, box) {
+  rd.stage = 'whole';
+  box.classList.add('joined');
+  const g = setGuide('whole');
+  Sound.play([insItem('whole')], g);
+  box.onclick = async () => {
+    if (rd.stage === 'parts') return;
+    box.classList.add('heard');
+    await Sound.play([wordItem(w)], box);
+    if (rd.w === w && rd.stage === 'whole') showPics(w);
+  };
+}
+function showPics(w) {
+  rd.stage = 'pics';
+  const g = setGuide('pic');
+  const others = shuffle(WORDS.filter(x => x.e !== w.e)).slice(0, 2);
+  const box = $('#rdPics'); box.innerHTML = '';
+  shuffle([w, ...others]).forEach(o => {
+    const b = el('button', 'opt pic', o.e);
+    b.onclick = async () => {
+      if (rd.stage !== 'pics' || b.classList.contains('no')) return;
+      if (o === w) {
+        rd.stage = 'done'; b.classList.add('right');
+        record(wordItem(w).key, w.w, rd.firstTry);
+        rd.results.push(rd.firstTry);
+        $('#rdNext').classList.remove('hidden');
+        await Sound.play([wordItem(w)], $('#rdWord'));
+      } else {
+        rd.firstTry = false; b.classList.add('no');
+        await Sound.play([wordItem(o)], b);
+      }
+    };
+    box.appendChild(b);
+  });
+  Sound.play([insItem('pic')], g);
+}
+$('#rdNext').onclick = () => { rd.q++; nextWord(); };
+
+/* ================= FIRST SOUND (hear a word, find how it starts) ================= */
+let sd = {};
+function soundPool(exact) {
+  const kl = new Set(learnedLetters()), kv = new Set(learnedVowels());
+  const all = WORDS.filter(w => w.fc && w.fc.v.g !== 'shva');
+  const ex = all.filter(w => kl.has(w.fc.id) && kv.has(w.fc.v.id));
+  if (exact || ex.length >= 3) return ex;
+  const byLetter = all.filter(w => kl.has(w.fc.id));
+  return byLetter.length >= 3 ? byLetter : all;
+}
+const learnedGroups = () => [...new Set(learnedVowels().map(id => V[id].g))].filter(g => g !== 'shva');
+// target syllable + two written syllables that sound different: same letter/other vowel, look-alike letter/same vowel
+function sylOptions(t, letters, groups) {
+  const mk = (id, v) => ({ id, g: v.g, disp: withV(L[id].ch, v), item: sylItem(id, v.g) });
+  const target = mk(t.id, t.v), used = [target];
+  const clash = o => used.some(u => u.item.key === o.item.key || (u.g === o.g && sameSound(u.id, o.id)) || u.disp === o.disp);
+  const add = o => { if (!clash(o)) used.push(o); };
+  const og = shuffle(groups.filter(g => g !== t.v.g));
+  if (og.length) add(mk(t.id, dispVowel(og[0])));
+  const look = shuffle(lookalikes(t.id).filter(x => letters.includes(x)));
+  if (look.length) add(mk(look[0], t.v));
+  const gs = groups.length ? groups : [t.v.g];
+  let guard = 0;
+  while (used.length < 3 && guard++ < 200) add(mk(rnd(letters), dispVowel(rnd(gs))));
+  return { target, options: shuffle(used) };
+}
+ENTER.sound = () => { sd = { q: 0, total: takeN(6), results: [], recent: [] }; nextSound(true); };
+function nextSound(first) {
+  if (sd.q >= sd.total) return finish(sd.results);
+  dots($('#sdDots'), sd.total, sd.q);
+  const pool = soundPool();
+  let avail = pool.filter(w => !sd.recent.includes(w)); if (!avail.length) avail = pool;
+  const w = rnd(avail); sd.recent.push(w); sd.w = w; sd.firstTry = true; sd.locked = false;
+  const { target, options } = sylOptions(w.fc, learnedLetters(), learnedGroups());
+  const pic = $('#sdPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
+  const box = $('#sdChoices'); box.innerHTML = '';
+  options.forEach(o => {
+    const b = el('button', 'opt', ''); b.textContent = o.disp;
+    b.onclick = async () => {
+      if (sd.locked || b.classList.contains('no')) return;
+      if (o === target) {
+        sd.locked = true; b.classList.add('right');
+        record(o.item.key, o.disp, sd.firstTry); sd.results.push(sd.firstTry);
+        await Sound.play([o.item, wordItem(w)], b);
+        if (sd.w !== w || current !== 'sound') return;
+        await wait(500);
+        if (sd.w !== w || current !== 'sound') return;
+        sd.q++; nextSound();
+      } else {
+        sd.firstTry = false; b.classList.add('no');
+        Sound.play([o.item], b);
+      }
+    };
+    box.appendChild(b);
+  });
+  Sound.play(first ? [insItem('sound'), wordItem(w)] : [wordItem(w)], pic);
+}
+
+/* ================= SYLLABLE ROWS (fluency, no guessing from pictures) ================= */
+let rw = {};
+ENTER.rows = () => { rw = { q: 0, total: takeN(4), results: [] }; nextRow(true); };
+function makeRow(kind) {
+  const letters = shuffle(learnedLetters());
+  const vs = learnedVowels().filter(id => id !== 'shva');
+  const vv = (vs.length ? vs : ['kamatz']).map(id => V[id]);
+  if (kind === 'letter' && new Set(vv.map(v => v.g)).size >= 2) { const id = letters[0]; return shuffle(vv).slice(0, 5).map(v => ({ id, v })); }
+  if (kind === 'mixed') {
+    const out = [], seen = new Set(); let g = 0;
+    while (out.length < 5 && g++ < 100) { const id = rnd(letters), v = rnd(vv), k = id + v.id; if (!seen.has(k)) { seen.add(k); out.push({ id, v }); } }
+    return out;
+  }
+  const v = rnd(vv);
+  return letters.slice(0, 5).map(id => ({ id, v }));
+}
+function nextRow(first) {
+  if (rw.q >= rw.total) return finish(rw.results);
+  dots($('#rwDots'), rw.total, rw.q);
+  const row = makeRow(['vowel', 'letter', 'mixed'][rw.q % 3]);
+  const box = $('#rwRow'); box.innerHTML = '';
+  const next = $('#rwNext'); next.classList.add('hidden');
+  const tok = {}; rw.tok = tok;
+  const chips = row.map((x, i) => {
+    const c = el('span', 'chip' + (i === 0 ? ' cur' : ''), ''); c.textContent = withV(L[x.id].ch, x.v);
+    c.onclick = async () => {
+      c.classList.add('read');
+      moveCur(chips, c);
+      await Sound.play([sylItem(x.id, x.v.g)], c);
+      if (rw.tok === tok && chips.every(y => y.classList.contains('read'))) next.classList.remove('hidden');
+    };
+    box.appendChild(c);
+    return c;
+  });
+  if (first) Sound.play([insItem('rows')], $('#rows .guide'));
+}
+function moveCur(chips, c) {
+  const idx = chips.indexOf(c);
+  chips.forEach(x => x.classList.remove('cur'));
+  const n = chips.find((x, j) => j > idx && !x.classList.contains('read')) || chips.find(x => !x.classList.contains('read'));
+  if (n) n.classList.add('cur');
+}
+$('#rwNext').onclick = () => { rw.results.push(true); rw.q++; nextRow(); };
+
+/* ================= BUILD A WORD (hear it, put the syllables in order) ================= */
+let bd = {};
+function buildPool(v) {
+  const multi = w => w.s.includes('|');
+  let p = wordPool(v).filter(multi); if (p.length >= 3) return p;
+  p = wordPool().filter(multi); return p.length >= 3 ? p : WORDS.filter(multi);
+}
+ENTER.build = () => { bd = { q: 0, total: takeN(4), results: [], recent: [], v: takeV(defaultWordV()) }; nextBuild(true); };
+function nextBuild(first) {
+  if (bd.q >= bd.total) return finish(bd.results);
+  dots($('#bdDots'), bd.total, bd.q);
+  const pool = buildPool(bd.v);
+  let avail = pool.filter(w => !bd.recent.includes(w)); if (!avail.length) avail = pool;
+  const w = rnd(avail); bd.recent.push(w); bd.w = w; bd.firstTry = true; bd.idx = 0;
+  const parts = w.s.split('|');
+  const spare = [...new Set(pool.flatMap(x => x.s.split('|')))].filter(p => !parts.some(q => plain(q) === plain(p)));
+  const pic = $('#bdPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
+  const slots = $('#bdSlots'); slots.className = 'slots'; slots.innerHTML = '';
+  parts.forEach(() => slots.appendChild(el('div', 'slot', '')));
+  slots.onclick = () => { if (bd.idx === parts.length) Sound.play([wordItem(w)], slots); };
+  const box = $('#bdCards'); box.innerHTML = '';
+  const next = $('#bdNext'); next.classList.add('hidden');
+  shuffle([...parts, ...shuffle(spare).slice(0, 2)]).forEach(p => {
+    const b = el('button', 'opt syl', ''); b.textContent = p;
+    b.onclick = async () => {
+      if (bd.w !== w || bd.idx >= parts.length || b.classList.contains('used')) return;
+      if (p === parts[bd.idx]) {
+        const s = slots.children[bd.idx]; s.textContent = p; s.classList.add('filled'); b.classList.add('used'); bd.idx++;
+        if (bd.idx < parts.length) return Sound.play([partItem(p)], s);
+        record('build-' + plain(w.w), w.w, bd.firstTry); bd.results.push(bd.firstTry);
+        const done = await Sound.play([partItem(p)], s);
+        if (!done || bd.w !== w) return;
+        slots.classList.add('joined');
+        next.classList.remove('hidden');
+        Sound.play([wordItem(w)], slots);
+      } else {
+        // the child hears the syllable they picked: that is the hint
+        bd.firstTry = false;
+        b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+        setTimeout(() => b.classList.remove('no'), 900);
+        Sound.play([partItem(p)], b);
+      }
+    };
+    box.appendChild(b);
+  });
+  Sound.play(first ? [insItem('build'), wordItem(w)] : [wordItem(w)], pic);
+}
+$('#bdNext').onclick = () => { bd.q++; nextBuild(); };
+
+/* ================= SENTENCE ================= */
+let st = {};
+function sentencePool(exact) {
+  const kl = new Set(learnedLetters()), kv = new Set(learnedVowels());
+  const miss = x => x.letters.filter(l => !kl.has(l)).length + x.vowels.filter(v => !kv.has(v)).length;
+  const ex = SENTENCES.filter(x => miss(x) === 0);
+  if (exact || ex.length) return ex;
+  const m = Math.min(...SENTENCES.map(miss));
+  return SENTENCES.filter(x => miss(x) <= m + 1);
+}
+const sentItem = x => ({ key: 'sent-' + plain(x.s), cat: 'word', text: x.s, label: x.s, small: true });
+const sentWordItem = wd => ({ key: 'word-' + plain(wd), cat: 'word', text: wd, label: wd });
+ENTER.sentence = () => { st = { q: 0, total: takeN(3), results: [], recent: [] }; nextSentence(true); };
+function stGuide(k) { const g = $('#stGuide'); g.textContent = INS[k]; g.onclick = () => Sound.play([insItem(k)], g); return g; }
+function nextSentence(first) {
+  if (st.q >= st.total) return finish(st.results);
+  dots($('#stDots'), st.total, st.q);
+  const pool = sentencePool();
+  let avail = pool.filter(x => !st.recent.includes(x)); if (!avail.length) avail = pool;
+  const x = rnd(avail); st.recent.push(x); st.x = x; st.stage = 'words'; st.firstTry = true;
+  const g = stGuide('sentence');
+  const box = $('#stText'); box.className = 'sentence'; box.innerHTML = ''; box.onclick = null;
+  $('#stPics').innerHTML = ''; $('#stNext').classList.add('hidden');
+  const chips = x.words.map((wd, i) => {
+    const c = el('span', 'chip' + (i === 0 ? ' cur' : ''), ''); c.textContent = wd;
+    c.onclick = async e => {
+      if (st.stage !== 'words') return;
+      e.stopPropagation();
+      c.classList.add('read'); moveCur(chips, c);
+      const done = await Sound.play([sentWordItem(wd)], c);
+      if (st.x !== x || st.stage !== 'words' || !done) return;
+      if (chips.every(y => y.classList.contains('read'))) joinSentence(x, box);
+    };
+    box.appendChild(c);
+    return c;
+  });
+  if (first) Sound.play([insItem('sentence')], g);
+}
+function joinSentence(x, box) {
+  st.stage = 'whole';
+  box.classList.add('joined');
+  Sound.play([insItem('sentWhole')], stGuide('sentWhole'));
+  box.onclick = async () => {
+    if (st.stage === 'words') return;
+    box.classList.add('heard');
+    await Sound.play([sentItem(x)], box);
+    if (st.x === x && st.stage === 'whole') showSentPics(x);
+  };
+}
+const emojis = s => Array.from(s.replace(/[️‍]/g, ''));
+function showSentPics(x) {
+  st.stage = 'pics';
+  const mine = emojis(x.e);
+  const others = shuffle(SENTENCES.filter(y => y !== x && !emojis(y.e).some(c => mine.includes(c)))).slice(0, 2);
+  const box = $('#stPics'); box.innerHTML = '';
+  shuffle([x, ...others]).forEach(o => {
+    const b = el('button', 'opt pic' + (emojis(o.e).length > 1 ? ' two' : ''), o.e);
+    b.onclick = async () => {
+      if (st.stage !== 'pics' || b.classList.contains('no')) return;
+      if (o === x) {
+        st.stage = 'done'; b.classList.add('right');
+        record(sentItem(x).key, x.s, st.firstTry); st.results.push(st.firstTry);
+        $('#stNext').classList.remove('hidden');
+        Sound.play([sentItem(x)], $('#stText'));
+      } else {
+        st.firstTry = false; b.classList.add('no');
+        Sound.play([sentItem(x)], $('#stText'));
+      }
+    };
+    box.appendChild(b);
+  });
+  Sound.play([insItem('sentPic')], stGuide('sentPic'));
+}
+$('#stNext').onclick = () => { st.q++; nextSentence(); };
+
+/* ================= LEVELS (the reading path) + TODAY'S PRACTICE ================= */
+// act: [screen, variant, example, title, what you do]; lesson: [screen, rounds, variant]
+const LEVELS = [
+  { name: 'אוֹתִיּוֹת', about: 'מַכִּירִים אֶת הָאוֹתִיּוֹת',
+    acts: [['board', null, 'א ב', 'אוֹתִיּוֹת', 'לוֹחֲצִים עַל אוֹת, וְשׁוֹמְעִים אֶת הַשֵּׁם שֶׁלָּהּ'],
+           ['listen', 'name', '👂 א', 'אֵיזוֹ אוֹת?', 'שׁוֹמְעִים שֵׁם שֶׁל אוֹת, וּמוֹצְאִים אוֹתָהּ']],
+    lesson: [['listen', 6, 'name']] },
+  { name: 'אוֹת וְנִקּוּד', about: 'אוֹת וְנִקּוּד בְּיַחַד: בָּ, מִ, לוֹ',
+    acts: [['mixer', null, 'בָּ', 'אוֹת וְנִקּוּד', 'בּוֹחֲרִים אוֹת וְנִקּוּד, וְשׁוֹמְעִים אֵיךְ הֵם נִשְׁמָעִים'],
+           ['listen', 'syl', '👂 בָּ', 'אֵיזוֹ הֲבָרָה?', 'שׁוֹמְעִים הֲבָרָה, וּמוֹצְאִים אוֹתָהּ']],
+    lesson: [['listen', 3, 'name'], ['listen', 5, 'syl']] },
+  { name: 'הֲבָרוֹת', about: 'קוֹרְאִים הֲבָרָה אַחֲרֵי הֲבָרָה',
+    acts: [['rows', null, 'בָּ מָ', 'שׁוּרַת הֲבָרוֹת', 'קוֹרְאִים שׁוּרָה בְּקוֹל, וְלוֹחֲצִים לִבְדֹּק'],
+           ['sound', null, '🐟 דָּ', 'צְלִיל רִאשׁוֹן', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיךְ הִיא מַתְחִילָה']],
+    lesson: [['listen', 4, 'syl'], ['sound', 3], ['rows', 2]] },
+  { name: 'מִלִּים קְצָרוֹת', about: 'מִלִּים שֶׁל הֲבָרָה אַחַת אוֹ שְׁתַּיִם',
+    acts: [['read', 'easy', 'אַ·בָּא', 'קוֹרְאִים לְאַט', 'קוֹרְאִים חֵלֶק אַחֲרֵי חֵלֶק, וּמוֹצְאִים תְּמוּנָה'],
+           ['build', 'easy', 'גָּ+מָל', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵהַחֲלָקִים']],
+    lesson: [['listen', 3, 'syl'], ['rows', 1], ['read', 3, 'easy'], ['build', 2, 'easy']] },
+  { name: 'מִלִּים אֲרֻכּוֹת', about: 'מִלִּים אֲרֻכּוֹת, וּמִלִּים עִם שְׁוָא',
+    acts: [['read', 'long', 'מְ·נוֹ·רָה', 'קוֹרְאִים לְאַט', 'קוֹרְאִים חֵלֶק אַחֲרֵי חֵלֶק, וּמוֹצְאִים תְּמוּנָה'],
+           ['build', 'long', 'אַרְ+נָב', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵהַחֲלָקִים']],
+    lesson: [['sound', 2], ['rows', 1], ['read', 3, 'long'], ['build', 2, 'long']] },
+  { name: 'מִשְׁפָּטִים', about: 'קוֹרְאִים מִשְׁפָּט קָצָר',
+    acts: [['sentence', null, 'דָּג בַּיָּם', 'קוֹרְאִים מִשְׁפָּט', 'קוֹרְאִים מִלָּה אַחֲרֵי מִלָּה, וּמוֹצְאִים תְּמוּנָה']],
+    lesson: [['listen', 3, 'syl'], ['read', 2, 'long'], ['build', 1, 'long'], ['sentence', 2]] }
+];
+const curLevel = () => Math.min(LEVELS.length, Math.max(1, settings.level || 1));
+function levelKeys(n) {
+  if (n === 1) return learnedLetters().map(id => nameItem(id).key);
+  if (n <= 3) { const gs = learnedGroups(); return learnedLetters().flatMap(id => gs.map(g => sylItem(id, g).key)); }
+  if (n <= 5) return wordPool(n === 4 ? 'easy' : 'long').map(w => wordItem(w).key);
+  return sentencePool().map(x => sentItem(x).key);
+}
+// share of the level's items read well: at least twice, at most a quarter wrong
+function levelProgress(n) {
+  const ks = levelKeys(n); if (!ks.length) return null;
+  return ks.filter(k => { const s = stats[k]; return s && s.n >= 2 && s.w / s.n <= 0.25; }).length / ks.length;
+}
+function renderLevels() {
+  const box = $('#freeMenu'); box.innerHTML = '';
+  const now = curLevel();
+  LEVELS.forEach((lv, i) => {
+    const n = i + 1;
+    if (settings.guided && n !== now) return;
+    const p = levelProgress(n);
+    const sec = el('div', 'lvl' + (n === now ? ' now' : n > now ? ' later' : ''));
+    const head = el('div', 'lvlHead');
+    head.appendChild(el('span', 'lvlNum', String(n)));
+    const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
+    if (n === now) head.appendChild(el('span', 'here', 'אֲנַחְנוּ כָּאן'));
+    if (p != null && n <= now) { const bar = el('span', 'bar'); const f = el('i'); f.style.width = Math.round(p * 100) + '%'; bar.appendChild(f); head.appendChild(bar); }
+    sec.appendChild(head);
+    const acts = el('div', 'acts');
+    lv.acts.forEach(([id, v, big, title, what]) => {
+      const b = el('button', 'act');
+      b.appendChild(el('span', 'big', big));
+      const t = el('span', 'txt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', what)); b.appendChild(t);
+      b.onclick = () => { roundV = v; go(id); };
+      acts.appendChild(b);
+    });
+    if (!settings.guided) sec.appendChild(acts);
+    if (n === now) { const go1 = el('button', 'lessonBtn', '▶ מַתְחִילִים'); go1.onclick = startLesson; sec.appendChild(go1); }
+    box.appendChild(sec);
+  });
+}
+function lessonAvailable(t) {
+  if (t === 'sentence') return sentencePool(true).length > 0;
+  if (t === 'sound') return soundPool(true).length >= 3;
+  return true;
+}
+function startLesson() {
+  lesson = { steps: LEVELS[curLevel() - 1].lesson.filter(([t]) => lessonAvailable(t)), i: 0, results: [] };
+  lastRound = 'lesson';
+  runStep();
+}
+function runStep() {
+  if (lesson.i >= lesson.steps.length) { const r = lesson.results; lesson = null; return endRound(r, true); }
+  const [t, n, v] = lesson.steps[lesson.i];
+  roundN = n; roundV = v || null;
+  go(t);
+}
+function finish(results) {
+  if (lesson) { lesson.results.push(...results); lesson.i++; return runStep(); }
+  endRound(results, false);
+}
+ENTER.home = () => {
+  renderLevels();
+  const gs = [...new Set(learnedVowels().map(id => V[id].g))];
+  const missing = learnedLetters().flatMap(id => gs.map(g => sylItem(id, g))).filter(needsRecording).length;
+  const hint = $('.parentHint'), msgs = [];
+  const namesMissing = LETTERS.some(l => !hasAudio('name-' + l.id));
+  if (namesMissing && !ttsAllowed({ cat: 'word', text: 'x' }))
+    msgs.push(location.protocol !== 'file:' && /Edg\//.test(navigator.userAgent)
+      ? 'אין כאן קול טבעי בעברית, ולכן שמות האותיות והמילים לא יושמעו עד שתקליטו אותם.'
+      : 'בדפדפן הזה יש רק קול רובוטי, ולכן שמות האותיות והמילים לא יושמעו. פתחו את האפליקציה ב-Microsoft Edge (יש בו קול עברי טבעי), או הקליטו בקולכם.');
+  if (missing) msgs.push(`ל-${missing} הברות (בָּ, מִ…) אין עדיין צליל: צריך להקליט אותן, או לפתוח בדפדפן עם קול טבעי.`);
+  hint.innerHTML = msgs.length
+    ? `<span class="warn">להורים: ${msgs.join(' ')}</span> להקלטה: לחיצה ארוכה על ⚙ ← "הקלטה רציפה".`
+    : 'להורים: לחיצה ארוכה על ⚙ פותחת הגדרות: אילו אותיות ותנועות נלמדו, והקלטות.';
+};
+ENTER.home();
+
+/* ================= END ================= */
+function endRound(results, isLesson) {
+  go('end');
+  $('.endText').textContent = isLesson ? INS.lessonEnd : INS.end;
+  const d = $('#endDots'); d.innerHTML = '';
+  results.forEach(ok => d.appendChild(el('i', ok ? '' : 'later')));
+  Sound.play([insItem(isLesson ? 'lessonEnd' : 'end')]);
+}
+$('#again').onclick = () => { if (lastRound === 'lesson') return startLesson(); roundV = lastV; go(lastRound || 'home'); };
+
+/* ================= PARENTS ================= */
+function renderVoiceStatus() {
+  const s = $('#voiceStatus'), sel = $('#voiceSel'); if (!s || !sel) return;
+  sel.innerHTML = '';
+  heVoices.forEach(v => { const o = el('option'); o.value = v.voiceURI; o.textContent = v.name; o.selected = v === heVoice; sel.appendChild(o); });
+  sel.disabled = !heVoices.length;
+  if (!heVoices.length) { const o = el('option'); o.textContent = 'לא נמצא קול עברי'; sel.appendChild(o); }
+  if (!('speechSynthesis' in window)) { s.textContent = 'הדפדפן הזה לא תומך בקול ממוחשב. כל הצלילים יגיעו מהקלטות.'; return; }
+  s.textContent = !heVoices.length
+    ? 'לא נמצא קול עברי במכשיר. מילים, משפטים והנחיות יושמעו רק מהקלטות.'
+    : naturalVoice()
+      ? 'הקול שנבחר נשמע טבעי, ולכן ישמש למילים, למשפטים ולהנחיות שלא הוקלטו. הקלטה בקולכם עדיין עדיפה, במיוחד להנחיות.'
+      : 'הקול העברי שנבחר רובוטי, ולכן הילד לא ישמע אותו. מילים, משפטים והנחיות יושמעו רק מהקלטות. במחשב יש קולות עבריים טבעיים בדפדפן Microsoft Edge (Hila / Avri, דורש אינטרנט). בטאבלט אנדרואיד יש את הקול של Google.';
+}
+function togGroup(node, items, isOn, onTap, cls = '') {
+  node.innerHTML = '';
+  items.forEach(([val, text]) => {
+    const b = el('button', 'tog ' + cls + (isOn(val) ? ' on' : ''), '');
+    b.textContent = text;
+    b.onclick = () => { onTap(val); };
+    node.appendChild(b);
+  });
+}
+let recTab = 'syl';
+ENTER.parent = () => {
+  renderVoiceStatus();
+  $('#rate').value = settings.rate;
+  $('#rate').oninput = e => { settings.rate = +e.target.value; saveSettings(); };
+  const sample = [{ key: '', cat: 'word', text: 'שָׁלוֹם' }, { key: '', cat: 'word', text: 'אַבָּא קוֹרֵא סֵפֶר' }];
+  $('#voiceTest').onclick = async () => { Sound.stop(); for (const x of sample) await tts(x.text); };
+  $('#voiceSel').onchange = e => { settings.voice = e.target.value; saveSettings(); loadVoices(); $('#voiceTest').onclick(); };
+  const rerender = () => { saveSettings(); ENTER.parent(); };
+  togGroup($('#pTtsSyl'), [['natural', 'הקלטה, ואם אין – קול טבעי (בלי מה שסומן 👎)'], ['off', 'רק מהקלטה']],
+    v => settings.ttsSyl === v, v => { settings.ttsSyl = v; rerender(); }, 'small');
+  if (typeof settings.ttsWords === 'boolean') settings.ttsWords = settings.ttsWords ? 'natural' : 'off';
+  togGroup($('#pTtsWords'), [['natural', 'הקלטה, ואם אין – רק קול טבעי (מומלץ)'], ['any', 'גם קול רובוטי'], ['off', 'רק מהקלטה']],
+    v => settings.ttsWords === v, v => { settings.ttsWords = v; rerender(); }, 'small');
+  togGroup($('#pGuided'), [[false, 'כל השלבים והפעילויות'], [true, 'רק השלב שלו וכפתור "מתחילים" (פחות בחירות, פחות הסחות)']], g => settings.guided === g,
+    g => { settings.guided = g; rerender(); }, 'small');
+  togGroup($('#pTheme'), [['light', '☀️ בהיר'], ['dark', '🌙 כהה']], v => settings.theme === v,
+    v => { settings.theme = v; applyFont(); rerender(); }, 'small');
+  togGroup($('#pSize'), [[0.85, 'קטן'], [1, 'רגיל'], [1.15, 'גדול'], [1.3, 'גדול מאוד']], v => settings.size === v,
+    v => { settings.size = v; applyFont(); rerender(); }, 'small');
+  togGroup($('#pFont'), [['book', 'אַבָּא קוֹרֵא סֵפֶר · ספר'], ['pc', 'אַבָּא קוֹרֵא סֵפֶר · מחשב']],
+    f => settings.font === f, f => { settings.font = f; applyFont(); rerender(); });
+  $$('#pFont .tog').forEach((b, i) => { b.style.fontFamily = i ? 'var(--he)' : 'var(--book)'; b.style.fontWeight = i ? '700' : '400'; });
+  togGroup($('#pLetters'), LETTERS.map(l => [l.id, l.ch]), id => settings.letters.includes(id),
+    id => { settings.letters = settings.letters.includes(id) ? settings.letters.filter(x => x !== id) : [...settings.letters, id]; rerender(); });
+  $('#pAllL').onclick = () => { settings.letters = LETTERS.map(l => l.id); rerender(); };
+  $('#pNoL').onclick = () => { settings.letters = []; rerender(); };
+  togGroup($('#pVowels'), VOWELS.map(v => [v.id, withV('א', v) + '  ' + plain(v.name)]), id => settings.vowels.includes(id),
+    id => { settings.vowels = settings.vowels.includes(id) ? settings.vowels.filter(x => x !== id) : [...settings.vowels, id]; rerender(); }, 'small');
+  togGroup($('#pLevel'), LEVELS.map((lv, i) => [i + 1, `${i + 1} · ${male(lv.name)}`]), n => settings.level === n,
+    n => { settings.level = n; settings.levelSet = true; rerender(); }, 'small');
+  $('#pLevelNote').textContent = LEVELS.map((lv, i) => { const p = levelProgress(i + 1); return `שלב ${i + 1} – ${p == null ? 'אין נתונים' : Math.round(p * 100) + '%'}`; }).join('   ·   ');
+  togGroup($('#pLen'), [[5, '5'], [8, '8'], [12, '12']], n => settings.len === n, n => { settings.len = n; rerender(); }, 'small');
+  togGroup($('#pReadLen'), [[3, '3'], [5, '5'], [8, '8']], n => settings.readLen === n, n => { settings.readLen = n; rerender(); }, 'small');
+  const kl = new Set(learnedLetters()), kv = new Set(learnedVowels());
+  const exact = WORDS.filter(w => w.letters.every(l => kl.has(l)) && w.vowels.every(v => kv.has(v))).length;
+  $('#pWordCount').textContent = exact >= 3
+    ? `${exact} מילים מתאימות לאותיות ולתנועות שנבחרו.`
+    : `רק ${exact} מילים מתאימות לבחירה הנוכחית – לכן "קוראים לאט" ישתמש גם במילים עם אותיות שעדיין לא סומנו.`;
+  if (settings.letters.length < 3) $('#pWordCount').textContent += ' (פחות מ-3 אותיות מסומנות – משתמשים בכל האותיות.)';
+
+  const weak = Object.entries(stats).filter(([, s]) => s.n >= 2 && s.w > 0).sort((a, b) => b[1].w / b[1].n - a[1].w / a[1].n).slice(0, 10);
+  $('#pWeak').innerHTML = weak.length
+    ? weak.map(([, s]) => `<span style="font-size:26px;font-weight:700;margin-left:6px">${s.label}</span><span class="note">${s.w}/${s.n} טעויות</span>`).join(' &nbsp; · &nbsp; ')
+    : '<span class="note">עדיין אין מספיק נתונים. אחרי כמה סבבים יופיעו כאן הצלילים והמילים שהכי קשים.</span>';
+
+  renderMap();
+  renderRecSummary();
+  togGroup($('#recTabs'), [['syl', 'הברות'], ['name', 'שמות אותיות'], ['vowel', 'שמות תנועות'], ['word', 'מילים'], ['sent', 'משפטים'], ['ins', 'הנחיות']],
+    t => recTab === t, t => { recTab = t; ENTER.parent(); }, 'small');
+  renderRecList();
+};
+function renderMap() {
+  const m = $('#pMap'); m.innerHTML = '';
+  const gs = ['a', 'e', 'i', 'o', 'u'], gv = g => VOWELS.find(v => v.g === g);
+  m.appendChild(el('span', 'mh', ''));
+  gs.forEach(g => m.appendChild(el('span', 'mh', withV('א', gv(g)))));
+  learnedLetters().forEach(id => {
+    m.appendChild(el('span', 'mh', L[id].ch));
+    gs.forEach(g => {
+      const s = stats[`syl-${id}-${g}`], r = s ? s.w / s.n : 0;
+      const c = el('span', 'mc ' + (!s ? '' : s.n >= 3 && r <= 0.2 ? 'good' : r >= 0.4 ? 'bad' : 'mid'), '');
+      c.textContent = withV(L[id].ch, gv(g));
+      if (s) c.title = `${s.n - s.w}/${s.n}`;
+      m.appendChild(c);
+    });
+  });
+}
+function recItems() {
+  if (recTab === 'syl') return learnedLetters().flatMap(id => G_ORDER.map(g => sylItem(id, g)));
+  if (recTab === 'name') return [...LETTERS, ...FINALS].map(l => nameItem(l.id));
+  if (recTab === 'vowel') return VOWELS.map(vowelNameItem);
+  if (recTab === 'ins') return Object.keys(INS).map(insItem);
+  if (recTab === 'sent') {
+    const out = [], seen = new Set();
+    SENTENCES.forEach(x => [sentItem(x), ...x.words.map(sentWordItem)].forEach(it => { if (!seen.has(it.key)) { seen.add(it.key); out.push(it); } }));
+    return out;
+  }
+  const out = [], seen = new Set();
+  wordPool().forEach(w => {
+    [wordItem(w), ...(w.s.includes('|') ? w.s.split('|').map(partItem) : [])].forEach(it => {
+      if (!seen.has(it.key)) { seen.add(it.key); out.push(it); }
+    });
+  });
+  return out;
+}
+function renderRecList() {
+  const list = $('#recList'); list.innerHTML = '';
+  recItems().forEach(it => {
+    const row = el('div', 'recRow');
+    row.appendChild(el('span', 'has' + (hasAudio(it.key) ? ' yes' : '')));
+    const lab = el('span', 'lab'); lab.textContent = it.label;
+    if (it.small) lab.style.fontSize = '18px';
+    if (it.sub) { const s = el('small'); s.textContent = it.sub; lab.appendChild(s); }
+    row.appendChild(lab);
+    const rec = el('button', 'mini rec', '●'); rec.title = 'הקלטה';
+    rec.onclick = () => recordOne(it, rec);
+    const play = el('button', 'mini', '▶'); play.onclick = () => Sound.play([it], row);
+    row.appendChild(rec); row.appendChild(play);
+    if (Rec.known.has(it.key)) {
+      const del = el('button', 'mini', '✕'); del.title = 'מחיקה';
+      del.onclick = async () => { await Rec.del(it.key); renderRecList(); };
+      row.appendChild(del);
+    }
+    list.appendChild(row);
+  });
+}
+function renderRecSummary() {
+  const gs = [...new Set(learnedVowels().map(id => V[id].g))];
+  const need = learnedLetters().flatMap(id => gs.map(g => sylItem(id, g)));
+  const missing = need.filter(needsRecording).length, recorded = need.filter(it => hasAudio(it.key)).length;
+  const names = [...LETTERS, ...FINALS].map(l => nameItem(l.id)).filter(needsRecording).length;
+  $('#recSummary').innerHTML = (missing
+    ? `<span class="warn">ל-${missing} מתוך ${need.length} הברות אין צליל</span> (לא הוקלטו, ואין קול טבעי או שסומנו 👎). הן לא יושמעו עד שיוקלטו.`
+    : `לכל ${need.length} ההברות של האותיות והתנועות שנבחרו יש צליל ✓`) +
+    ` <span class="note">(${recorded} מהקלטה, השאר מהקול הטבעי.)</span>` + (names ? ` חסרים ${names} שמות אותיות.` : '');
+}
+
+/* ---------- microphone: records PCM, cuts the silence around the sound, evens the loudness, saves WAV ---------- */
+const concatF = fr => { const n = fr.reduce((a, f) => a + f.length, 0), o = new Float32Array(n); let p = 0; fr.forEach(f => { o.set(f, p); p += f.length; }); return o; };
+const Mic = {
+  stream: null, ctx: null, proc: null, src: null, frames: null, onFrame: null, pending: null,
+  async open() {
+    if (this.stream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.src = this.ctx.createMediaStreamSource(this.stream);
+    this.proc = this.ctx.createScriptProcessor(2048, 1, 1);
+    this.proc.onaudioprocess = e => {
+      const d = e.inputBuffer.getChannelData(0);
+      if (this.frames) this.frames.push(new Float32Array(d));
+      if (this.onFrame) { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; this.onFrame(Math.sqrt(s / d.length)); }
+    };
+    this.src.connect(this.proc); this.proc.connect(this.ctx.destination);
+  },
+  close() {
+    this.cancel();
+    if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+    if (this.ctx) this.ctx.close().catch(() => {});
+    this.stream = this.ctx = this.proc = this.src = null;
+  },
+  cancel() { const p = this.pending; this.pending = null; this.frames = null; this.onFrame = null; if (p) p(null); },
+  // resolves after a sound was said and followed by ~0.7s of quiet; null if nothing was said
+  async listen(onLevel) {
+    await this.open();
+    if (this.ctx.state === 'suspended') await this.ctx.resume();
+    this.cancel();
+    return new Promise(res => {
+      this.pending = res; this.frames = [];
+      const fdur = 2048 / this.ctx.sampleRate;
+      let n = 0, floor = 0, loud = 0, quiet = 0, started = false;
+      this.onFrame = lvl => {
+        n++;
+        const ready = n > 6;
+        if (onLevel) onLevel(lvl, ready);
+        if (!ready) { floor = Math.max(floor, lvl); return; }   // first ~0.25s: measure the room
+        const th = Math.max(0.015, floor * 2.5);
+        if (lvl > th) { loud++; quiet = 0; if (loud >= 2) started = true; } else if (started) quiet++;
+        const t = n * fdur;
+        if ((started && quiet * fdur > 0.7) || t > 6 || (!started && t > 5)) {
+          const frames = this.frames;
+          this.frames = null; this.onFrame = null; this.pending = null;
+          res(started ? { pcm: concatF(frames), rate: this.ctx.sampleRate, th } : null);
+        }
+      };
+    });
+  }
+};
+function processClip({ pcm, rate, th }) {
+  const win = Math.max(1, Math.round(rate * 0.01)), n = Math.floor(pcm.length / win);
+  const isLoud = i => { let s = 0; for (let j = i * win; j < (i + 1) * win; j++) s += pcm[j] * pcm[j]; return Math.sqrt(s / win) > th * 0.6; };
+  let a = 0, b = n - 1;
+  while (a < n && !isLoud(a)) a++;
+  while (b > a && !isLoud(b)) b--;
+  const x = pcm.slice(Math.max(0, (a - 8) * win), Math.min(pcm.length, (b + 15) * win));
+  const out = 22050, ratio = rate / out, len = Math.max(1, Math.floor(x.length / ratio)), y = new Float32Array(len);
+  for (let i = 0; i < len; i++) { const p = i * ratio, k = Math.floor(p), f = p - k; y[i] = (x[k] || 0) * (1 - f) + (x[k + 1] || 0) * f; }
+  let peak = 0; for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(y[i]));
+  const gain = peak ? Math.min(0.9 / peak, 10) : 1, fade = Math.round(out * 0.01);
+  for (let i = 0; i < len; i++) { let g = gain; if (i < fade) g *= i / fade; if (i > len - fade) g *= (len - i) / fade; y[i] *= g; }
+  const buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, out, true); v.setUint32(28, out * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
+  for (let i = 0; i < len; i++) { const s = Math.max(-1, Math.min(1, y[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+const micError = () => location.protocol === 'file:'
+  ? 'אין גישה למיקרופון. אשרו הרשאת מיקרופון, או פתחו את האפליקציה מכתובת https.'
+  : 'אין גישה למיקרופון. יש לאשר הרשאת מיקרופון לדפדפן.';
+let recBusy = null;
+async function recordOne(it, btn) {
+  const msg = $('#recMsg');
+  if (recBusy) { const same = recBusy === btn; Mic.cancel(); if (same) return; }
+  Sound.stop();
+  recBusy = btn; btn.classList.add('recording'); btn.textContent = '■';
+  msg.textContent = 'רגע…';
+  try {
+    const r = await Mic.listen((lvl, ready) => { if (ready && recBusy === btn) msg.textContent = '🎙️ אמרו עכשיו: ' + it.label; });
+    if (r) { await Rec.put(it.key, processClip(r)); msg.textContent = 'נשמר ✓'; Sound.play([it]); }
+    else if (recBusy === btn) msg.textContent = 'לא נשמע קול. נסו שוב, קרוב יותר למיקרופון.';
+  } catch (e) { msg.textContent = micError(); }
+  if (recBusy === btn) recBusy = null;
+  renderRecList(); renderRecSummary();
+}
+
+/* ---------- continuous recording ---------- */
+let wiz = null;
+function startWizard(items) {
+  if (!items.length) { $('#recMsg').textContent = 'אין מה להקליט בלשונית הזו.'; return; }
+  wiz = { items, i: 0, paused: false, run: 0 };
+  go('recwiz'); wizStep();
+}
+const wzStatus = t => { $('#wzStatus').textContent = t; };
+const wzMeter = l => { $('#wzMeter').style.width = Math.min(100, l * 500) + '%'; };
+function wizHalt() { if (wiz) wiz.run++; Mic.cancel(); Sound.stop(); wzMeter(0); }
+async function wizStep() {
+  const w = wiz; if (!w) return;
+  const run = ++w.run, it = w.items[w.i];
+  $('#wzCount').textContent = `${Math.min(w.i + 1, w.items.length)} / ${w.items.length}`;
+  $('#wzPause').textContent = w.paused ? '▶ המשך' : '⏸ הפסקה';
+  const lab = $('#wzLabel');
+  if (!it) { lab.className = 'wzLabel'; lab.textContent = '✓'; $('#wzSub').textContent = ''; wzStatus('סיימתם! לחצו → כדי לחזור.'); return; }
+  lab.textContent = it.label; lab.className = 'wzLabel' + (it.small || it.label.length > 9 ? ' small' : '');
+  $('#wzSub').textContent = it.small ? '' : (it.sub || '');
+  if (w.paused) { wzStatus(hasAudio(it.key) ? 'מוקלט. ↺ להקלטה מחדש.' : 'בהפסקה. ↺ כדי להקליט.'); return; }
+  wzStatus('רגע…');
+  let r;
+  try { r = await Mic.listen((lvl, ready) => { if (run === w.run) { wzMeter(lvl); if (ready) wzStatus('🎙️ אמרו עכשיו'); } }); }
+  catch (e) { wzStatus(micError()); return; }
+  wzMeter(0);
+  if (wiz !== w || run !== w.run) return;
+  if (!r) { w.paused = true; $('#wzPause').textContent = '▶ המשך'; wzStatus('לא נשמע קול. ↺ כדי לנסות שוב.'); return; }
+  await Rec.put(it.key, processClip(r));
+  if (wiz !== w || run !== w.run) return;
+  wzStatus('נשמר ✓  (↺ אם לא יצא טוב)');
+  await Sound.play([it]);
+  if (wiz !== w || run !== w.run || w.paused) return;
+  await wait(350);
+  if (wiz !== w || run !== w.run || w.paused) return;
+  w.i++; wizStep();
+}
+$('#wzRedo').onclick = () => { if (!wiz) return; wizHalt(); if (wiz.i >= wiz.items.length) wiz.i = wiz.items.length - 1; wiz.paused = false; wizStep(); };
+$('#wzSkip').onclick = () => { if (!wiz) return; wizHalt(); if (wiz.i < wiz.items.length) wiz.i++; wizStep(); };
+$('#wzPlay').onclick = () => { if (!wiz) return; const it = wiz.items[Math.min(wiz.i, wiz.items.length - 1)]; wizHalt(); wiz.paused = true; wizStep(); if (it) Sound.play([it]); };
+$('#wzPause').onclick = () => { if (!wiz) return; wizHalt(); wiz.paused = !wiz.paused; wizStep(); };
+$('#wzBack').onclick = () => { wizHalt(); wiz = null; go('parent'); };
+$('#wizMissing').onclick = () => startWizard(recItems().filter(needsRecording));
+$('#wizAll').onclick = () => startWizard(recItems());
+
+/* ---------- pronunciation check: the parent approves what the computer voice says ---------- */
+let au = null;
+function startAudit(items) {
+  if (!heVoice) { $('#recMsg').textContent = 'אין במכשיר הזה קול עברי. פתחו בדפדפן Microsoft Edge, או הקליטו.'; return; }
+  au = { items, i: 0, v: 0 };
+  go('audit'); auShow();
+}
+async function auSpeak() {
+  const it = au && au.items[au.i]; if (!it) return;
+  Sound.stop(); await wait(60);
+  const b = $('#auLabel'); b.classList.add('speaking');
+  await tts((settings.say || {})[it.key] || altsOf(it)[au.v]);
+  b.classList.remove('speaking');
+}
+function auShow() {
+  const it = au.items[au.i];
+  $('#auCount').textContent = `${Math.min(au.i + 1, au.items.length)} / ${au.items.length}`;
+  const lab = $('#auLabel');
+  if (!it) {
+    lab.textContent = '✓'; lab.className = 'wzLabel'; $('#auSub').textContent = '';
+    const bad = au.items.filter(x => fixes()[x.key] === -1 && !hasAudio(x.key)).length;
+    $('#auStatus').textContent = bad ? `סיימתם. ${bad} סומנו 👎. אפשר להקליט אותם עכשיו ב"הקלטה רציפה".` : 'סיימתם! הכל נשמע נכון.';
+    $('#auAlt').style.visibility = 'hidden';
+    return;
+  }
+  const alts = altsOf(it), f = fixes()[it.key];
+  au.v = f > 0 ? Math.min(f, alts.length - 1) : 0;
+  lab.textContent = it.label; lab.className = 'wzLabel' + (it.small || it.label.length > 9 ? ' small' : '');
+  $('#auAlt').style.visibility = alts.length > 1 ? 'visible' : 'hidden';
+  $('#auEditBox').classList.add('hidden');
+  auStatusLine(it, alts, f);
+  auSpeak();
+}
+function auStatusLine(it, alts, f) {
+  const own = (settings.say || {})[it.key];
+  const ver = own ? `תיקון שלכם: ${own}` : alts.length > 1 ? `נוסח ${au.v + 1} מתוך ${alts.length}: ${alts[au.v]}` : '';
+  $('#auSub').textContent = (it.small ? '' : (it.sub || '')) + (ver ? '  ·  ' + ver : '');
+  $('#auStatus').textContent = hasAudio(it.key) ? 'יש לזה הקלטה, והיא זו שתושמע לילד.'
+    : f === -1 ? 'מסומן 👎: לא יושמע עד שיוקלט.' : (f != null || own) ? 'אושר 👍' : '';
+}
+$('#auEditBtn').onclick = () => {
+  const it = au && au.items[au.i]; if (!it) return;
+  const box = $('#auEditBox'); box.classList.toggle('hidden');
+  $('#auInput').value = (settings.say || {})[it.key] || altsOf(it)[au.v] || '';
+  if (!box.classList.contains('hidden')) $('#auInput').focus();
+};
+$('#auSave').onclick = () => {
+  const it = au && au.items[au.i]; if (!it) return;
+  const v = $('#auInput').value.trim(); if (!v) return;
+  (settings.say || (settings.say = {}))[it.key] = v;
+  delete fixes()[it.key]; saveSettings();
+  auStatusLine(it, altsOf(it), undefined); auSpeak();
+};
+$('#auClear').onclick = () => {
+  const it = au && au.items[au.i]; if (!it || !settings.say) return;
+  delete settings.say[it.key]; saveSettings();
+  $('#auEditBox').classList.add('hidden');
+  auStatusLine(it, altsOf(it), fixes()[it.key]); auSpeak();
+};
+$('#auLabel').onclick = auSpeak;
+$('#auPlay').onclick = auSpeak;
+$('#auGood').onclick = () => { const it = au.items[au.i]; if (!it) return; fixes()[it.key] = au.v; saveSettings(); au.i++; auShow(); };
+$('#auBad').onclick = () => { const it = au.items[au.i]; if (!it) return; fixes()[it.key] = -1; if (settings.say) delete settings.say[it.key]; saveSettings(); au.i++; auShow(); };
+$('#auAlt').onclick = () => {
+  const it = au.items[au.i]; if (!it) return;
+  const alts = altsOf(it); au.v = (au.v + 1) % alts.length;
+  auStatusLine(it, alts, fixes()[it.key]); auSpeak();
+};
+$('#auPrev').onclick = () => { if (au.i > 0) { au.i--; $('#auAlt').style.visibility = 'visible'; auShow(); } };
+$('#auBack').onclick = () => { Sound.stop(); au = null; go('parent'); };
+$('#auditSyl').onclick = () => { const gs = [...new Set(learnedVowels().map(id => V[id].g))]; startAudit(learnedLetters().flatMap(id => gs.map(g => sylItem(id, g)))); };
+$('#auditNames').onclick = () => startAudit([...LETTERS, ...FINALS].map(l => nameItem(l.id)));
+$('#auditTab').onclick = () => startAudit(recItems());
+
+/* ---------- export / import ---------- */
+$('#recExport').onclick = async () => {
+  const all = await Rec.all(), items = {};
+  for (const [k, b] of all) items[k] = await blobToData(b);
+  const blob = new Blob([JSON.stringify({ app: 'shalom-le-ivrit', version: 1, items })], { type: 'application/json' });
+  const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'shalom-recordings.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('#recMsg').textContent = `יוצאו ${all.length} הקלטות לקובץ shalom-recordings.json.`;
+};
+$('#recImport').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const p = JSON.parse(await f.text()); let n = 0;
+    for (const [k, d] of Object.entries(p.items || {})) { await Rec.put(k, dataToBlob(d)); n++; }
+    ENTER.parent();
+    $('#recMsg').textContent = `יובאו ${n} הקלטות.`;
+  } catch (err) { $('#recMsg').textContent = 'הקובץ לא תקין.'; }
+};
+$('#resetStats').onclick = () => { stats = {}; saveStats(); ENTER.parent(); };
+
+/* ================= START ================= */
+if (HTTP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
