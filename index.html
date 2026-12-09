@@ -106,6 +106,7 @@
   .parentHint { font-size: 14px; color: var(--soft); text-align: center; max-width: 560px; margin: 0 auto; line-height: 1.5; }
   #parentBtn { position: relative; overflow: hidden; width: auto; border-radius: 999px; padding: 0 16px; gap: 6px; display: flex; font-size: 18px; font-weight: 700; color: var(--soft); }
   #parentBtn span { font-size: 22px; }
+  .cloudPill { width: auto; border-radius: 999px; padding: 0 16px; font-size: 18px; font-weight: 700; color: var(--accent); border-color: var(--accent); }
   .holdTip { position: fixed;background: var(--ink); color: var(--bg); font-size: 16px; padding: 6px 12px; border-radius: 10px; z-index: 5; animation: rise .2s ease both; }
   #parentBtn.holding { box-shadow: inset 0 0 0 30px var(--accent-soft); transition: box-shadow 1.4s linear; }
 
@@ -249,6 +250,7 @@
         <div class="brandSub">קוֹרְאִים צַעַד אַחַר צַעַד</div>
       </div>
     </div>
+    <button class="round cloudPill" id="cloudBtn" aria-label="סנכרון" style="display:none">☁ סִנְכְּרוּן</button>
     <button class="round" id="parentBtn" aria-label="הורים"><span>⚙</span>הוֹרִים</button>
   </div>
   <div class="stage">
@@ -420,6 +422,17 @@
     <p>השלב קובע מה ירוץ בכפתור "מתחילים" ואיזה שלב מסומן במסך הבית. השלבים הבאים נשארים פתוחים, אבל חיוורים. הפס הירוק מראה כמה מהפריטים בשלב כבר נקראים טוב (לפחות פעמיים, כמעט בלי טעויות). כשהפס כמעט מלא, אפשר לעבור לשלב הבא.</p>
     <div class="chips" id="pLevel"></div>
     <p class="note" id="pLevelNote"></p>
+
+    <div id="cloudSection">
+    <h3>סנכרון בין מכשירים</h3>
+    <div class="card">
+      <p>התחברו עם חשבון Google, וההגדרות, השלב, ההתקדמות וההקלטות יעברו בין הטלפון, הטאבלט והמחשב. המידע נשמר בתיקייה מוסתרת בגוגל דרייב <b>שלכם</b>: רק האפליקציה הזו ניגשת אליה, והיא לא רואה אף קובץ אחר שלכם. בלי התחברות הכל ממשיך לעבוד כרגיל, רק על המכשיר הזה.</p>
+      <p class="note">Google מאשרת חיבור לשעה בכל פעם. אחרי זה יופיע במסך הבית כפתור קטן "☁ סנכרון": לחיצה אחת מחברת מחדש.</p>
+      <div class="row" id="cloudBtns"></div>
+      <p class="note" id="cloudStatus"></p>
+      <p class="note"><a href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות</a></p>
+    </div>
+    </div>
 
     <h3>מסך הבית</h3>
     <div class="row" id="pGuided"></div>
@@ -804,11 +817,29 @@ function applyFont() {
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = settings.theme === 'dark' ? '#1e2127' : '#f7f2e7';
 }
 applyFont();
-let stats = {};
-try { stats = JSON.parse(localStorage.getItem('shalom-stats') || '{}'); } catch (e) {}
-const saveSettings = () => { try { localStorage.setItem('shalom-settings', JSON.stringify(settings)); } catch (e) {} };
-const saveStats = () => { try { localStorage.setItem('shalom-stats', JSON.stringify(stats)); } catch (e) {} };
-function record(key, label, ok) { const s = stats[key] || (stats[key] = { n: 0, w: 0, label }); s.n++; if (!ok) s.w++; s.label = label; saveStats(); }
+const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let cloudDirty = () => {};   // replaced by the sync module
+// stats: this device's own counts + counts synced from the family's other devices; `stats` is the sum
+let myStats = lsGet('shalom-stats', {}), otherStats = lsGet('shalom-stats-others', {}), statsSince = lsGet('shalom-stats-since', 0), stats = {};
+function combineStats() {
+  stats = {};
+  [myStats, ...Object.values(otherStats)].forEach(src => Object.entries(src).forEach(([k, s]) => {
+    const t = stats[k] || (stats[k] = { n: 0, w: 0, label: s.label }); t.n += s.n; t.w += s.w; if (s.label) t.label = s.label;
+  }));
+}
+combineStats();
+// settings shared between the family's devices (voice, speed, colours and size stay per device)
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'len', 'readLen', 'guided', 'font', 'ttsWords', 'ttsSyl', 'sylFix', 'say'];
+const syncedPart = () => JSON.stringify(SYNC_KEYS.map(k => settings[k]));
+let settingsT = lsGet('shalom-settings-t', 0), lastSynced = syncedPart();
+const saveSettings = () => {
+  lsSet('shalom-settings', settings);
+  const now = syncedPart();
+  if (now !== lastSynced) { lastSynced = now; settingsT = Date.now(); lsSet('shalom-settings-t', settingsT); cloudDirty(); }
+};
+const saveStats = () => { lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); combineStats(); cloudDirty(); };
+function record(key, label, ok) { const s = myStats[key] || (myStats[key] = { n: 0, w: 0, label }); s.n++; if (!ok) s.w++; s.label = label; saveStats(); }
 
 const learnedLetters = () => { const l = settings.letters.filter(id => L[id] && !L[id].base); return l.length >= 3 ? l : LETTERS.map(x => x.id); };
 const learnedVowels = () => settings.vowels.filter(id => V[id]);
@@ -834,8 +865,11 @@ const Rec = {
   },
   async load() { const k = await this.tx('readonly', s => s.getAllKeys()); this.known = new Set(k || []); },
   get(k) { return this.known.has(k) ? this.tx('readonly', s => s.get(k)) : Promise.resolve(null); },
-  async put(k, blob) { await this.tx('readwrite', s => s.put(blob, k)); this.known.add(k); },
-  async del(k) { await this.tx('readwrite', s => s.delete(k)); this.known.delete(k); },
+  // t is given only when the change comes from the cloud; local changes are stamped now and synced
+  meta: lsGet('shalom-rec-meta', {}),
+  stamp(k, t, del) { this.meta[k] = del ? { t: t || Date.now(), del: 1 } : { t: t || Date.now() }; lsSet('shalom-rec-meta', this.meta); if (!t) cloudDirty(); },
+  async put(k, blob, t) { await this.tx('readwrite', s => s.put(blob, k)); this.known.add(k); this.stamp(k, t); },
+  async del(k, t) { await this.tx('readwrite', s => s.delete(k)); this.known.delete(k); this.stamp(k, t, true); },
   async all() {
     const db = await this.open(); if (!db) return [];
     return new Promise(res => {
@@ -845,7 +879,8 @@ const Rec = {
     });
   }
 };
-Rec.load().then(() => { if (typeof ENTER !== 'undefined' && ENTER.home) ENTER.home(); });
+Rec.ready = Rec.load();
+Rec.ready.then(() => { if (typeof ENTER !== 'undefined' && ENTER.home) ENTER.home(); });
 function dataToBlob(d) {
   const [h, b64] = d.split(','), mime = (h.match(/data:([^;]+)/) || [])[1] || 'audio/wav';
   const bin = atob(b64), u = new Uint8Array(bin.length);
@@ -1637,6 +1672,7 @@ function togGroup(node, items, isOn, onTap, cls = '') {
 let recTab = 'syl';
 ENTER.parent = () => {
   renderVoiceStatus();
+  Cloud.ui(); Cloud.preload();
   $('#rate').value = settings.rate;
   $('#rate').oninput = e => { settings.rate = +e.target.value; saveSettings(); };
   const sample = [{ key: '', cat: 'word', text: 'שָׁלוֹם' }, { key: '', cat: 'word', text: 'אַבָּא קוֹרֵא סֵפֶר' }];
@@ -1977,7 +2013,186 @@ $('#recImport').onchange = async e => {
     $('#recMsg').textContent = `יובאו ${n} הקלטות.`;
   } catch (err) { $('#recMsg').textContent = 'הקובץ לא תקין.'; }
 };
-$('#resetStats').onclick = () => { stats = {}; saveStats(); ENTER.parent(); };
+$('#resetStats').onclick = () => { myStats = {}; otherStats = {}; statsSince = Date.now(); saveStats(); ENTER.parent(); };
+
+/* ================= CLOUD SYNC (the parent's own Google Drive, hidden app folder) ================= */
+// OAuth client ID from Google Cloud Console (Web application). Empty = sync is not offered.
+const GOOGLE_CLIENT_ID = '';
+const Cloud = (() => {
+  const API = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files';
+  const DRIVE = 'https://www.googleapis.com/auth/drive.appdata';
+  const SCOPE = DRIVE + ' https://www.googleapis.com/auth/userinfo.email';
+  const device = lsGet('shalom-device', '') || (() => { const d = Math.random().toString(36).slice(2, 10); lsSet('shalom-device', d); return d; })();
+  let tok = lsGet('shalom-gtoken', null), acct = lsGet('shalom-cloud', null), client = null, busy = null, again = false, timer = null, msg = '';
+  const on = () => !!GOOGLE_CLIENT_ID && !!acct;
+  const valid = () => !!tok && tok.exp > Date.now() + 60000;
+  const auth = () => ({ Authorization: 'Bearer ' + tok.t });
+
+  function loadGis() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  function initClient() {
+    if (client || !(window.google && google.accounts && google.accounts.oauth2)) return;
+    client = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID, scope: SCOPE,
+      callback: async r => {
+        if (r.error || !r.access_token) return say('ההתחברות לא הושלמה.');
+        if (!google.accounts.oauth2.hasGrantedAllScopes(r, DRIVE)) return say('כדי לסנכרן צריך לאשר את הגישה לגוגל דרייב (סמנו את התיבה בחלון של Google).');
+        tok = { t: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }; lsSet('shalom-gtoken', tok);
+        if (!acct || !acct.email) {
+          let email = '';
+          try { email = (await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: auth() })).json()).email || ''; } catch (e) {}
+          acct = { email }; lsSet('shalom-cloud', acct);
+        }
+        sync();
+      },
+      error_callback: () => say('חלון ההתחברות נסגר.')
+    });
+  }
+  // must run inside a tap: Google opens a small window (it just flashes when already approved)
+  function connect() {
+    if (!GOOGLE_CLIENT_ID) return;
+    initClient();
+    if (!client) { say('טוען…'); loadGis().then(() => { initClient(); say('לחצו שוב כדי להתחבר.'); }).catch(() => say('אין חיבור ל-Google.')); return; }
+    client.requestAccessToken({ prompt: acct ? '' : 'select_account', hint: acct && acct.email || undefined });
+  }
+  function signOut() {
+    if (tok && window.google && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(tok.t, () => {});
+    tok = acct = null; lsSet('shalom-gtoken', null); lsSet('shalom-cloud', null);
+    say('התנתקתם. הנתונים נשארים במכשיר הזה ובגוגל דרייב שלכם.');
+  }
+
+  async function api(url, opt = {}) {
+    const r = await fetch(url, Object.assign({}, opt, { headers: Object.assign(auth(), opt.headers || {}) }));
+    if (r.status === 401) { tok = null; lsSet('shalom-gtoken', null); throw new Error('auth'); }
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r;
+  }
+  async function listFiles() {
+    let out = [], page = '';
+    do {
+      const r = await (await api(`${API}?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name,appProperties)${page ? '&pageToken=' + page : ''}`)).json();
+      out = out.concat(r.files || []); page = r.nextPageToken;
+    } while (page);
+    return out;
+  }
+  function upload(id, meta, body, type) {
+    const b = 'shalom' + Math.random().toString(36).slice(2);
+    const data = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`, JSON.stringify(meta),
+      `\r\n--${b}\r\nContent-Type: ${type}\r\n\r\n`, body, `\r\n--${b}--`]);
+    return api(`${UP}${id ? '/' + id : ''}?uploadType=multipart`, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: data });
+  }
+  // the metadata part must hold `parents` before it is serialised
+  function uploadNew(meta, body, type) { meta.parents = ['appDataFolder']; return upload(null, meta, body, type); }
+
+  async function syncState(files) {
+    const f = files.find(x => x.name === 'state.json');
+    const remote = f ? await (await api(`${API}/${f.id}?alt=media`)).json() : {};
+    let changed = false;
+    // settings: the most recent edit wins
+    if ((remote.settingsT || 0) > settingsT) {
+      SYNC_KEYS.forEach(k => { if (k in (remote.settings || {})) settings[k] = remote.settings[k]; });
+      settingsT = remote.settingsT; lastSynced = syncedPart(); lsSet('shalom-settings', settings); lsSet('shalom-settings-t', settingsT); changed = true;
+    }
+    // stats: every device keeps its own counts; a reset anywhere clears counts made before it
+    const resetAt = Math.max(remote.resetAt || 0, statsSince);
+    if (resetAt > statsSince) { myStats = {}; statsSince = resetAt; changed = true; }
+    const devs = remote.stats || {};
+    const others = {};
+    Object.entries(devs).forEach(([d, e]) => { if (d !== device && e && (e.since || 0) >= resetAt) others[d] = e.s || {}; });
+    if (JSON.stringify(others) !== JSON.stringify(otherStats)) { otherStats = others; changed = true; }
+    lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); combineStats();
+    const out = {
+      app: 'shalom-le-ivrit', v: 1, resetAt,
+      settingsT: Math.max(settingsT, remote.settingsT || 0),
+      settings: Object.fromEntries(SYNC_KEYS.map(k => [k, settings[k]])),
+      stats: Object.assign({}, Object.fromEntries(Object.entries(devs).filter(([d, e]) => d !== device && (e.since || 0) >= resetAt)), { [device]: { since: statsSince, t: Date.now(), s: myStats } })
+    };
+    if (f) await upload(f.id, {}, JSON.stringify(out), 'application/json');
+    else await uploadNew({ name: 'state.json' }, JSON.stringify(out), 'application/json');
+    return changed;
+  }
+  async function syncRecordings(files) {
+    const rem = {};
+    files.filter(f => f.name.startsWith('rec:')).forEach(f => {
+      const p = f.appProperties || {};
+      rem[f.name.slice(4)] = { id: f.id, t: +(p.t || 0), del: p.del === '1' };
+    });
+    let n = 0;
+    for (const k of new Set([...Object.keys(rem), ...Rec.known, ...Object.keys(Rec.meta)])) {
+      const R = rem[k], M = Rec.meta[k], has = Rec.known.has(k);
+      const lt = M ? M.t : has ? 0 : -1;
+      if (R && R.t > lt) {
+        if (R.del) { if (has) await Rec.del(k, R.t); else Rec.stamp(k, R.t, true); }
+        else await Rec.put(k, await (await api(`${API}/${R.id}?alt=media`)).blob(), R.t);
+        n++;
+      } else if (lt >= 0 && (!R || lt > R.t)) {
+        const del = !!(M && M.del), t = lt || Date.now();
+        if (!del && !has) continue;
+        const body = del ? '' : await Rec.get(k);
+        if (!del && !body) continue;
+        const meta = { appProperties: { t: String(t), del: del ? '1' : '0' } };
+        if (R) await upload(R.id, meta, body, del ? 'text/plain' : body.type || 'audio/wav');
+        else await uploadNew(Object.assign(meta, { name: 'rec:' + k }), body, del ? 'text/plain' : body.type || 'audio/wav');
+        if (!M) Rec.stamp(k, t);
+        n++;
+      }
+    }
+    return n;
+  }
+  async function sync() {
+    clearTimeout(timer); timer = null;
+    if (!on()) return ui();
+    if (!valid()) return ui();
+    if (busy) { again = true; return busy; }
+    busy = (async () => {
+      say('מסנכרן…');
+      try {
+        await Rec.ready;
+        const files = await listFiles();
+        const a = await syncState(files), b = await syncRecordings(files);
+        acct.last = Date.now(); lsSet('shalom-cloud', acct);
+        msg = '';
+        if (a || b) { applyFont(); if (current === 'home') ENTER.home(); if (current === 'parent') ENTER.parent(); }
+      } catch (e) {
+        msg = e.message === 'auth' ? 'צריך להתחבר מחדש: לחצו "סנכרון עכשיו".' : 'הסנכרון לא הצליח (אין אינטרנט?). ננסה שוב בפעם הבאה.';
+      }
+      busy = null; ui();
+      if (again) { again = false; sync(); }
+    })();
+    return busy;
+  }
+  function say(t) { msg = t; ui(); }
+  function ui() {
+    const pill = $('#cloudBtn');
+    if (pill) pill.style.display = on() && !valid() ? '' : 'none';
+    const sec = $('#cloudSection'); if (sec) sec.style.display = GOOGLE_CLIENT_ID ? '' : 'none';
+    const box = $('#cloudBtns'), st = $('#cloudStatus'); if (!box || !st) return;
+    box.innerHTML = '';
+    const btn = (t, fn, main) => { const b = el('button', 'tog small' + (main ? ' on' : ''), ''); b.textContent = t; b.onclick = fn; box.appendChild(b); };
+    if (!GOOGLE_CLIENT_ID) { st.textContent = 'הסנכרון עוד לא הוגדר באפליקציה הזו.'; return; }
+    if (!acct) { btn('התחברות עם Google', connect, true); st.textContent = msg; return; }
+    btn('☁ סנכרון עכשיו', () => valid() ? sync() : connect(), true);
+    btn('התנתקות', signOut);
+    const last = acct.last ? new Date(acct.last).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'עוד לא';
+    st.textContent = msg || `מחובר${acct.email ? ' כ-' + acct.email : ''}. סנכרון אחרון: ${last}.` + (valid() ? '' : ' (החיבור פג: לחצו "סנכרון עכשיו")');
+  }
+  function start() {
+    $('#cloudBtn').onclick = connect;
+    cloudDirty = () => { if (on() && valid()) { clearTimeout(timer); timer = setTimeout(sync, 4000); } else ui(); };
+    if (!GOOGLE_CLIENT_ID) return;
+    if (acct) loadGis().then(initClient).catch(() => {});
+    ui();
+    if (valid()) sync();
+    document.addEventListener('visibilitychange', () => {
+      if (!on() || !valid()) return ui();
+      if (document.hidden ? timer : Date.now() - (acct.last || 0) > 60000) sync();
+    });
+  }
+  return { start, ui, sync, preload: () => { if (GOOGLE_CLIENT_ID) loadGis().then(initClient).catch(() => {}); } };
+})();
+Cloud.start();
 
 /* ================= START ================= */
 if (HTTP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
