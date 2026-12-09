@@ -1,13 +1,15 @@
-// Builds the app's voice pack with Google Cloud Text-to-Speech.
+// Builds the app's voice packs with Microsoft Azure Speech (the voices Edge uses: he-IL-AvriNeural,
+// he-IL-HilaNeural) or Google Cloud Text-to-Speech (he-IL-...). The voice name picks the service.
 //
-//   node tools/make-voice.mjs voices              list the Hebrew voices
-//   node tools/make-voice.mjs samples             one sample file per voice -> tools/samples/
+//   node tools/make-voice.mjs voices              list Google's Hebrew voices
+//   node tools/make-voice.mjs samples             one sample file per Google voice -> tools/samples/
 //   node tools/make-voice.mjs build <voice-name> "<label>"   synthesise tools/voice-list.json -> audio/voice/<voice-name>/
 //                                                            and list it in audio/voice/voices.json (the app's voice choice)
 //   node tools/make-voice.mjs remove <voice-name>             take a voice out of the app
 //
-// The API key is read from the GOOGLE_TTS_KEY environment variable, or from the file
-// %USERPROFILE%\.shalom-tts-key (keep it out of the project folder). It is never printed.
+// Keys stay outside the project and are never printed:
+//   Azure:  AZURE_TTS_KEY / %USERPROFILE%\.shalom-azure-key, region in AZURE_TTS_REGION / %USERPROFILE%\.shalom-azure-region
+//   Google: GOOGLE_TTS_KEY / %USERPROFILE%\.shalom-tts-key
 // tools/voice-list.json comes from the app: voiceList() in index.html.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,25 +21,45 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'audio', 'voice');
 const API = 'https://texttospeech.googleapis.com/v1';
 
-function apiKey() {
-  if (process.env.GOOGLE_TTS_KEY) return process.env.GOOGLE_TTS_KEY.trim();
-  const f = path.join(os.homedir(), '.shalom-tts-key');
+function secret(env, file) {
+  if (process.env[env]) return process.env[env].trim();
+  const f = path.join(os.homedir(), file);
   if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8').trim();
-  console.error(`No API key: set GOOGLE_TTS_KEY or save the key in ${f}`);
+  console.error(`Missing: set ${env} or save it in ${f}`);
   process.exit(1);
 }
-const KEY = apiKey();
+let googleKey = null;
+const KEY = () => googleKey || (googleKey = secret('GOOGLE_TTS_KEY', '.shalom-tts-key'));
 
 async function call(url, body) {
-  const r = await fetch(`${API}${url}${url.includes('?') ? '&' : '?'}key=${encodeURIComponent(KEY)}`,
+  const r = await fetch(`${API}${url}${url.includes('?') ? '&' : '?'}key=${encodeURIComponent(KEY())}`,
     body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`${r.status} ${(j.error && j.error.message) || r.statusText}`);
   return j;
 }
+const isAzure = voice => /Neural$/.test(voice);
+const xml = s => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]);
+let azure = null, azureNext = 0;
+async function azureSynth(text, voice) {
+  azure = azure || { key: secret('AZURE_TTS_KEY', '.shalom-azure-key'), region: secret('AZURE_TTS_REGION', '.shalom-azure-region') };
+  // free tier (F0): 20 requests a minute
+  const wait = azureNext - Date.now(); azureNext = Math.max(Date.now(), azureNext) + 3100;
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  const r = await fetch(`https://${azure.region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: 'POST',
+    headers: { 'Ocp-Apim-Subscription-Key': azure.key, 'Content-Type': 'application/ssml+xml',
+      'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'shalom-voice-pack' },
+    // a little slower than normal, like the app's default speed for Edge (0.85)
+    body: `<speak version="1.0" xml:lang="he-IL"><voice name="${voice}"><prosody rate="-15%">${xml(text)}</prosody></voice></speak>`
+  });
+  if (!r.ok) throw new Error(`${r.status} ${await r.text().catch(() => '')}`.trim());
+  return Buffer.from(await r.arrayBuffer());
+}
 async function synth(text, voice) {
   for (let attempt = 1; ; attempt++) {
     try {
+      if (isAzure(voice)) return await azureSynth(text, voice);
       const j = await call('/text:synthesize', {
         input: { text },
         voice: { languageCode: 'he-IL', name: voice },
@@ -92,7 +114,8 @@ if (cmd === 'voices') {
   const made_at = new Date().toISOString();
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify({ voice: arg, made: made_at, items }));
   const m = readManifest(), old = m.find(v => v.name === arg);
-  const entry = { name: arg, label: label || (old && old.label) || arg, made: made_at };
+  // Azure (Edge) voices handle letter names and syllables with the approved spellings; Google's guess at them
+  const entry = { name: arg, label: label || (old && old.label) || arg, made: made_at, fragments: isAzure(arg) };
   if (old) m[m.indexOf(old)] = entry; else m.push(entry);
   writeManifest(m);
   console.log(`\n${made} new files, ${texts.length} total, ${Object.keys(items).length} items -> audio/voice/${arg}/`);

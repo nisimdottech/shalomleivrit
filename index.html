@@ -913,7 +913,8 @@ function loadVoicePack(name) {
   if (!v) return Promise.resolve();
   return fetch(`audio/voice/${v.name}/index.json`).then(r => r.ok ? r.json() : null).then(p => {
     if (!p || !p.items) return;
-    VP.items = p.items; VP.voice = v.name;
+    VP.items = p.items; VP.voice = v.name; VP.fragments = !!v.fragments;
+    adoptEdgeApprovals();
     if (ENTER.home && current === 'home') ENTER.home();
     setTimeout(cacheVoicePack, 4000);
   }).catch(() => {});
@@ -921,8 +922,19 @@ function loadVoicePack(name) {
 if (HTTP) fetch('audio/voice/voices.json').then(r => r.ok ? r.json() : null)
   .then(l => { if (Array.isArray(l) && l.length) { VP.list = l; return loadVoicePack(settings.packVoice); } }).catch(() => {});
 const packFix = () => { const k = 'pack:' + VP.voice; return settings.sylFix[k] || (settings.sylFix[k] = {}); };
+// Google's voices read whole words well but guess at letter names and word fragments: from those packs, recordings only.
+// Azure packs are the Edge voices, which say them right with the approved spellings.
+const vpUsable = key => !!VP.items[key] && (VP.fragments || !/^(name|vowel|syl|part)-/.test(key));
+// the pack of an Edge voice (he-IL-HilaNeural) is spelled exactly like that voice in Edge: reuse what the parent approved there
+function adoptEdgeApprovals() {
+  const m = VP.voice.match(/^he-IL-(\w+)Neural$/); if (!m) return;
+  const k = 'pack:' + VP.voice; if (settings.sylFix[k] && Object.keys(settings.sylFix[k]).length) return;
+  const src = Object.keys(settings.sylFix).find(u => !u.startsWith('pack:') && u.toLowerCase().includes(m[1].toLowerCase()) && Object.keys(settings.sylFix[u]).length);
+  if (src) { settings.sylFix[k] = Object.assign({}, settings.sylFix[src]); saveSettings(); }
+}
 function vpSrc(key) {
-  const fs = VP.items[key]; if (!fs) return null;
+  if (!vpUsable(key)) return null;
+  const fs = VP.items[key];
   const f = packFix()[key]; if (f === -1) return null;
   return vpUrl(fs[Math.min(f || 0, fs.length - 1)].f);
 }
@@ -2019,7 +2031,7 @@ $('#wizAll').onclick = () => startWizard(recItems());
 /* ---------- pronunciation check: the parent approves what the computer voice says ---------- */
 let au = null;
 // items in the voice pack are checked against its files (approvals shared by every device); others against this device's voice
-const auPack = it => !!VP.items[it.key];
+const auPack = it => vpUsable(it.key);
 const auFixes = it => auPack(it) ? packFix() : fixes();
 const auAlts = it => auPack(it) ? VP.items[it.key].map(x => x.t) : altsOf(it);
 function startAudit(items) {
