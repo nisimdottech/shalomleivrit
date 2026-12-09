@@ -14,7 +14,7 @@
   :root {
     --bg: #f7f2e7; --paper: #fffdf8; --ink: #2b2d42; --soft: #8a8fa3; --line: #e5dccb;
     --accent: #2f7d76; --accent-soft: #dcefeb; --warm: #e08a4f; --warm-soft: #fbe7d7;
-    --good: #4f9d69; --good-soft: #dff0e3;
+    --good: #4f9d69; --good-soft: #dff0e3; --bad: #d0645a; --bad-soft: #fbe4e1;
     --white: #fff; --tint: rgba(255,255,255,.4); --onAccent: #fff; --text2: #4a4d63; --mid: #fff6d6; --warnInk: #a5512a;
     --z: 1;
     --he: Arial, "Arial Hebrew", "Noto Sans Hebrew", "Segoe UI", sans-serif;
@@ -27,7 +27,7 @@
   html[data-theme="dark"] {
     --bg: #1e2127; --paper: #282c34; --ink: #ece6d8; --soft: #9da3b3; --line: #3b414c;
     --accent: #6cbdb3; --accent-soft: #24403d; --warm: #eba574; --warm-soft: #4b3526;
-    --good: #74c38d; --good-soft: #233d2c;
+    --good: #74c38d; --good-soft: #233d2c; --bad: #e8877e; --bad-soft: #472826;
     --white: #30353e; --tint: rgba(255,255,255,.03); --onAccent: #10221f; --text2: #c9c4b8; --mid: #4a4428; --warnInk: #f0aa7c;
     color-scheme: dark;
   }
@@ -148,7 +148,7 @@
     font-size: clamp(64px, 15vw, 120px); font-weight: 700; line-height: 1; padding: 0; animation: rise .3s ease both; }
   .opt:active { transform: scale(.96); }
   .opt.right { border-color: var(--good); background: var(--good-soft); }
-  .opt.no { opacity: .35; animation: nudge .35s; }
+  .opt.no { border-color: var(--bad); background: var(--bad-soft); opacity: .8; animation: nudge .35s; }
   .opt.pic { font-weight: 400; }
 
   /* slow reading */
@@ -441,12 +441,21 @@
     <div class="row"><b>צבעים:</b> <span class="chips" id="pTheme"></span></div>
     <div class="row"><b>גודל:</b> <span class="chips" id="pSize"></span></div>
 
+    <h3>צלילי תשובה</h3>
+    <p>צליל קצר ושקט אחרי כל בחירה: "דינג-דינג" עדין כשהתשובה נכונה, ו"המממ" רך כשעוד לא.</p>
+    <div class="row" id="pCues"></div>
+
     <h3>גופן לקריאה</h3>
     <p>האותיות, ההברות, המילים והמשפטים מוצגים בגופן אמיתי: גופן של ספר (כמו בספרי קריאה), או גופן מחשב רגיל. כדאי לבחור את מה שדומה לחוברות בכיתה.</p>
     <div class="row" id="pFont"></div>
     <div class="card fontSample">אַבָּא קוֹרֵא סֵפֶר. דָּג בַּיָּם.</div>
 
     <h3>קול</h3>
+    <div class="card" id="packVoiceCard" style="display:none">
+      <p><b>הקול של האפליקציה.</b> כל הצלילים הוכנו מראש בקול טבעי, ולכן הם נשמעים אותו דבר בכל מכשיר ובכל דפדפן, גם בלי אינטרנט. לחצו על קול כדי לשמוע אותו ולבחור בו. הבחירה עוברת לכל המכשירים המסונכרנים.</p>
+      <div class="chips" id="pPackVoice"></div>
+      <p class="note">אם הברה או מילה נשמעת לא נכון: "בדיקת הגייה" למטה, ובוחרים את הנוסח הנכון (🔄) או 👎. האישורים נשמרים לכל קול בנפרד.</p>
+    </div>
     <div class="card">
       <p>סדר העדיפויות: <b>הקלטה שלכם</b> ← <b>קול ממוחשב טבעי</b> (למשל בדפדפן Microsoft Edge, או Google באנדרואיד) ← שקט. קול רובוטי לא יגיע לילד. כשאין צליל, מופיע 🔇 על הכפתור.</p>
       <p>קול ממוחשב לא יודע לקרוא הברה בודדת, ולכן האפליקציה כותבת לו כל הברה ככתיב שנשמע בדיוק כמוה (בָּ ← "בָּה"). לרוב זה עובד, אבל <b>כדאי לעבור פעם אחת על "בדיקת הגייה"</b>: מקשיבים לכל הברה, 👍 אם נכון, 🔄 לנוסח אחר, 👎 אם צריך להקליט. הילד ישמע רק מה שאישרתם או הקלטתם.</p>
@@ -540,7 +549,7 @@ const LETTERS = [
   { id: 'kuf', ch: 'ק', name: 'קוֹף', ex: ['קוֹף', '🐵'] },
   { id: 'resh', ch: 'ר', name: 'רֵישׁ', ex: ['רֶגֶל', '🦶'] },
   { id: 'shin', ch: 'שׁ', name: 'שִׁין', ex: ['שֶׁמֶשׁ', '☀️'] },
-  { id: 'sin', ch: 'שׂ', name: 'שִׂין', ex: ['כֶּבֶשׂ', '🐑'] },
+  { id: 'sin', ch: 'שׂ', name: 'שִׂין', say: 'סִין', ex: ['כֶּבֶשׂ', '🐑'] },
   { id: 'tav', ch: 'ת', name: 'תָּו', ex: ['תּוּת', '🍓'] }
 ];
 const FINALS = [
@@ -805,7 +814,7 @@ function partItem(p) {
 }
 
 /* ================= SAVE ================= */
-const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', theme: 'light', size: 1, guided: false,
+const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: '', theme: 'light', size: 1, guided: false,
   voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {} };
 let settings = Object.assign({}, DEF);
 try { Object.assign(settings, JSON.parse(localStorage.getItem('shalom-settings') || '{}')); } catch (e) {}
@@ -830,7 +839,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'len', 'readLen', 'guided', 'font', 'ttsWords', 'ttsSyl', 'sylFix', 'say'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say'];
 const syncedPart = () => JSON.stringify(SYNC_KEYS.map(k => settings[k]));
 let settingsT = lsGet('shalom-settings-t', 0), lastSynced = syncedPart();
 const saveSettings = () => {
@@ -894,7 +903,42 @@ const blobToData = b => new Promise(res => { const r = new FileReader(); r.onloa
 const packed = new Map();
 if (HTTP) fetch('audio/pack.json').then(r => r.ok ? r.json() : null)
   .then(p => { if (p && p.items) { Object.entries(p.items).forEach(([k, d]) => packed.set(k, d)); if (ENTER.home) ENTER.home(); } }).catch(() => {});
-const hasAudio = k => Rec.known.has(k) || packed.has(k);
+// voice pack made in advance with a natural voice (tools/make-voice.mjs): every spelling of every item as an audio file;
+// the parent approves the right spelling once (pronunciation check), and every device then plays exactly that file
+// several voices can be offered (audio/voice/voices.json); the parent picks one, and approvals are kept per voice
+const VP = { list: [], items: {}, voice: '' };
+const vpUrl = f => `audio/voice/${VP.voice}/${f}`;
+function loadVoicePack(name) {
+  const v = VP.list.find(x => x.name === name) || VP.list[0];
+  if (!v) return Promise.resolve();
+  return fetch(`audio/voice/${v.name}/index.json`).then(r => r.ok ? r.json() : null).then(p => {
+    if (!p || !p.items) return;
+    VP.items = p.items; VP.voice = v.name;
+    if (ENTER.home && current === 'home') ENTER.home();
+    setTimeout(cacheVoicePack, 4000);
+  }).catch(() => {});
+}
+if (HTTP) fetch('audio/voice/voices.json').then(r => r.ok ? r.json() : null)
+  .then(l => { if (Array.isArray(l) && l.length) { VP.list = l; return loadVoicePack(settings.packVoice); } }).catch(() => {});
+const packFix = () => { const k = 'pack:' + VP.voice; return settings.sylFix[k] || (settings.sylFix[k] = {}); };
+function vpSrc(key) {
+  const fs = VP.items[key]; if (!fs) return null;
+  const f = packFix()[key]; if (f === -1) return null;
+  return vpUrl(fs[Math.min(f || 0, fs.length - 1)].f);
+}
+// keep the whole pack on the device, so it also works offline (once per pack version)
+async function cacheVoicePack() {
+  if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+  const ver = VP.voice + ':' + Object.keys(VP.items).length;
+  if (lsGet('shalom-vp-cached', '') === ver) return;
+  const urls = [...new Set(Object.values(VP.items).flatMap(fs => fs.map(x => vpUrl(x.f))))];
+  const c = await caches.open('shalom-v1');
+  for (let i = 0; i < urls.length; i += 6)
+    await Promise.all(urls.slice(i, i + 6).map(u => c.match(u).then(hit => hit || fetch(u).then(r => r.ok && c.put(u, r))).catch(() => {})));
+  lsSet('shalom-vp-cached', ver);
+}
+const hasRecording = k => Rec.known.has(k) || packed.has(k);
+const hasAudio = k => hasRecording(k) || !!vpSrc(k);
 
 let heVoices = [], heVoice = null;
 // natural (neural) voices first, e.g. Edge's Hila/Avri; the old Windows desktop voice last
@@ -972,8 +1016,37 @@ function silentWav() {
   for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
   return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
 }
+// answer cues: a soft rising "ding-ding" for right, a soft low "hmm" for not yet. Quiet and short, never a buzzer.
+const Cue = (() => {
+  let ctx = null;
+  const ac = () => {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+    if (!ctx) ctx = new A();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  const tone = (c, f, t0, dur, type, vol) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  };
+  const play = notes => {
+    if (settings.cues === false) return Promise.resolve();
+    const c = ac(); if (!c) return Promise.resolve();
+    const t = c.currentTime + 0.02;
+    notes.forEach(([f, at, dur, type, vol]) => tone(c, f, t + at, dur, type, vol));
+    return wait(380);   // let the cue finish before the voice starts
+  };
+  return {
+    unlock: ac,
+    good: () => play([[784, 0, 0.2, 'sine', 0.16], [1047, 0.11, 0.3, 'sine', 0.14]]),       // G5 -> C6
+    bad: () => play([[392, 0, 0.18, 'triangle', 0.12], [330, 0.12, 0.24, 'triangle', 0.1]])  // G4 -> E4, soft
+  };
+})();
 document.addEventListener('pointerdown', function unlock() {
   document.removeEventListener('pointerdown', unlock, true);
+  try { if (settings.cues !== false) Cue.unlock(); } catch (e) {}
   try { player.src = silentWav(); player.play().catch(() => {}); } catch (e) {}
   try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
 }, true);
@@ -1015,6 +1088,8 @@ const Sound = {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       return true;
     }
+    const src = vpSrc(it.key);
+    if (src) { try { await playSrc(src); return true; } catch (e) { if (t !== this.token) return; } }
     // better silent than a wrong sound
     if (!ttsAllowed(it)) return false;
     await tts(ttsText(it));
@@ -1194,7 +1269,7 @@ function nextListen(first) {
     b.onclick = async () => {
       if (ls.locked || b.classList.contains('no')) return;
       if (o === it.target) {
-        ls.locked = true; b.classList.add('right');
+        ls.locked = true; b.classList.add('right'); await Cue.good();
         record(it.target.item.key, it.target.disp, ls.firstTry);
         ls.results.push(ls.firstTry);
         await Sound.play([o.item], b);
@@ -1203,7 +1278,7 @@ function nextListen(first) {
         if (current !== 'listen' || ls.cur !== it) return;
         ls.q++; nextListen();
       } else {
-        ls.firstTry = false; b.classList.add('no');
+        ls.firstTry = false; b.classList.add('no'); await Cue.bad();
         // let the child hear what they chose, then the sound they were looking for
         await Sound.play([o.item], b);
       }
@@ -1291,13 +1366,13 @@ function showPics(w) {
     b.onclick = async () => {
       if (rd.stage !== 'pics' || b.classList.contains('no')) return;
       if (o === w) {
-        rd.stage = 'done'; b.classList.add('right');
+        rd.stage = 'done'; b.classList.add('right'); await Cue.good();
         record(wordItem(w).key, w.w, rd.firstTry);
         rd.results.push(rd.firstTry);
         $('#rdNext').classList.remove('hidden');
         await Sound.play([wordItem(w)], $('#rdWord'));
       } else {
-        rd.firstTry = false; b.classList.add('no');
+        rd.firstTry = false; b.classList.add('no'); await Cue.bad();
         await Sound.play([wordItem(o)], b);
       }
     };
@@ -1348,7 +1423,7 @@ function nextSound(first) {
     b.onclick = async () => {
       if (sd.locked || b.classList.contains('no')) return;
       if (o === target) {
-        sd.locked = true; b.classList.add('right');
+        sd.locked = true; b.classList.add('right'); await Cue.good();
         record(o.item.key, o.disp, sd.firstTry); sd.results.push(sd.firstTry);
         await Sound.play([o.item, wordItem(w)], b);
         if (sd.w !== w || current !== 'sound') return;
@@ -1356,7 +1431,7 @@ function nextSound(first) {
         if (sd.w !== w || current !== 'sound') return;
         sd.q++; nextSound();
       } else {
-        sd.firstTry = false; b.classList.add('no');
+        sd.firstTry = false; b.classList.add('no'); await Cue.bad();
         Sound.play([o.item], b);
       }
     };
@@ -1443,12 +1518,14 @@ function nextBuild(first) {
         if (!done || bd.w !== w) return;
         slots.classList.add('joined');
         next.classList.remove('hidden');
+        await Cue.good();
         Sound.play([wordItem(w)], slots);
       } else {
         // the child hears the syllable they picked: that is the hint
         bd.firstTry = false;
         b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
-        setTimeout(() => b.classList.remove('no'), 900);
+        setTimeout(() => b.classList.remove('no'), 1200);
+        await Cue.bad();
         Sound.play([partItem(p)], b);
       }
     };
@@ -1518,12 +1595,12 @@ function showSentPics(x) {
     b.onclick = async () => {
       if (st.stage !== 'pics' || b.classList.contains('no')) return;
       if (o === x) {
-        st.stage = 'done'; b.classList.add('right');
+        st.stage = 'done'; b.classList.add('right'); await Cue.good();
         record(sentItem(x).key, x.s, st.firstTry); st.results.push(st.firstTry);
         $('#stNext').classList.remove('hidden');
         Sound.play([sentItem(x)], $('#stText'));
       } else {
-        st.firstTry = false; b.classList.add('no');
+        st.firstTry = false; b.classList.add('no'); await Cue.bad();
         Sound.play([sentItem(x)], $('#stText'));
       }
     };
@@ -1690,6 +1767,14 @@ ENTER.parent = () => {
     v => { settings.theme = v; applyFont(); rerender(); }, 'small');
   togGroup($('#pSize'), [[0.85, 'קטן'], [1, 'רגיל'], [1.15, 'גדול'], [1.3, 'גדול מאוד']], v => settings.size === v,
     v => { settings.size = v; applyFont(); rerender(); }, 'small');
+  $('#packVoiceCard').style.display = VP.list.length ? '' : 'none';
+  if (VP.list.length) togGroup($('#pPackVoice'), VP.list.map(v => [v.name, v.label]), n => VP.voice === n, async n => {
+    settings.packVoice = n; saveSettings();
+    await loadVoicePack(n); ENTER.parent();
+    Sound.play([insItem('board')]);
+  }, 'small');
+  togGroup($('#pCues'), [[true, '🔔 פועל'], [false, 'כבוי']], v => (settings.cues !== false) === v,
+    v => { settings.cues = v; rerender(); if (v) Cue.good(); }, 'small');
   togGroup($('#pFont'), [['book', 'אַבָּא קוֹרֵא סֵפֶר · ספר'], ['pc', 'אַבָּא קוֹרֵא סֵפֶר · מחשב']],
     f => settings.font === f, f => { settings.font = f; applyFont(); rerender(); });
   $$('#pFont .tog').forEach((b, i) => { b.style.fontFamily = i ? 'var(--he)' : 'var(--book)'; b.style.fontWeight = i ? '700' : '400'; });
@@ -1737,6 +1822,17 @@ function renderMap() {
       m.appendChild(c);
     });
   });
+}
+// for tools/make-voice.mjs: every item the app can speak -> the spellings to synthesise, in altsOf order
+function voiceList() {
+  const out = {}, add = it => { if (it && !out[it.key]) out[it.key] = altsOf(it).map(t => hasNikud(t) ? phon(t) : t); };
+  [...LETTERS, ...FINALS].forEach(l => { add(nameItem(l.id)); add({ key: 'word-' + plain(l.ex[0]), cat: 'word', text: l.ex[0] }); });
+  VOWELS.forEach(v => add(vowelNameItem(v)));
+  LETTERS.filter(l => !l.base).forEach(l => G_ORDER.forEach(g => add(sylItem(l.id, g))));
+  WORDS.forEach(w => { add(wordItem(w)); if (w.s.includes('|')) w.s.split('|').forEach(p => add(partItem(p))); });
+  SENTENCES.forEach(x => { add(sentItem(x)); x.words.forEach(wd => add(sentWordItem(wd))); });
+  Object.keys(INS).forEach(k => add(insItem(k)));
+  return out;
 }
 function recItems() {
   if (recTab === 'syl') return learnedLetters().flatMap(id => G_ORDER.map(g => sylItem(id, g)));
@@ -1922,8 +2018,12 @@ $('#wizAll').onclick = () => startWizard(recItems());
 
 /* ---------- pronunciation check: the parent approves what the computer voice says ---------- */
 let au = null;
+// items in the voice pack are checked against its files (approvals shared by every device); others against this device's voice
+const auPack = it => !!VP.items[it.key];
+const auFixes = it => auPack(it) ? packFix() : fixes();
+const auAlts = it => auPack(it) ? VP.items[it.key].map(x => x.t) : altsOf(it);
 function startAudit(items) {
-  if (!heVoice) { $('#recMsg').textContent = 'אין במכשיר הזה קול עברי. פתחו בדפדפן Microsoft Edge, או הקליטו.'; return; }
+  if (!heVoice && !items.some(auPack)) { $('#recMsg').textContent = 'אין במכשיר הזה קול עברי. פתחו בדפדפן Microsoft Edge, או הקליטו.'; return; }
   au = { items, i: 0, v: 0 };
   go('audit'); auShow();
 }
@@ -1931,7 +2031,8 @@ async function auSpeak() {
   const it = au && au.items[au.i]; if (!it) return;
   Sound.stop(); await wait(60);
   const b = $('#auLabel'); b.classList.add('speaking');
-  await tts((settings.say || {})[it.key] || altsOf(it)[au.v]);
+  if (auPack(it)) { try { await playSrc(vpUrl(VP.items[it.key][au.v].f)); } catch (e) {} }
+  else await tts((settings.say || {})[it.key] || altsOf(it)[au.v]);
   b.classList.remove('speaking');
 }
 function auShow() {
@@ -1940,24 +2041,25 @@ function auShow() {
   const lab = $('#auLabel');
   if (!it) {
     lab.textContent = '✓'; lab.className = 'wzLabel'; $('#auSub').textContent = '';
-    const bad = au.items.filter(x => fixes()[x.key] === -1 && !hasAudio(x.key)).length;
+    const bad = au.items.filter(x => auFixes(x)[x.key] === -1 && !hasAudio(x.key)).length;
     $('#auStatus').textContent = bad ? `סיימתם. ${bad} סומנו 👎. אפשר להקליט אותם עכשיו ב"הקלטה רציפה".` : 'סיימתם! הכל נשמע נכון.';
     $('#auAlt').style.visibility = 'hidden';
     return;
   }
-  const alts = altsOf(it), f = fixes()[it.key];
+  const alts = auAlts(it), f = auFixes(it)[it.key];
   au.v = f > 0 ? Math.min(f, alts.length - 1) : 0;
   lab.textContent = it.label; lab.className = 'wzLabel' + (it.small || it.label.length > 9 ? ' small' : '');
   $('#auAlt').style.visibility = alts.length > 1 ? 'visible' : 'hidden';
   $('#auEditBox').classList.add('hidden');
+  $('#auEditBtn').style.display = auPack(it) ? 'none' : '';
   auStatusLine(it, alts, f);
   auSpeak();
 }
 function auStatusLine(it, alts, f) {
-  const own = (settings.say || {})[it.key];
+  const own = !auPack(it) && (settings.say || {})[it.key];
   const ver = own ? `תיקון שלכם: ${own}` : alts.length > 1 ? `נוסח ${au.v + 1} מתוך ${alts.length}: ${alts[au.v]}` : '';
   $('#auSub').textContent = (it.small ? '' : (it.sub || '')) + (ver ? '  ·  ' + ver : '');
-  $('#auStatus').textContent = hasAudio(it.key) ? 'יש לזה הקלטה, והיא זו שתושמע לילד.'
+  $('#auStatus').textContent = hasRecording(it.key) ? 'יש לזה הקלטה שלכם, והיא זו שתושמע לילד.'
     : f === -1 ? 'מסומן 👎: לא יושמע עד שיוקלט.' : (f != null || own) ? 'אושר 👍' : '';
 }
 $('#auEditBtn').onclick = () => {
@@ -1981,12 +2083,12 @@ $('#auClear').onclick = () => {
 };
 $('#auLabel').onclick = auSpeak;
 $('#auPlay').onclick = auSpeak;
-$('#auGood').onclick = () => { const it = au.items[au.i]; if (!it) return; fixes()[it.key] = au.v; saveSettings(); au.i++; auShow(); };
-$('#auBad').onclick = () => { const it = au.items[au.i]; if (!it) return; fixes()[it.key] = -1; if (settings.say) delete settings.say[it.key]; saveSettings(); au.i++; auShow(); };
+$('#auGood').onclick = () => { const it = au.items[au.i]; if (!it) return; auFixes(it)[it.key] = au.v; saveSettings(); au.i++; auShow(); };
+$('#auBad').onclick = () => { const it = au.items[au.i]; if (!it) return; auFixes(it)[it.key] = -1; if (settings.say && !auPack(it)) delete settings.say[it.key]; saveSettings(); au.i++; auShow(); };
 $('#auAlt').onclick = () => {
   const it = au.items[au.i]; if (!it) return;
-  const alts = altsOf(it); au.v = (au.v + 1) % alts.length;
-  auStatusLine(it, alts, fixes()[it.key]); auSpeak();
+  const alts = auAlts(it); au.v = (au.v + 1) % alts.length;
+  auStatusLine(it, alts, auFixes(it)[it.key]); auSpeak();
 };
 $('#auPrev').onclick = () => { if (au.i > 0) { au.i--; $('#auAlt').style.visibility = 'visible'; auShow(); } };
 $('#auBack').onclick = () => { Sound.stop(); au = null; go('parent'); };
@@ -2154,7 +2256,11 @@ const Cloud = (() => {
         const a = await syncState(files), b = await syncRecordings(files);
         acct.last = Date.now(); lsSet('shalom-cloud', acct);
         msg = '';
-        if (a || b) { applyFont(); if (current === 'home') ENTER.home(); if (current === 'parent') ENTER.parent(); }
+        if (a || b) {
+          applyFont();
+          if (VP.list.length && settings.packVoice && settings.packVoice !== VP.voice) await loadVoicePack(settings.packVoice);
+          if (current === 'home') ENTER.home(); if (current === 'parent') ENTER.parent();
+        }
       } catch (e) {
         msg = e.message === 'auth' ? 'צריך להתחבר מחדש: לחצו "סנכרון עכשיו".' : 'הסנכרון לא הצליח (אין אינטרנט?). ננסה שוב בפעם הבאה.';
       }
