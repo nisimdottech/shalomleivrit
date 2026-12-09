@@ -199,7 +199,19 @@
   #parent { -webkit-user-select: text; user-select: text; font-family: var(--he); }
   .fontSample { font-family: var(--read); font-weight: var(--readW); font-size: 40px; line-height: 1.4; margin: 8px 0; }
   .pwrap { width: 100%; max-width: 820px; margin: 0 auto; padding-bottom: 40px; font-size: 17px; line-height: 1.5; }
-  .pwrap h3 { margin: 26px 0 8px; font-size: 21px; }
+  .pwrap h3 { margin: 22px 0 8px; font-size: 21px; }
+  .acct { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .acct.off { border-color: var(--accent); }
+  .acctHead { display: flex; align-items: center; gap: 12px; }
+  .acctHead b { font-size: 19px; }
+  .acctHead .note { margin: 0; }
+  .acctIcon { font-size: 30px; }
+  .acct .row { margin: 0; }
+  .ptabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; background: var(--bg); border-bottom: 2px solid var(--line); scrollbar-width: none; }
+  .ptab { flex: none; height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid transparent; background: none; font-size: 17px; font-weight: 700; color: var(--text2); white-space: nowrap; }
+  .ptab.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+  .ppane { display: none; }
+  .ppane.on { display: block; }
   .pwrap p { margin: 6px 0; color: var(--text2); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .tog { min-width: 52px; height: 52px; padding: 0 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); font-size: 24px; font-weight: 700; }
@@ -409,111 +421,140 @@
 <section id="parent" class="screen">
   <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title">הגדרות להורים</div></div>
   <div class="pwrap">
-    <h3>איך להשתמש</h3>
-    <div class="card">
-      <p>• עשר דקות ביום, עם מבוגר לידו, עדיפות על תרגול ארוך פעם בשבוע.</p>
-      <p>• הפעילויות מסודרות בשישה שלבים, כמו בכיתה: אותיות ← אות וניקוד ← הברות ← מילים קצרות ← מילים ארוכות ← משפטים. הכפתור "מתחילים" בשלב המסומן מריץ ברצף כמה פעילויות קצרות של השלב (כ-5 דקות), וחוזר קצת גם על השלב הקודם, בלי שהילד צריך לבחור.</p>
-      <p>• בקשו שיקרא בקול <b>לפני</b> שהוא לוחץ. הלחיצה היא כדי לבדוק את עצמו, לא כדי לוותר על הקריאה.</p>
-      <p>• סמנו למטה רק אותיות ותנועות שכבר נלמדו בכיתה. הוסיפו אחת בכל פעם, כשהקודמות כבר ירוקות במפת ההברות.</p>
-      <p>• אם יש תסכול, עברו ל"אות וניקוד" והקשיבו לצלילים יחד.</p>
-    </div>
-
-    <h3>השלב שלו עכשיו</h3>
-    <p>השלב קובע מה ירוץ בכפתור "מתחילים" ואיזה שלב מסומן במסך הבית. השלבים הבאים נשארים פתוחים, אבל חיוורים. הפס הירוק מראה כמה מהפריטים בשלב כבר נקראים טוב (לפחות פעמיים, כמעט בלי טעויות). כשהפס כמעט מלא, אפשר לעבור לשלב הבא.</p>
-    <div class="chips" id="pLevel"></div>
-    <p class="note" id="pLevelNote"></p>
-
-    <div id="cloudSection">
-    <h3>סנכרון בין מכשירים</h3>
-    <div class="card">
-      <p>התחברו עם חשבון Google, וההגדרות, השלב, ההתקדמות וההקלטות יעברו בין הטלפון, הטאבלט והמחשב. המידע נשמר בתיקייה מוסתרת בגוגל דרייב <b>שלכם</b>: רק האפליקציה הזו ניגשת אליה, והיא לא רואה אף קובץ אחר שלכם. בלי התחברות הכל ממשיך לעבוד כרגיל, רק על המכשיר הזה.</p>
-      <p class="note">Google מאשרת חיבור לשעה בכל פעם. אחרי זה יופיע במסך הבית כפתור קטן "☁ סנכרון": לחיצה אחת מחברת מחדש.</p>
+    <div class="card acct" id="cloudSection">
+      <div class="acctHead"><span class="acctIcon">☁</span><div><b>סנכרון בין מכשירים</b><p class="note" id="cloudStatus"></p></div></div>
       <div class="row" id="cloudBtns"></div>
-      <p class="note" id="cloudStatus"></p>
-      <p class="note"><a href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות</a></p>
-    </div>
     </div>
 
-    <h3>מסך הבית</h3>
-    <div class="row" id="pGuided"></div>
-
-    <h3>מראה</h3>
-    <div class="row"><b>צבעים:</b> <span class="chips" id="pTheme"></span></div>
-    <div class="row"><b>גודל:</b> <span class="chips" id="pSize"></span></div>
-
-    <h3>צלילי תשובה</h3>
-    <p>צליל קצר ושקט אחרי כל בחירה: "דינג-דינג" עדין כשהתשובה נכונה, ו"המממ" רך כשעוד לא.</p>
-    <div class="row" id="pCues"></div>
-
-    <h3>גופן לקריאה</h3>
-    <p>האותיות, ההברות, המילים והמשפטים מוצגים בגופן אמיתי: גופן של ספר (כמו בספרי קריאה), או גופן מחשב רגיל. כדאי לבחור את מה שדומה לחוברות בכיתה.</p>
-    <div class="row" id="pFont"></div>
-    <div class="card fontSample">אַבָּא קוֹרֵא סֵפֶר. דָּג בַּיָּם.</div>
-
-    <h3>קול</h3>
-    <div class="card" id="packVoiceCard" style="display:none">
-      <p><b>הקול של האפליקציה.</b> כל הצלילים הוכנו מראש בקול טבעי, ולכן הם נשמעים אותו דבר בכל מכשיר ובכל דפדפן, גם בלי אינטרנט. לחצו על קול כדי לשמוע אותו ולבחור בו. הבחירה עוברת לכל המכשירים המסונכרנים.</p>
-      <div class="chips" id="pPackVoice"></div>
-      <p class="note">אם הברה או מילה נשמעת לא נכון: "בדיקת הגייה" למטה, ובוחרים את הנוסח הנכון (🔄) או 👎. האישורים נשמרים לכל קול בנפרד.</p>
+    <div class="ptabs" id="pTabs" role="tablist">
+      <button class="ptab on" data-tab="progress">📈 התקדמות</button>
+      <button class="ptab" data-tab="practice">📚 מה מתרגלים</button>
+      <button class="ptab" data-tab="look">🎨 מראה</button>
+      <button class="ptab" data-tab="voice">🔊 קול</button>
+      <button class="ptab" data-tab="rec">🎙️ הקלטות</button>
+      <button class="ptab" data-tab="help">❓ עזרה</button>
     </div>
-    <div class="card">
-      <p>סדר העדיפויות: <b>הקלטה שלכם</b> ← <b>קול ממוחשב טבעי</b> (למשל בדפדפן Microsoft Edge, או Google באנדרואיד) ← שקט. קול רובוטי לא יגיע לילד. כשאין צליל, מופיע 🔇 על הכפתור.</p>
-      <p>קול ממוחשב לא יודע לקרוא הברה בודדת, ולכן האפליקציה כותבת לו כל הברה ככתיב שנשמע בדיוק כמוה (בָּ ← "בָּה"). לרוב זה עובד, אבל <b>כדאי לעבור פעם אחת על "בדיקת הגייה"</b>: מקשיבים לכל הברה, 👍 אם נכון, 🔄 לנוסח אחר, 👎 אם צריך להקליט. הילד ישמע רק מה שאישרתם או הקלטתם.</p>
-      <div class="row">
-        <button class="tog small on" id="auditSyl">🔊 בדיקת הגייה: הברות</button>
-        <button class="tog small" id="auditNames">בדיקת הגייה: שמות אותיות</button>
+
+    <div class="ppane on" data-pane="progress">
+      <h3>השלב עכשיו</h3>
+      <div class="chips" id="pLevel"></div>
+      <p class="note" id="pLevelNote"></p>
+      <p class="note">קובע מה ירוץ ב"מתחילים". הפס הירוק = כמה מהשלב כבר נקרא טוב. כשהוא כמעט מלא, עוברים שלב.</p>
+
+      <h3>מה כדאי לחזק</h3>
+      <div class="card" id="pWeak"></div>
+
+      <h3>מפת הברות</h3>
+      <p class="note">ירוק = זוהה נכון · צהוב = בדרך · כתום = עדיין קשה · לבן = עוד לא תורגל</p>
+      <div class="map" id="pMap"></div>
+
+      <h3>איפוס</h3>
+      <button class="tog small" id="resetStats">איפוס נתוני התרגול</button>
+    </div>
+
+    <div class="ppane" data-pane="practice">
+      <h3>אותיות שכבר נלמדו</h3>
+      <p class="note">התרגולים משתמשים רק במה שמסומן. מוסיפים בהדרגה, בקצב של הכיתה.</p>
+      <div class="chips" id="pLetters"></div>
+      <div class="row"><button class="tog small" id="pAllL">הכל</button><button class="tog small" id="pNoL">נקה</button></div>
+
+      <h3>תנועות (ניקוד) שכבר נלמדו</h3>
+      <div class="chips" id="pVowels"></div>
+
+      <h3>אורך סבב</h3>
+      <div class="row"><b>שומעים ובוחרים:</b> <span class="chips" id="pLen"></span></div>
+      <div class="row"><b>קוראים לאט:</b> <span class="chips" id="pReadLen"></span></div>
+      <p class="note" id="pWordCount"></p>
+
+      <h3>מסך הבית</h3>
+      <div class="row" id="pGuided"></div>
+    </div>
+
+    <div class="ppane" data-pane="look">
+      <h3>צבעים וגודל</h3>
+      <div class="row"><b>צבעים:</b> <span class="chips" id="pTheme"></span></div>
+      <div class="row"><b>גודל:</b> <span class="chips" id="pSize"></span></div>
+
+      <h3>גופן לקריאה</h3>
+      <div class="row" id="pFont"></div>
+      <div class="card fontSample">אַבָּא קוֹרֵא סֵפֶר. דָּג בַּיָּם.</div>
+      <p class="note">כדאי לבחור את מה שדומה לחוברות בכיתה.</p>
+
+      <h3>צלילי תשובה</h3>
+      <div class="row" id="pCues"></div>
+      <p class="note">"דינג-דינג" עדין לתשובה נכונה, "המממ" רך כשעוד לא.</p>
+    </div>
+
+    <div class="ppane" data-pane="voice">
+      <div id="packVoiceCard" style="display:none">
+        <h3>הקול של האפליקציה</h3>
+        <div class="chips" id="pPackVoice"></div>
+        <p class="note">לחיצה משמיעה את הקול ובוחרת בו. אותו צליל בכל מכשיר, גם בלי אינטרנט.</p>
+
+        <h3>בדיקת כל הצלילים</h3>
+        <div class="card">
+          <p id="auditAllNote"></p>
+          <div class="row"><button class="tog small on" id="auditAll">🔊 להמשיך לבדוק</button><button class="tog small" id="auditAgain">לבדוק הכל מההתחלה</button></div>
+          <p class="note">כל צליל מושמע לבד. 👍 נכון · 🔄 נוסח אחר · 👎 לא נכון. בסוף תופיע רשימת מה שסומן 👎: שלחו אותה, והצלילים יתוקנו.</p>
+        </div>
       </div>
-      <div class="row"><b>הברות (בָּ, שְׁ):</b> <span class="chips" id="pTtsSyl"></span></div>
-      <div class="row"><b>שמות אותיות, מילים, משפטים והנחיות:</b> <span class="chips" id="pTtsWords"></span></div>
+
+      <h3>בדיקה לפי סוג</h3>
       <div class="row">
-        <label>קול ממוחשב: <select id="voiceSel"></select></label>
-        <button class="tog small" id="voiceTest">▶ בדיקה</button>
-        <label>קצב <input type="range" id="rate" min="0.5" max="1.1" step="0.05"></label>
+        <button class="tog small" id="auditSyl">🔊 הברות</button>
+        <button class="tog small" id="auditNames">שמות אותיות</button>
       </div>
-      <p class="note" id="voiceStatus"></p>
+      <p class="note">מקשיבים: 👍 נכון · 🔄 נוסח אחר · 👎 צריך הקלטה. הילד ישמע רק מה שאושר או הוקלט.</p>
+
+      <h3>קול ממוחשב (גיבוי)</h3>
+      <div class="card">
+        <div class="row"><b>הברות:</b> <span class="chips" id="pTtsSyl"></span></div>
+        <div class="row"><b>מילים והנחיות:</b> <span class="chips" id="pTtsWords"></span></div>
+        <div class="row">
+          <label>קול: <select id="voiceSel"></select></label>
+          <button class="tog small" id="voiceTest">▶ בדיקה</button>
+          <label>קצב <input type="range" id="rate" min="0.5" max="1.1" step="0.05"></label>
+        </div>
+        <p class="note" id="voiceStatus"></p>
+      </div>
+      <p class="note">סדר: הקלטה שלכם ← קול האפליקציה ← קול ממוחשב טבעי ← שקט (🔇). קול רובוטי לא יגיע לילד.</p>
     </div>
 
-    <h3>אותיות שכבר נלמדו</h3>
-    <p>התרגולים משתמשים רק באותיות ובתנועות המסומנות. התחילו ממעט, והוסיפו בהדרגה בקצב של הכיתה.</p>
-    <div class="chips" id="pLetters"></div>
-    <div class="row"><button class="tog small" id="pAllL">הכל</button><button class="tog small" id="pNoL">נקה</button></div>
-
-    <h3>תנועות (ניקוד) שכבר נלמדו</h3>
-    <div class="chips" id="pVowels"></div>
-
-    <h3>שומעים ובוחרים</h3>
-    <div class="row">שאלות בסבב:<span class="chips" id="pLen"></span></div>
-
-    <h3>קוראים לאט</h3>
-    <div class="row">מילים בסבב: <span class="chips" id="pReadLen"></span></div>
-    <p class="note" id="pWordCount"></p>
-
-    <h3>מה כדאי לחזק</h3>
-    <div class="card" id="pWeak"></div>
-
-    <h3>מפת הברות</h3>
-    <p class="note">ירוק = זוהה נכון ברוב הפעמים · צהוב = בדרך · כתום = עדיין קשה · לבן = עוד לא תורגל. (לפי "צליל ראשון" ו"שומעים ובוחרים".)</p>
-    <div class="map" id="pMap"></div>
-
-    <h3>הקלטות בקול שלכם</h3>
-    <div class="card" id="recSummary"></div>
-    <p><b>הקלטה רציפה</b>: מופיע צליל, אומרים אותו, וההקלטה נעצרת לבד, נשמעת, ועוברת לצליל הבא. השקט בהתחלה ובסוף נחתך, ועוצמת הקול מאוזנת. דברו בקול חם ונעים, כמו כשמקריאים לילד, בקצב רגיל וברור, בלי למתוח ובלי להוסיף "אֶה". במקום שקט, קרוב למכשיר. כדאי להקליט גם את ההנחיות (לשונית "הנחיות"), כדי שהילד ישמע רק קול מוכר.</p>
-    <div class="row" id="recTabs"></div>
-    <div class="row">
-      <button class="tog small on" id="wizMissing">🎙️ הקלטה רציפה: מה שחסר בלשונית</button>
-      <button class="tog small" id="wizAll">הקלטה רציפה: הכל בלשונית מחדש</button>
-      <button class="tog small" id="auditTab">🔊 בדיקת הגייה של הלשונית</button>
+    <div class="ppane" data-pane="rec">
+      <div class="card" id="recSummary"></div>
+      <div class="row" id="recTabs"></div>
+      <div class="row">
+        <button class="tog small on" id="wizMissing">🎙️ הקלטה רציפה: מה שחסר</button>
+        <button class="tog small" id="wizAll">הכל מחדש</button>
+        <button class="tog small" id="auditTab">🔊 בדיקת הגייה</button>
+      </div>
+      <p class="note">הקלטה רציפה: מופיע צליל, אומרים אותו בקול חם וברור, וממשיכים לבד לבא. במקום שקט, קרוב למכשיר.</p>
+      <div class="recList" id="recList"></div>
+      <p class="note" id="recMsg"></p>
+      <h3>גיבוי</h3>
+      <div class="row">
+        <button class="tog small" id="recExport">⬇ ייצוא לקובץ</button>
+        <label class="tog small" style="display:inline-flex;align-items:center;cursor:pointer">⬆ ייבוא מקובץ<input type="file" id="recImport" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="note">עם סנכרון, ההקלטות עוברות לבד בין המכשירים. בלי סנכרון, הייצוא מעביר אותן ידנית.</p>
     </div>
-    <div class="recList" id="recList"></div>
-    <p class="note" id="recMsg"></p>
-    <div class="row">
-      <button class="tog small" id="recExport">⬇ ייצוא כל ההקלטות לקובץ</button>
-      <label class="tog small" style="display:inline-flex;align-items:center;cursor:pointer">⬆ ייבוא מקובץ<input type="file" id="recImport" accept=".json,application/json" hidden></label>
-    </div>
-    <p class="note">ההקלטות נשמרות בדפדפן של המכשיר הזה. הייצוא מאפשר גיבוי והעברה למכשיר אחר (למשל להקליט במחשב ולייבא בטאבלט). כדי שההקלטות יהיו חלק מהאפליקציה עצמה, שמרו את הקובץ בשם <b>audio/pack.json</b> בתיקיית האפליקציה.</p>
 
-    <h3>איפוס</h3>
-    <button class="tog small" id="resetStats">איפוס נתוני התרגול</button>
+    <div class="ppane" data-pane="help">
+      <h3>איך להשתמש</h3>
+      <div class="card">
+        <p>• עשר דקות ביום, עם מבוגר לידו.</p>
+        <p>• "מתחילים" מריץ כ-5 דקות של השלב המסומן, עם חזרה קצרה על השלב הקודם.</p>
+        <p>• קודם קוראים בקול, ורק אז לוחצים לבדוק.</p>
+        <p>• מסמנים רק אותיות ותנועות שנלמדו בכיתה, ומוסיפים אחת בכל פעם.</p>
+        <p>• כשיש תסכול: "אות וניקוד", ומקשיבים יחד.</p>
+      </div>
+      <h3>סנכרון</h3>
+      <div class="card">
+        <p>ההגדרות, השלב, ההתקדמות וההקלטות נשמרים בתיקייה מוסתרת בגוגל דרייב שלכם. האפליקציה לא רואה שום קובץ אחר. בלי התחברות הכל עובד, רק על המכשיר הזה.</p>
+        <p class="note">Google מאשרת חיבור לשעה. אחר כך מופיע במסך הבית "☁ סנכרון": לחיצה אחת מחברת מחדש.</p>
+        <p class="note"><a href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות</a></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -982,8 +1023,9 @@ function altsOf(it) {
   if (it.alts) return it.alts;
   if (!it.text) return [];
   const bare = it.text.replace(/[֑-ׇ|]/g, '');
-  // letter and vowel names keep nikud (without it בֵּית reads "bayit"); words and sentences go in full spelling first
-  const list = it.cat === 'name' ? [it.text, bare] : [male(it.text), it.text, bare];
+  // nikud first: without it the voice guesses between homographs (זֵר read "zar", כֶּבֶשׂ "kavash", תּוּת "tvat");
+  // full spelling stays as an alternative for the pronunciation check
+  const list = it.cat === 'name' ? [it.text, bare] : [it.text, male(it.text), bare];
   return list.filter((x, i) => x && list.indexOf(x) === i);
 }
 // the child never hears the robotic voice; syllables the parent marked 👎 are never spoken by the computer
@@ -1759,9 +1801,15 @@ function togGroup(node, items, isOn, onTap, cls = '') {
   });
 }
 let recTab = 'syl';
+$$('#pTabs .ptab').forEach(b => b.onclick = () => {
+  $$('#pTabs .ptab').forEach(x => x.classList.toggle('on', x === b));
+  $$('#parent .ppane').forEach(p => p.classList.toggle('on', p.dataset.pane === b.dataset.tab));
+  const t = $('#pTabs'); if (t.getBoundingClientRect().top <= 0) t.scrollIntoView();
+});
 ENTER.parent = () => {
   renderVoiceStatus();
   Cloud.ui(); Cloud.preload();
+  if (VP.voice) renderAuditAll();
   $('#rate').value = settings.rate;
   $('#rate').oninput = e => { settings.rate = +e.target.value; saveSettings(); };
   const sample = [{ key: '', cat: 'word', text: 'שָׁלוֹם' }, { key: '', cat: 'word', text: 'אַבָּא קוֹרֵא סֵפֶר' }];
@@ -1836,16 +1884,24 @@ function renderMap() {
   });
 }
 // for tools/make-voice.mjs: every item the app can speak -> the spellings to synthesise, in altsOf order
-function voiceList() {
-  const out = {}, add = it => { if (it && !out[it.key]) out[it.key] = altsOf(it).map(t => hasNikud(t) ? phon(t) : t); };
-  [...LETTERS, ...FINALS].forEach(l => { add(nameItem(l.id)); add({ key: 'word-' + plain(l.ex[0]), cat: 'word', text: l.ex[0] }); });
+// every spoken item, in the order a parent checks them
+function allVoiceItems() {
+  const out = [], seen = new Set(), add = it => { if (it && !seen.has(it.key)) { seen.add(it.key); out.push(it); } };
+  [...LETTERS, ...FINALS].forEach(l => add(nameItem(l.id)));
   VOWELS.forEach(v => add(vowelNameItem(v)));
   LETTERS.filter(l => !l.base).forEach(l => G_ORDER.forEach(g => add(sylItem(l.id, g))));
+  [...LETTERS, ...FINALS].forEach(l => add(wordItem({ w: l.ex[0] })));
   WORDS.forEach(w => { add(wordItem(w)); if (w.s.includes('|')) w.s.split('|').forEach(p => add(partItem(p))); });
-  SENTENCES.forEach(x => { add(sentItem(x)); x.words.forEach(wd => add(sentWordItem(wd))); });
+  SENTENCES.forEach(x => { x.words.forEach(wd => add(sentWordItem(wd))); add(sentItem(x)); });
   Object.keys(INS).forEach(k => add(insItem(k)));
   return out;
 }
+function voiceList() {
+  const out = {};
+  allVoiceItems().forEach(it => out[it.key] = altsOf(it).map(t => hasNikud(t) ? phon(t) : t));
+  return out;
+}
+const unchecked = () => allVoiceItems().filter(it => auPack(it) && auFixes(it)[it.key] == null);
 function recItems() {
   if (recTab === 'syl') return learnedLetters().flatMap(id => G_ORDER.map(g => sylItem(id, g)));
   if (recTab === 'name') return [...LETTERS, ...FINALS].map(l => nameItem(l.id));
@@ -2053,8 +2109,11 @@ function auShow() {
   const lab = $('#auLabel');
   if (!it) {
     lab.textContent = '✓'; lab.className = 'wzLabel'; $('#auSub').textContent = '';
-    const bad = au.items.filter(x => auFixes(x)[x.key] === -1 && !hasAudio(x.key)).length;
-    $('#auStatus').textContent = bad ? `סיימתם. ${bad} סומנו 👎. אפשר להקליט אותם עכשיו ב"הקלטה רציפה".` : 'סיימתם! הכל נשמע נכון.';
+    const bad = au.items.filter(x => auFixes(x)[x.key] === -1 && !hasAudio(x.key));
+    const packBad = bad.filter(auPack).map(x => x.cat === 'name' ? x.sub : x.label);
+    $('#auStatus').textContent = !bad.length ? 'סיימתם! הכל נשמע נכון.'
+      : packBad.length ? `סיימתם. סומנו 👎 (${packBad.length}): ${packBad.join(' · ')}`
+      : `סיימתם. ${bad.length} סומנו 👎. אפשר להקליט אותם עכשיו ב"הקלטה רציפה".`;
     $('#auAlt').style.visibility = 'hidden';
     return;
   }
@@ -2104,7 +2163,17 @@ $('#auAlt').onclick = () => {
 };
 $('#auPrev').onclick = () => { if (au.i > 0) { au.i--; $('#auAlt').style.visibility = 'visible'; auShow(); } };
 $('#auBack').onclick = () => { Sound.stop(); au = null; go('parent'); };
-$('#auditSyl').onclick = () => { const gs = [...new Set(learnedVowels().map(id => V[id].g))]; startAudit(learnedLetters().flatMap(id => gs.map(g => sylItem(id, g)))); };
+$('#auditAll').onclick = () => { const u = unchecked(); startAudit(u.length ? u : allVoiceItems().filter(auPack)); };
+$('#auditAgain').onclick = () => startAudit(allVoiceItems().filter(auPack));
+function renderAuditAll() {
+  const all = allVoiceItems().filter(auPack), left = unchecked().length;
+  const bad = all.filter(it => auFixes(it)[it.key] === -1).length;
+  $('#auditAllNote').textContent = !all.length ? '' : left
+    ? `נבדקו ${all.length - left} מתוך ${all.length} צלילים בקול הזה. מה שעוד לא נבדק עלול להישמע לא נכון.`
+    : `כל ${all.length} הצלילים בקול הזה נבדקו.` + (bad ? ` ${bad} סומנו 👎.` : '');
+  $('#auditAll').textContent = left ? `🔊 לבדוק את ${left} שנשארו` : '🔊 לבדוק שוב';
+}
+$('#auditSyl').onclick =() => { const gs = [...new Set(learnedVowels().map(id => V[id].g))]; startAudit(learnedLetters().flatMap(id => gs.map(g => sylItem(id, g)))); };
 $('#auditNames').onclick = () => startAudit([...LETTERS, ...FINALS].map(l => nameItem(l.id)));
 $('#auditTab').onclick = () => startAudit(recItems());
 
@@ -2290,7 +2359,8 @@ const Cloud = (() => {
     box.innerHTML = '';
     const btn = (t, fn, main) => { const b = el('button', 'tog small' + (main ? ' on' : ''), ''); b.textContent = t; b.onclick = fn; box.appendChild(b); };
     if (!GOOGLE_CLIENT_ID) { st.textContent = 'הסנכרון עוד לא הוגדר באפליקציה הזו.'; return; }
-    if (!acct) { btn('התחברות עם Google', connect, true); st.textContent = msg; return; }
+    sec.classList.toggle('off', !acct || !valid());
+    if (!acct) { btn('התחברות עם Google', connect, true); st.textContent = msg || 'לא מחובר. ההתקדמות וההקלטות נשמרות רק במכשיר הזה.'; return; }
     btn('☁ סנכרון עכשיו', () => valid() ? sync() : connect(), true);
     btn('התנתקות', signOut);
     const last = acct.last ? new Date(acct.last).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'עוד לא';
