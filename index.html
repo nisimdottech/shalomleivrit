@@ -1561,7 +1561,7 @@ function wordPool(v) {
 }
 ENTER.read = () => { rd = { q: 0, total: takeN(settings.readLen), results: [], v: takeV(defaultWordV()) }; nextWord(true); };
 function pickWord() {
-  const p = wordPool(rd.v);
+  const p = wordPool(rd.v).filter(w => rd.v !== 'plain' || buildCards(w, true));
   let avail = p.filter(w => !recentWords.includes(w.w));
   if (!avail.length) avail = p;
   const w = rnd(avail);
@@ -1576,10 +1576,12 @@ function nextWord(first) {
   const g = setGuide('read');
   const box = $('#rdWord'); box.className = 'word'; box.innerHTML = '';
   $('#rdPics').innerHTML = ''; $('#rdNext').classList.add('hidden');
-  const parts = w.s.split('|');
+  // variant 'plain': the parts are cut from the full spelling (כי|סא); each still plays its syllable
+  const cards = buildCards(w, rd.v === 'plain') || buildCards(w, false);
+  const parts = cards.map(x => x.orig);
   const chips = parts.map((p, i) => {
     const c = el('span', 'chip' + (i === 0 ? ' cur' : ''), '');
-    c.textContent = p;
+    c.textContent = cards[i].disp;
     c.onclick = async e => {
       if (rd.stage !== 'parts') return;
       e.stopPropagation();
@@ -1623,7 +1625,7 @@ function showPics(w) {
       if (rd.stage !== 'pics' || b.classList.contains('no')) return;
       if (o === w) {
         rd.stage = 'done'; b.classList.add('right'); await Cue.good();
-        record(wordItem(w).key, w.w, rd.firstTry);
+        if (rd.v === 'plain') record(bareKey(w), male(w.w), rd.firstTry); else record(wordItem(w).key, w.w, rd.firstTry);
         rd.results.push(rd.firstTry);
         $('#rdNext').classList.remove('hidden');
         await Sound.play([wordItem(w)], $('#rdWord'));
@@ -2268,6 +2270,7 @@ const LEVELS = [
   { name: 'בְּלִי נִקּוּד', about: 'קוֹרְאִים מִלִּים בְּלִי נִקּוּד, כְּמוֹ בַּסְּפָרִים שֶׁל הַגְּדוֹלִים',
     acts: [['find', 'mix', '👀 דֹּב · דוב', 'קְצָת בְּלִי נִקּוּד', 'חֵלֶק מֵהַמִּלִּים עִם נִקּוּד, וְחֵלֶק בְּלִי'],
            ['find', 'plain', '👀 דוב', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה בְּלִי נִקּוּד, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
+           ['read', 'plain', 'מ·נו·רה', 'קוֹרְאִים לְאַט', 'קוֹרְאִים חֵלֶק אַחֲרֵי חֵלֶק בְּלִי נִקּוּד, וּמוֹצְאִים תְּמוּנָה'],
            ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד'],
            ['build', 'plain', 'ג+מל', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵחֲלָקִים בְּלִי נִקּוּד'],
            ['miss', 'plain', '🐟 _ג', 'הָאוֹת הַחֲסֵרָה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיזוֹ אוֹת חֲסֵרָה בַּמִּלָּה בְּלִי נִקּוּד'],
