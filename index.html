@@ -194,6 +194,53 @@
   .endDots i { width: 18px; height: 18px; border-radius: 50%; background: var(--good); }
   .endDots i.later { background: var(--warm); opacity: .6; }
   .endBtns { display: flex; gap: 16px; }
+  .endSub { font-size: clamp(22px, 5vw, 30px); color: var(--accent); font-weight: 700; text-align: center; }
+  .endSub:empty { display: none; }
+
+  /* parts of the path (beginners / words / going further) */
+  .part { display: flex; flex-direction: column; gap: 12px; }
+  .partHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; background: none; border: none; padding: 6px 4px 0; text-align: right; }
+  .partHead b { font-size: clamp(20px, 4.6vw, 25px); color: var(--warnInk); font-family: var(--read); }
+  .partHead small { font-size: clamp(15px, 3.4vw, 18px); color: var(--soft); }
+  .partHead::after { content: "🔊"; font-size: 15px; opacity: .55; }
+  .startLink { align-self: flex-start; background: var(--paper); border: 2px solid var(--line); border-radius: 999px; padding: 6px 16px; font-size: 18px; font-weight: 700; color: var(--accent); }
+  .lvlBtns { display: flex; gap: 10px; margin-top: 10px; }
+  .lvlBtns .lessonBtn { margin-top: 0; flex: 2; }
+  .testBtn { flex: 1; background: var(--paper); color: var(--accent); border: 2px solid var(--accent); border-radius: 18px; padding: 10px 12px; font-size: clamp(18px, 4.2vw, 22px); font-weight: 700; }
+  .testBtn:active { transform: scale(.98); }
+  .passed { font-size: 16px; font-weight: 700; color: var(--good); white-space: nowrap; }
+  .startOpts { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 640px; }
+  .startOpts .act { min-height: 96px; }
+  .startOpts .act.check { border-style: dashed; border-color: var(--accent); }
+
+  /* find the word / missing word */
+  .choices.words { gap: 14px; }
+  .opt.wd { width: auto; min-width: min(40vw, 200px); height: auto; padding: 10px 26px; font-size: clamp(40px, 9vw, 72px); line-height: 1.35; }
+  .chip.gapSlot { min-width: 2.6em; color: var(--soft); border-style: dashed; text-align: center; }
+  .chip.gapSlot.filled { color: var(--accent); border-style: solid; }
+  .opt.hint { border-color: var(--warm); animation: glow 1s ease-in-out infinite alternate; }
+
+  /* read and find */
+  #fdWords, #fdPics { display: grid; grid-template-columns: repeat(var(--cols, 3), auto); justify-content: center; gap: 12px; }
+  .opt.card { width: auto; min-width: clamp(120px, 28vw, 190px); height: clamp(84px, 18vw, 120px); padding: 0 18px; font-size: clamp(36px, 8vw, 62px); line-height: 1.35; }
+  .opt.card.back { background: var(--accent-soft); border-color: var(--accent); color: transparent; }
+  .opt.card.open { border-color: var(--warm); background: var(--warm-soft); }
+  .opt.card.nudge { animation: nudge .35s; }
+  #fdPics .opt.pic { width: clamp(90px, 22vw, 150px); height: clamp(90px, 22vw, 150px); font-size: clamp(50px, 12vw, 90px); }
+  .opt.pic.found { opacity: .35; }
+
+  /* missing letter */
+  .blank { display: inline-block; width: .7em; height: .8em; vertical-align: -.05em; margin: 0 .06em; border: 4px dashed var(--warm); border-radius: 12px; background: var(--warm-soft); }
+  .blank.done { display: inline; width: auto; height: auto; margin: 0; border: none; background: none; color: var(--accent); }
+
+  /* story */
+  .story { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 900px; }
+  .sline { text-align: right; font-size: clamp(30px, 6.6vw, 52px); font-weight: 700; line-height: 1.45; background: var(--paper); border: 2px solid var(--line);
+    border-bottom-width: 6px; border-radius: 20px; padding: 6px 18px; }
+  .sline.cur { border-color: var(--warm); background: var(--warm-soft); }
+  .sline.read { color: var(--accent); }
+  .sline:disabled { color: var(--soft); opacity: .45; }
+  .story.done .sline { color: var(--ink); opacity: 1; }
 
   /* parent area */
   #parent { -webkit-user-select: text; user-select: text; font-family: var(--he); }
@@ -244,7 +291,7 @@
 
   /* everything the child reads uses the reading font (book or computer, set by the parent) */
   .focus .big, .focus .lname, .exWord, .combo, .vname, .vbtn, .lbtn, .ltile, .opt, .word, .sentence, .sylRow, .slot,
-  .wzLabel, .act .big, .brandMark, .map .mc, .recRow .lab, .guide {
+  .wzLabel, .act .big, .brandMark, .map .mc, .recRow .lab, .guide, .sline {
     font-family: var(--read); font-weight: var(--readW); }
   .top .title, .lvlName b, .act .txt b, .endText { font-family: var(--read); font-weight: 700; }
   .brandText h1 { font-family: var(--book); font-weight: 700; }
@@ -319,7 +366,7 @@
 <!-- ============ FIRST SOUND ============ -->
 <section id="sound" class="screen">
   <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="sdDots"></div></div>
-  <button class="guide" data-ins="sound"></button>
+  <button class="guide" id="sdGuide"></button>
   <div class="stage">
     <button class="picBig" id="sdPic"></button>
     <div class="choices" id="sdChoices"></div>
@@ -359,11 +406,75 @@
   </div>
 </section>
 
+<!-- ============ FIND THE WORD (hear it, choose the written word) ============ -->
+<section id="pick" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="pkDots"></div></div>
+  <button class="guide" data-ins="pick"></button>
+  <div class="stage">
+    <button class="playBig" id="pkPlay" aria-label="שוב">🔊</button>
+    <div class="choices words" id="pkChoices"></div>
+  </div>
+</section>
+
+<!-- ============ MISSING WORD ============ -->
+<section id="gap" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="gpDots"></div></div>
+  <button class="guide" data-ins="gap"></button>
+  <div class="stage">
+    <div class="sentence" id="gpText"></div>
+    <div class="choices words" id="gpChoices"></div>
+    <button class="softBtn main hidden" id="gpNext">הַבָּא ←</button>
+  </div>
+</section>
+
+<!-- ============ READ AND FIND (open a word, read it, find its picture) ============ -->
+<section id="find" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="fdDots"></div></div>
+  <button class="guide" id="fdGuide"></button>
+  <div class="stage">
+    <div class="choices cards" id="fdWords"></div>
+    <div class="choices" id="fdPics"></div>
+    <button class="softBtn main hidden" id="fdNext">הַבָּא ←</button>
+  </div>
+</section>
+
+<!-- ============ MISSING LETTER ============ -->
+<section id="miss" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="msDots"></div></div>
+  <button class="guide" data-ins="miss"></button>
+  <div class="stage">
+    <button class="picBig" id="msPic"></button>
+    <div class="word joined" id="msWord"></div>
+    <div class="choices" id="msChoices"></div>
+  </div>
+</section>
+
+<!-- ============ SHORT STORY ============ -->
+<section id="story" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="syDots"></div></div>
+  <button class="guide" id="syGuide"></button>
+  <div class="stage">
+    <div class="story" id="syText"></div>
+    <div class="pics" id="syPics"></div>
+    <button class="softBtn main hidden" id="syNext">הַבָּא ←</button>
+  </div>
+</section>
+
+<!-- ============ WHERE DO WE START ============ -->
+<section id="start" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title">מֵאֵיפֹה מַתְחִילִים?</div></div>
+  <button class="guide" data-ins="start"></button>
+  <div class="stage">
+    <div class="startOpts" id="startOpts"></div>
+  </div>
+</section>
+
 <!-- ============ END OF ROUND ============ -->
 <section id="end" class="screen">
   <div class="stage">
     <div class="endMark">✓</div>
     <div class="endText">סִיַּמְנוּ! כָּל הַכָּבוֹד</div>
+    <div class="endSub" id="endSub"></div>
     <div class="endDots" id="endDots"></div>
     <div class="endBtns">
       <button class="softBtn main" id="again">עוֹד סִבּוּב</button>
@@ -439,7 +550,7 @@
       <h3>השלב עכשיו</h3>
       <div class="chips" id="pLevel"></div>
       <p class="note" id="pLevelNote"></p>
-      <p class="note">קובע מה ירוץ ב"מתחילים". הפס הירוק = כמה מהשלב כבר נקרא טוב. כשהוא כמעט מלא, עוברים שלב.</p>
+      <p class="note">קובע מה ירוץ ב"מתחילים". הפס הירוק = כמה מהשלב כבר נקרא טוב. "בדיקת שלב" (75% נכון בניסיון ראשון) מעלה שלב לבד. שלבים 1–3: מתחילים, 4–5: קוראים מילים, 6–8: מעמיקים (משפט חסר, סיפורים). "מאיפה מתחילים?" בדף הבית כולל בדיקה קצרה שמוצאת את השלב.</p>
 
       <h3>מה כדאי לחזק</h3>
       <div class="card" id="pWeak"></div>
@@ -630,7 +741,20 @@ const WORDS = [
   ['בַּ|לּוֹן', '🎈'], ['לִי|מוֹן', '🍋'], ['אֹ|זֶן', '👂'], ['אֹ|רֶז', '🍚'], ['כּוֹ|בַע', '🎩'], ['סֻ|לָּם', '🪜'],
   ['סוּס', '🐴'], ['תּוּת', '🍓'], ['שׁוּם', '🧄'], ['כַּ|דּוּר', '⚽'], ['תַּ|פּוּז', '🍊'], ['חָ|תוּל', '🐱'], ['שׁוּ|עָל', '🦊'], ['דֻּ|בִּי', '🧸'],
   ['נְ|מָ|לָה', '🐜'], ['זְ|אֵב', '🐺'], ['דְּ|בוֹ|רָה', '🐝'], ['מְ|נוֹ|רָה', '💡'], ['מְ|כוֹ|נִית', '🚗'], ['אַרְ|נָב', '🐰'],
-  ['עַכְ|בָּר', '🐭'], ['פַּרְ|פַּר', '🦋'], ['קֻפְ|סָה', '📦'], ['מֶ|לֶךְ', '👑']
+  ['עַכְ|בָּר', '🐭'], ['פַּרְ|פַּר', '🦋'], ['קֻפְ|סָה', '📦'], ['מֶ|לֶךְ', '👑'],
+  // more words: animals, food, home, clothes, vehicles, body, nature
+  ['כַּד', '🏺'], ['דַּף', '📄'], ['שֵׁן', '🦷'], ['עֵז', '🐐'], ['פֶּה', '👄'], ['תִּיק', '🎒'], ['עִיר', '🏙️'], ['חוּט', '🧵'], ['כּוֹס', '🥤'],
+  ['מַ|יִם', '💧'], ['עַ|יִן', '👁️'], ['נַ|עַל', '👟'], ['פָּ|רָה', '🐄'], ['נָ|חָשׁ', '🐍'], ['נָ|מֵר', '🐯'], ['מָ|רָק', '🍲'], ['בָּ|רָק', '⚡'],
+  ['מָ|טוֹס', '✈️'], ['סַ|פָּה', '🛋️'], ['סַ|כִּין', '🔪'], ['קִ|פּוֹד', '🦔'], ['כִּ|סֵּא', '🪑'], ['מִ|טָּה', '🛏️'], ['חַ|לּוֹן', '🪟'],
+  ['מַ|סּוֹק', '🚁'], ['פַּ|טִּישׁ', '🔨'], ['יֶ|לֶד', '👦'], ['כֶּ|סֶף', '💰'], ['מֶ|לַח', '🧂'], ['נֶ|שֶׁר', '🦅'], ['קֶ|רַח', '🧊'],
+  ['שֶׁ|לֶג', '❄️'], ['אֹ|הֶל', '⛺'], ['עָ|לֶה', '🍃'], ['יָ|רֵחַ', '🌙'], ['בֵּי|צָה', '🥚'], ['פִּי|צָה', '🍕'], ['לֵי|צָן', '🤡'],
+  ['עוּ|גָה', '🎂'], ['שׁוֹ|טֵר', '👮'], ['תִּי|נוֹק', '👶'], ['חֲ|זִיר', '🐷'], ['תַּ|פּוּחַ', '🍎'],
+  ['מַפְ|תֵּחַ', '🔑'], ['יַלְ|דָּה', '👧'], ['חֻלְ|צָה', '👕'], ['שִׂמְ|לָה', '👗'], ['אַרְ|יֵה', '🦁'], ['בַּרְ|וָז', '🦆'], ['סַרְ|טָן', '🦀'],
+  ['יַנְ|שׁוּף', '🦉'], ['מַזְ|לֵג', '🍴'], ['זֶבְּ|רָה', '🦓'], ['דּוֹלְ|פִין', '🐬'], ['שַׁבְּ|לוּל', '🐌'], ['בַּקְ|בּוּק', '🍼'], ['דְּ|בַשׁ', '🍯'],
+  ['גְּ|לִי|דָה', '🍦'], ['גְּ|בִי|נָה', '🧀'], ['תְּ|מָ|נוּן', '🐙'], ['מַ|תָּ|נָה', '🎁'], ['צַ|לַּ|חַת', '🍽️'], ['אֲ|נָ|נָס', '🍍'],
+  ['עֲ|נָ|בִים', '🍇'], ['עֲ|גָ|לָה', '🛒'], ['עֲ|טַ|לֵּף', '🦇'], ['פַּ|עֲ|מוֹן', '🔔'], ['שׁוֹ|קוֹ|לָד', '🍫'], ['גִּי|טָ|רָה', '🎸'],
+  ['טֶ|לֶ|פוֹן', '📱'], ['רַ|כֶּ|בֶת', '🚂'], ['עִ|פָּ|רוֹן', '✏️'], ['תַּרְ|נְ|גוֹל', '🐓'], ['טְ|רַקְ|טוֹר', '🚜'], ['אוֹ|טוֹ|בּוּס', '🚌'],
+  ['מִטְ|רִ|יָּה', '☂️'], ['פִּטְ|רִ|יָּה', '🍄'], ['עַגְ|בָ|נִ|יָּה', '🍅'], ['מִסְ|פָּ|רַ|יִם', '✂️'], ['אוֹ|פַ|נַּ|יִם', '🚲'], ['מִכְ|נָ|סַ|יִם', '👖']
 ].map(([s, e]) => ({ s, e, w: s.replace(/\|/g, '') }));
 
 const INS = {
@@ -647,19 +771,73 @@ const INS = {
   sentWhole: 'עַכְשָׁו כָּל הַמִּשְׁפָּט בְּיַחַד',
   sentPic: 'אֵיזוֹ תְּמוּנָה מַתְאִימָה?',
   end: 'סִיַּמְנוּ! כָּל הַכָּבוֹד',
-  lessonEnd: 'סִיַּמְנוּ לְהַיּוֹם. כָּל הַכָּבוֹד!'
+  lessonEnd: 'סִיַּמְנוּ לְהַיּוֹם. כָּל הַכָּבוֹד!',
+  soundLetter: 'בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה?',
+  pick: 'מַקְשִׁיבִים, וּמוֹצְאִים אֶת הַמִּלָּה',
+  gap: 'קוֹרְאִים, וּמוֹצְאִים אֶת הַמִּלָּה הַחֲסֵרָה',
+  story: 'קוֹרְאִים כָּל שׁוּרָה בְּקוֹל, וְלוֹחֲצִים לִבְדֹּק',
+  storyQ: 'עוֹנִים עַל הַשְּׁאֵלָה',
+  start: 'מֵאֵיפֹה מַתְחִילִים?',
+  partA: 'מַתְחִילִים: לְמִי שֶׁעוֹד לֹא מַכִּיר אֶת הָאוֹתִיּוֹת',
+  partB: 'קוֹרְאִים מִלִּים: לְמִי שֶׁמַּכִּיר אוֹתִיּוֹת וְנִקּוּד',
+  partC: 'מַעֲמִיקִים: לְמִי שֶׁכְּבָר קוֹרֵא, וְרוֹצֶה לְהִשְׁתַּפֵּר',
+  testPass: 'עָבַרְנוּ אֶת הַבְּדִיקָה! עוֹלִים לַשָּׁלָב הַבָּא',
+  testDone: 'עָבַרְנוּ אֶת הַבְּדִיקָה! כָּל הַכָּבוֹד',
+  testMore: 'עוֹד קְצָת תִּרְגּוּל, וְנִבְדֹּק שׁוּב',
+  placeDone: 'מָצָאנוּ אֶת הַשָּׁלָב שֶׁלָּנוּ!',
+  find: 'פּוֹתְחִים מִלָּה, קוֹרְאִים, וּמוֹצְאִים אֶת הַתְּמוּנָה',
+  findFirst: 'קֹדֶם פּוֹתְחִים מִלָּה',
+  miss: 'שׁוֹמְעִים אֶת הַמִּלָּה, וּמוֹצְאִים אֶת הָאוֹת הַחֲסֵרָה'
 };
 const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
-  end: 'סיום', lessonEnd: 'סיום רצף השלב' };
+  end: 'סיום', lessonEnd: 'סיום רצף השלב', soundLetter: 'אות ראשונה', pick: 'מוצאים מילה', gap: 'המילה החסרה', story: 'סיפור',
+  storyQ: 'שאלה על הסיפור', start: 'מאיפה מתחילים', partA: 'חלק א', partB: 'חלק ב', partC: 'חלק ג', testPass: 'עברנו בדיקה',
+  testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה',
+  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה' };
 
 // short sentences; e = the picture that matches
 const SENTENCES = [
   ['זֶה כּוֹבַע', '🎩'], ['זֶה בָּצָל', '🧅'], ['זֶה תּוּת', '🍓'], ['דָּג בַּיָּם', '🐟🌊'], ['אַבָּא בַּבַּיִת', '👨🏠'],
   ['יָד וְרֶגֶל', '✋🦶'], ['יֵשׁ לִי כֶּלֶב', '🐶'], ['יֵשׁ גֶּשֶׁם', '🌧️'], ['הַסּוּס רָץ', '🐴💨'], ['הַפִּיל גָּדוֹל', '🐘'],
   ['הַשֶּׁמֶשׁ חַמָּה', '☀️'], ['הַנֵּר דּוֹלֵק', '🕯️'], ['הַבַּלּוֹן אָדֹם', '🎈'], ['הַחָתוּל יָשֵׁן', '🐱💤'], ['הַקּוֹף עַל הָעֵץ', '🐵🌳'],
-  ['דֹּב אוֹכֵל דְּבַשׁ', '🐻🍯'], ['סַבָּא שׁוֹתֶה מִיץ', '👴🧃'], ['יֶלֶד קוֹרֵא סֵפֶר', '👦📖'], ['אִמָּא אוֹכֶלֶת תַּפּוּחַ', '👩🍎']
+  ['דֹּב אוֹכֵל דְּבַשׁ', '🐻🍯'], ['סַבָּא שׁוֹתֶה מִיץ', '👴🧃'], ['יֶלֶד קוֹרֵא סֵפֶר', '👦📖'], ['אִמָּא אוֹכֶלֶת תַּפּוּחַ', '👩🍎'],
+  ['יֵשׁ לִי מַתָּנָה', '🎁'], ['הַתִּינוֹק יָשֵׁן', '👶💤'], ['יוֹרֵד שֶׁלֶג', '❄️'], ['הַנָּחָשׁ אָרֹךְ', '🐍'], ['הַלֵּיצָן צוֹחֵק', '🤡'],
+  ['הַמָּטוֹס בַּשָּׁמַיִם', '✈️'], ['הָרַכֶּבֶת נוֹסַעַת', '🚂'], ['הַיָּרֵחַ וְהַכּוֹכָבִים', '🌙⭐'], ['הַיֶּלֶד אוֹכֵל גְּלִידָה', '👦🍦'],
+  ['הַיַּלְדָּה קוֹרֵאת סֵפֶר', '👧📖'], ['אִמָּא אוֹפָה עוּגָה', '👩🎂'], ['הַדְּבוֹרָה עַל הַפֶּרַח', '🐝🌸'], ['הַיַּנְשׁוּף עַל הָעֵץ', '🦉🌳'],
+  ['עַל הַשֻּׁלְחָן יֵשׁ פִּיצָה', '🍕'], ['אַבָּא פּוֹתֵחַ מִטְרִיָּה', '👨☂️'], ['הַבַּרְוָז שׂוֹחֶה בַּמַּיִם', '🦆💧'],
+  ['הָאַרְנָב אוֹכֵל גֶּזֶר', '🐰🥕'], ['הַכֶּלֶב רָץ אַחֲרֵי הַכַּדּוּר', '🐶⚽'], ['סַבָּא רוֹכֵב עַל אוֹפַנַּיִם', '👴🚲'],
+  ['הַיֶּלֶד מְנַגֵּן בְּגִיטָרָה', '👦🎸']
 ].map(([s, e]) => ({ s, e, words: s.split(' ') }));
+
+// missing word: _ marks the gap; a = the word that fits, o = words that are easy to read but do not fit
+const GAPS = [
+  ['הַחָתוּל שׁוֹתֶה _', 'חָלָב', 'כִּסֵּא', 'שֶׁלֶג'], ['דָּג שׂוֹחֶה _', 'בַּיָּם', 'בַּמִּטָּה', 'בַּתִּיק'],
+  ['הַצִּפּוֹר _ בַּשָּׁמַיִם', 'עָפָה', 'שׂוֹחָה', 'כּוֹתֶבֶת'], ['בַּחֹרֶף יוֹרֵד _', 'גֶּשֶׁם', 'תַּפּוּחַ', 'כִּסֵּא'],
+  ['אֲנִי כּוֹתֵב עִם _', 'עִפָּרוֹן', 'גְּלִידָה', 'נָחָשׁ'], ['הַתִּינוֹק יָשֵׁן _', 'בַּמִּטָּה', 'בַּיָּם', 'בַּשָּׁמַיִם'],
+  ['אוֹכְלִים מָרָק עִם _', 'כַּף', 'מִסְפָּרַיִם', 'נַעַל'], ['לַפִּיל יֵשׁ _ אָרֹךְ', 'חֶדֶק', 'כָּנָף', 'מַפְתֵּחַ'],
+  ['הַשֶּׁמֶשׁ _ בַּבֹּקֶר', 'זוֹרַחַת', 'יְשֵׁנָה', 'אוֹכֶלֶת'], ['הַפָּרָה נוֹתֶנֶת _', 'חָלָב', 'גֶּשֶׁם', 'נַעֲלַיִם'],
+  ['הַדְּבוֹרָה עוֹשָׂה _', 'דְּבַשׁ', 'מָרָק', 'שֶׁלֶג'], ['אַבָּא נוֹהֵג _', 'בַּמְּכוֹנִית', 'בַּמִּטָּה', 'בַּכּוֹס'],
+  ['בְּיוֹם הֻלֶּדֶת אוֹכְלִים _', 'עוּגָה', 'עִפָּרוֹן', 'נָחָשׁ'], ['אֶת הַכּוֹבַע שָׂמִים עַל _', 'הָרֹאשׁ', 'הָרֶגֶל', 'הָאַף'],
+  ['הַקּוֹף אוֹכֵל _', 'בָּנָנָה', 'נַעַל', 'כִּסֵּא'], ['פּוֹתְחִים אֶת הַדֶּלֶת עִם _', 'מַפְתֵּחַ', 'גְּבִינָה', 'עָלֶה'],
+  ['הַשֶּׁלֶג _', 'קַר', 'חַם', 'מָתוֹק'], ['הַיֶּלֶד מְצַחְצֵחַ _', 'שִׁנַּיִם', 'בָּצָל', 'עֲנָנִים'],
+  ['הַמָּטוֹס עָף _', 'בַּשָּׁמַיִם', 'בַּמָּרָק', 'בַּתִּיק'], ['אֲנִי שׁוֹתֶה _ קָרִים', 'מַיִם', 'נַעֲלַיִם', 'סְפָרִים'],
+  ['הָאַרְנָב אוֹכֵל _', 'גֶּזֶר', 'כּוֹבַע', 'שָׁעוֹן'], ['לַצִּפּוֹר יֵשׁ _', 'כְּנָפַיִם', 'אוֹפַנַּיִם', 'מִכְנָסַיִם']
+].map(([s, a, ...o]) => ({ s, a, o, full: s.replace('_', a), words: s.split(' ') }));
+
+// short stories: read line by line, then answer a question by choosing a picture (a = right, o = others)
+const STORIES = [
+  [['לְדָנִי יֵשׁ כֶּלֶב קָטָן.', 'הַכֶּלֶב אוֹהֵב לָרוּץ בַּגַּן.', 'בָּעֶרֶב הַכֶּלֶב יָשֵׁן.'], 'מָה יֵשׁ לְדָנִי?', '🐶', '🐱', '🐴'],
+  [['הַיּוֹם יוֹם הֻלֶּדֶת שֶׁל נוֹעָה.', 'אִמָּא אוֹפָה עוּגָה גְּדוֹלָה.', 'עַל הָעוּגָה יֵשׁ נֵרוֹת.'], 'מָה אִמָּא אוֹפָה?', '🎂', '🧦', '🥕'],
+  [['בַּקַּיִץ הוֹלְכִים לַיָּם.', 'אַבָּא וְדָנָה בּוֹנִים אַרְמוֹן בַּחוֹל.', 'בַּמַּיִם שׂוֹחֶה דָּג קָטָן.'], 'מִי שׂוֹחֶה בַּמַּיִם?', '🐟', '🐦', '🐻'],
+  [['בַּחוּץ יוֹרֵד גֶּשֶׁם.', 'יוֹסִי לוֹקֵחַ מִטְרִיָּה.', 'הוּא הוֹלֵךְ לְבֵית הַסֵּפֶר.'], 'מָה יוֹסִי לוֹקֵחַ?', '☂️', '⚽', '🎈'],
+  [['חָתוּל רָאָה עַכְבָּר.', 'הָעַכְבָּר בָּרַח לַחֹר.', 'הֶחָתוּל חִכָּה וְחִכָּה.'], 'אֶת מִי רָאָה הֶחָתוּל?', '🐭', '🐶', '🐦'],
+  [['בַּגַּן יֵשׁ עֵץ גָּדוֹל.', 'עַל הָעֵץ יוֹשֶׁבֶת צִפּוֹר.', 'הַצִּפּוֹר שָׁרָה שִׁיר.'], 'אֵיפֹה יוֹשֶׁבֶת הַצִּפּוֹר?', '🌳', '🏠', '🌊'],
+  [['בַּבֹּקֶר מִיכַל אוֹכֶלֶת לֶחֶם וּגְבִינָה.', 'הִיא שׁוֹתָה כּוֹס חָלָב.', 'אַחַר כָּךְ הִיא הוֹלֶכֶת לַגַּן.'], 'מָה מִיכַל שׁוֹתָה?', '🥛', '🧃', '☕'],
+  [['בַּחֹרֶף יָרַד שֶׁלֶג.', 'הַיְּלָדִים בָּנוּ אִישׁ שֶׁלֶג.', 'לְאִישׁ הַשֶּׁלֶג יֵשׁ אַף שֶׁל גֶּזֶר.'], 'מִמָּה הָאַף שֶׁל אִישׁ הַשֶּׁלֶג?', '🥕', '🍌', '🍓'],
+  [['בְּגַן הַחַיּוֹת יֵשׁ קוֹף.', 'הַקּוֹף קוֹפֵץ מֵעֵץ לְעֵץ.', 'הוּא אוֹהֵב לֶאֱכֹל בָּנָנוֹת.'], 'מָה הַקּוֹף אוֹהֵב לֶאֱכֹל?', '🍌', '🥕', '🧀'],
+  [['לְרוֹנִי יֵשׁ בַּלּוֹן אָדֹם.', 'הָרוּחַ לָקְחָה אֶת הַבַּלּוֹן.', 'הַבַּלּוֹן עָף לַשָּׁמַיִם.'], 'לְאָן עָף הַבַּלּוֹן?', '☁️', '🌊', '🏠']
+].map(([lines, q, a, ...o], i) => ({ id: i + 1, lines, q, a, o }));
 
 // letters that look alike (good distractors) and letters that sound the same (never offered together when listening to sounds)
 const LOOKALIKE = [['bet', 'vet', 'kaf', 'khaf'], ['dalet', 'resh'], ['he', 'het', 'tav'], ['vav', 'zayin', 'yod'], ['gimel', 'nun'],
@@ -732,7 +910,9 @@ const phon = text => text.replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).m
 /* Natural voices are built for ordinary Hebrew without nikud and follow nikud only partly (a ב without its
    marks becomes "b"). For whole words and sentences they get full spelling (כתיב מלא) instead:
    לִבְדֹּק → לבדוק, דֹּב → דוב, בַּרְוָז → ברווז, עַגְבָנִיָּה → עגבנייה. */
+const MALE_FIX = { 'אִמָּא': 'אמא', 'מִסְפָּרַיִם': 'מספריים', 'אוֹפַנַּיִם': 'אופניים', 'מִכְנָסַיִם': 'מכנסיים' };
 function maleWord(w) {
+  if (MALE_FIX[w]) return MALE_FIX[w];
   const gs = graphemes(w.replace(new RegExp(KAMATZ_KATAN, 'g'), HOLAM));
   for (let i = 0; i < gs.length - 1; i++) if (gs[i].includes(KAMATZ) && gs[i + 1].includes(HATAF_KAMATZ)) gs[i] = gs[i].replace(KAMATZ, HOLAM);
   for (let p = 0; p <= 1 && p < gs.length; p++) {
@@ -809,6 +989,7 @@ SENTENCES.forEach(x => {
   x.words.forEach(wd => { const a = analyze(wd); a.letters.forEach(l => ls.add(l)); a.vowels.forEach(v => vs.add(v)); });
   x.letters = [...ls]; x.vowels = [...vs];
 });
+const ALL_VOWELS = VOWELS.map(v => v.id);
 
 /* sound items: { key, text, label } — key finds a recording, text feeds the speech engine */
 // cat: 'syl' and 'name' are short sounds (computer voices say them badly), 'word' and 'ins' are words and sentences
@@ -856,10 +1037,11 @@ function partItem(p) {
 
 /* ================= SAVE ================= */
 const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: '', theme: 'light', size: 1, guided: false,
-  voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {} };
+  voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {}, passed: [] };
 let settings = Object.assign({}, DEF);
 try { Object.assign(settings, JSON.parse(localStorage.getItem('shalom-settings') || '{}')); } catch (e) {}
 if (!settings.levelSet) settings.level = 1;
+if (!Array.isArray(settings.passed)) settings.passed = [];
 function applyFont() {
   const r = document.documentElement;
   r.dataset.font = settings.font; r.dataset.theme = settings.theme;
@@ -880,7 +1062,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say'];
 const syncedPart = () => JSON.stringify(SYNC_KEYS.map(k => settings[k]));
 let settingsT = lsGet('shalom-settings-t', 0), lastSynced = syncedPart();
 const saveSettings = () => {
@@ -891,8 +1073,10 @@ const saveSettings = () => {
 const saveStats = () => { lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); combineStats(); cloudDirty(); };
 function record(key, label, ok) { const s = myStats[key] || (myStats[key] = { n: 0, w: 0, label }); s.n++; if (!ok) s.w++; s.label = label; saveStats(); }
 
-const learnedLetters = () => { const l = settings.letters.filter(id => L[id] && !L[id].base); return l.length >= 3 ? l : LETTERS.map(x => x.id); };
-const learnedVowels = () => settings.vowels.filter(id => V[id]);
+// the placement check uses every letter and nikud, whatever the parent has chosen so far
+let placing = false;
+const learnedLetters = () => { if (placing) return LETTERS.map(x => x.id); const l = settings.letters.filter(id => L[id] && !L[id].base); return l.length >= 3 ? l : LETTERS.map(x => x.id); };
+const learnedVowels = () => placing ? ALL_VOWELS : settings.vowels.filter(id => V[id]);
 
 /* ================= RECORDINGS (IndexedDB) ================= */
 const Rec = {
@@ -1155,16 +1339,27 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Sound
 /* ================= NAVIGATION ================= */
 let current = 'home', lastRound = null, lastV = null, roundN = null, roundV = null, lesson = null;
 const ENTER = {};
-const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence'];
+const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss'];
 const takeN = d => { const n = roundN || d; roundN = null; return n; };
 // variant of an activity: 'name'/'syl' for listening, 'easy'/'long' for words
 const takeV = d => { const v = roundV || d; roundV = null; return v; };
+// choose an item the child has not met lately: not in this round, and not in the last rounds of the same activity
+const recentBy = {};
+function fresh(tag, pool, round) {
+  const r = recentBy[tag] || (recentBy[tag] = []);
+  let avail = pool.filter(x => !round.includes(x) && !r.includes(x));
+  if (!avail.length) avail = pool.filter(x => !round.includes(x));
+  if (!avail.length) avail = pool;
+  const x = rnd(avail); round.push(x); r.push(x);
+  while (r.length > Math.max(1, Math.floor(pool.length * 0.6))) r.shift();
+  return x;
+}
 PRACTICE.forEach(id => $(`#${id} .top`).appendChild(el('span', 'step', '')));
 function go(id) {
   Sound.stop();
   if (id !== 'parent' && id !== 'recwiz') Mic.close();
   if (current === 'recwiz' && id !== 'recwiz') { wizHalt(); wiz = null; }
-  if (id === 'home' || id === 'parent') lesson = null;
+  if (id === 'home' || id === 'parent' || id === 'start') { lesson = null; placing = false; }
   if (PRACTICE.includes(id) && !lesson) { lastRound = id; lastV = roundV; }
   $$('.step').forEach(s => s.textContent = lesson ? `${lesson.i + 1} / ${lesson.steps.length}` : '');
   current = id;
@@ -1462,14 +1657,37 @@ function sylOptions(t, letters, groups) {
   while (used.length < 3 && guard++ < 200) add(mk(rnd(letters), dispVowel(rnd(gs))));
   return { target, options: shuffle(used) };
 }
-ENTER.sound = () => { sd = { q: 0, total: takeN(6), results: [], recent: [] }; nextSound(true); };
+// first-letter mode (beginners): the opening letter alone, against letters that look alike or sound different
+function letterPool() {
+  const kl = new Set(learnedLetters());
+  const all = WORDS.filter(w => w.fc && L[w.fc.id] && !L[w.fc.id].base);
+  const ex = all.filter(w => kl.has(w.fc.id));
+  return ex.length >= 3 ? ex : all;
+}
+function letterOptions(id, letters) {
+  const mk = x => ({ id: x, disp: L[x].ch, item: nameItem(x) });
+  const target = mk(id), used = [target];
+  const add = x => { if (!used.some(u => u.id === x || sameSound(u.id, x))) used.push(mk(x)); };
+  shuffle(lookalikes(id).filter(x => L[x] && !L[x].base)).slice(0, 1).forEach(add);
+  let guard = 0;
+  while (used.length < 3 && guard++ < 200) add(rnd(letters));
+  return { target, options: shuffle(used) };
+}
+ENTER.sound = () => {
+  sd = { q: 0, total: takeN(6), results: [], recent: [], mode: takeV(settings.level <= 1 ? 'letter' : 'syl') };
+  const k = sd.mode === 'letter' ? 'soundLetter' : 'sound', g = $('#sdGuide');
+  g.textContent = INS[k]; g.onclick = () => Sound.play([insItem(k)], g);
+  nextSound(true);
+};
 function nextSound(first) {
   if (sd.q >= sd.total) return finish(sd.results);
   dots($('#sdDots'), sd.total, sd.q);
-  const pool = soundPool();
-  let avail = pool.filter(w => !sd.recent.includes(w)); if (!avail.length) avail = pool;
-  const w = rnd(avail); sd.recent.push(w); sd.w = w; sd.firstTry = true; sd.locked = false;
-  const { target, options } = sylOptions(w.fc, learnedLetters(), learnedGroups());
+  const letterMode = sd.mode === 'letter';
+  const pool = letterMode ? letterPool() : soundPool();
+  const w = fresh(sd.mode, pool, sd.recent); sd.w = w; sd.firstTry = true; sd.locked = false;
+  const { target, options } = letterMode
+    ? letterOptions(w.fc.id, learnedLetters().filter(id => !L[id].base))
+    : sylOptions(w.fc, learnedLetters(), learnedGroups());
   const pic = $('#sdPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
   const box = $('#sdChoices'); box.innerHTML = '';
   options.forEach(o => {
@@ -1491,7 +1709,7 @@ function nextSound(first) {
     };
     box.appendChild(b);
   });
-  Sound.play(first ? [insItem('sound'), wordItem(w)] : [wordItem(w)], pic);
+  Sound.play(first ? [insItem(letterMode ? 'soundLetter' : 'sound'), wordItem(w)] : [wordItem(w)], pic);
 }
 
 /* ================= SYLLABLE ROWS (fluency, no guessing from pictures) ================= */
@@ -1550,8 +1768,7 @@ function nextBuild(first) {
   if (bd.q >= bd.total) return finish(bd.results);
   dots($('#bdDots'), bd.total, bd.q);
   const pool = buildPool(bd.v);
-  let avail = pool.filter(w => !bd.recent.includes(w)); if (!avail.length) avail = pool;
-  const w = rnd(avail); bd.recent.push(w); bd.w = w; bd.firstTry = true; bd.idx = 0;
+  const w = fresh('build', pool, bd.recent); bd.w = w; bd.firstTry = true; bd.idx = 0; bd.misses = 0;
   const parts = w.s.split('|');
   const spare = [...new Set(pool.flatMap(x => x.s.split('|')))].filter(p => !parts.some(q => plain(q) === plain(p)));
   const pic = $('#bdPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
@@ -1566,6 +1783,7 @@ function nextBuild(first) {
       if (bd.w !== w || bd.idx >= parts.length || b.classList.contains('used')) return;
       if (p === parts[bd.idx]) {
         const s = slots.children[bd.idx]; s.textContent = p; s.classList.add('filled'); b.classList.add('used'); bd.idx++;
+        $$('#bdCards .hint').forEach(x => x.classList.remove('hint')); bd.misses = 0;
         if (bd.idx < parts.length) return Sound.play([partItem(p)], s);
         record('build-' + plain(w.w), w.w, bd.firstTry); bd.results.push(bd.firstTry);
         const done = await Sound.play([partItem(p)], s);
@@ -1577,6 +1795,8 @@ function nextBuild(first) {
       } else {
         // the child hears the syllable they picked: that is the hint
         bd.firstTry = false;
+        // after two misses the right part glows softly
+        if (++bd.misses >= 2) { const r = $$('#bdCards .opt').find(x => !x.classList.contains('used') && x.textContent === parts[bd.idx]); if (r) r.classList.add('hint'); }
         b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
         setTimeout(() => b.classList.remove('no'), 1200);
         await Cue.bad();
@@ -1607,8 +1827,7 @@ function nextSentence(first) {
   if (st.q >= st.total) return finish(st.results);
   dots($('#stDots'), st.total, st.q);
   const pool = sentencePool();
-  let avail = pool.filter(x => !st.recent.includes(x)); if (!avail.length) avail = pool;
-  const x = rnd(avail); st.recent.push(x); st.x = x; st.stage = 'words'; st.firstTry = true;
+  const x = fresh('sentence', pool, st.recent); st.x = x; st.stage = 'words'; st.firstTry = true;
   const g = stGuide('sentence');
   const box = $('#stText'); box.className = 'sentence'; box.innerHTML = ''; box.onclick = null;
   $('#stPics').innerHTML = ''; $('#stNext').classList.add('hidden');
@@ -1664,91 +1883,470 @@ function showSentPics(x) {
 }
 $('#stNext').onclick = () => { st.q++; nextSentence(); };
 
-/* ================= LEVELS (the reading path) + TODAY'S PRACTICE ================= */
-// act: [screen, variant, example, title, what you do]; lesson: [screen, rounds, variant]
+/* ================= FIND THE WORD (hear a word, choose it among words that look alike) ================= */
+let pk = {};
+const letterSeq = w => graphemes(w.w).map(g => baseId(unitOf(g) || ''));
+// how easily two words are confused: same opening letter, shared letters, same length, same vowels
+function wordLikeness(a, b) {
+  const la = letterSeq(a), lb = letterSeq(b), rest = lb.slice();
+  let shared = 0; la.forEach(x => { const i = rest.indexOf(x); if (i >= 0) { shared++; rest.splice(i, 1); } });
+  return (la[0] === lb[0] ? 3 : 0) + shared + (la.length === lb.length ? 1 : 0) + a.vowels.filter(v => b.vowels.includes(v)).length * 0.5 + Math.random();
+}
+ENTER.pick = () => { pk = { q: 0, total: takeN(6), results: [], recent: [], v: takeV(defaultWordV()) }; nextPick(true); };
+function nextPick(first) {
+  if (pk.q >= pk.total) return finish(pk.results);
+  dots($('#pkDots'), pk.total, pk.q);
+  const pool = wordPool(pk.v);
+  const w = fresh('pick', pool, pk.recent); pk.w = w; pk.firstTry = true; pk.locked = false;
+  const bare = pk.v === 'plain', face = x => bare ? male(x.w) : x.w;
+  const near = (pool.length >= 6 ? pool : WORDS).filter(x => plain(x.w) !== plain(w.w) && face(x) !== face(w))
+    .map(x => [x, wordLikeness(w, x)]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
+  const others = shuffle(near).filter((x, i, a) => a.findIndex(y => face(y) === face(x)) === i).slice(0, 2);
+  const play = $('#pkPlay'); play.onclick = () => Sound.play([wordItem(w)], play);
+  const box = $('#pkChoices'); box.innerHTML = '';
+  shuffle([w, ...others]).forEach(o => {
+    const b = el('button', 'opt wd', ''); b.textContent = face(o);
+    b.onclick = async () => {
+      if (pk.locked || b.classList.contains('no')) return;
+      if (o === w) {
+        pk.locked = true; b.classList.add('right'); await Cue.good();
+        record(bare ? bareKey(w) : wordItem(w).key, face(w), pk.firstTry); pk.results.push(pk.firstTry);
+        await Sound.play([wordItem(w)], b);
+        if (pk.w !== w || current !== 'pick') return;
+        await wait(500);
+        if (pk.w !== w || current !== 'pick') return;
+        pk.q++; nextPick();
+      } else {
+        // the child hears the word they chose: that is the hint
+        pk.firstTry = false; b.classList.add('no'); await Cue.bad();
+        Sound.play([wordItem(o)], b);
+      }
+    };
+    box.appendChild(b);
+  });
+  Sound.play(first ? [insItem('pick'), wordItem(w)] : [wordItem(w)], play);
+}
+
+/* ================= READ AND FIND (open a word card, read it alone, find its picture) ================= */
+// variants: 'easy' / 'long' (with nikud), 'mix' (some words without nikud), 'plain' (no nikud at all)
+// the cards on one board look alike (same letters, same start), so the picture can be found only by reading the whole word
+const bareKey = w => 'km-' + plain(w.w);
+let fd = {};
+ENTER.find = () => { fd = { q: 0, total: takeN(2), results: [], recent: [], v: takeV(defaultWordV()) }; nextFind(true); };
+function findBoard(pool, n) {
+  const first = fresh('find', pool, fd.recent);
+  const out = [first], seen = x => out.some(y => y.e === x.e || plain(y.w) === plain(x.w) || male(y.w) === male(x.w));
+  const near = pool.filter(x => x !== first).map(x => [x, wordLikeness(first, x)]).sort((a, b) => b[1] - a[1]).slice(0, n * 2).map(x => x[0]);
+  for (const x of [...shuffle(near), ...shuffle(pool), ...shuffle(WORDS)]) { if (out.length >= n) break; if (!seen(x)) out.push(x); }
+  return out;
+}
+function nextFind(first) {
+  if (fd.q >= fd.total) return finish(fd.results);
+  const v = fd.v, n = v === 'easy' ? 4 : 6;
+  const words = findBoard(wordPool(v === 'easy' || v === 'long' ? v : null), n);
+  const bare = words.map(() => v === 'plain' || (v === 'mix' && Math.random() < 0.5));
+  if (v === 'mix' && bare.every(Boolean)) bare[0] = false;
+  if (v === 'mix' && !bare.some(Boolean)) bare[1] = true;
+  const board = { open: null, missed: new Set(), found: 0 }; fd.board = board;
+  const g = $('#fdGuide'); g.textContent = INS.find; g.onclick = () => Sound.play([insItem('find')], g);
+  dots($('#fdDots'), n, 0);
+  $('#fdNext').classList.add('hidden');
+  const cardBox = $('#fdWords'), picBox = $('#fdPics'); cardBox.innerHTML = ''; picBox.innerHTML = '';
+  [cardBox, picBox].forEach(x => x.style.setProperty('--cols', n === 4 ? 2 : 3));
+  const cards = new Map();
+  shuffle(words.map((w, i) => i)).forEach(i => {
+    const w = words[i], face = bare[i] ? male(w.w) : w.w;
+    const c = el('button', 'opt card back', ''); c.textContent = face;
+    c.onclick = () => {
+      if (fd.board !== board) return;
+      if (c.classList.contains('right')) return Sound.play([wordItem(w)], c);
+      if (board.open && board.open.c !== c) board.open.c.classList.replace('open', 'back');
+      c.classList.replace('back', 'open');
+      board.open = { c, w, i };
+    };
+    cards.set(w, c); cardBox.appendChild(c);
+  });
+  shuffle(words).forEach(w => {
+    const b = el('button', 'opt pic', w.e);
+    b.onclick = async () => {
+      if (fd.board !== board || b.classList.contains('found')) return;
+      const o = board.open;
+      if (!o) {
+        $$('#fdWords .card.back').forEach(c => { c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge'); });
+        return Sound.play([insItem('findFirst')], g);
+      }
+      if (o.w === w) {
+        board.open = null; board.found++;
+        o.c.classList.replace('open', 'right'); b.classList.add('found');
+        const ok = !board.missed.has(w);
+        record(bare[o.i] ? bareKey(w) : wordItem(w).key, o.c.textContent, ok); fd.results.push(ok);
+        dots($('#fdDots'), n, board.found);
+        await Cue.good();
+        if (fd.board !== board) return;
+        await Sound.play([wordItem(w)], o.c);
+        if (fd.board === board && board.found === n) $('#fdNext').classList.remove('hidden');
+      } else {
+        // the child hears what the chosen picture is: the open word still has to be read
+        board.missed.add(o.w);
+        b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 1200);
+        await Cue.bad();
+        if (fd.board === board) Sound.play([wordItem(w)], b);
+      }
+    };
+    picBox.appendChild(b);
+  });
+  if (first) Sound.play([insItem('find')], g);
+}
+$('#fdNext').onclick = () => { fd.q++; nextFind(); };
+
+/* ================= MISSING LETTER (hear a word, find the letter that is missing anywhere in it) ================= */
+let ms = {};
+// a letter that can be left out: a sounded consonant (not a vowel letter like וֹ / וּ / חִירִיק מָלֵא, not a silent ending, not a final form)
+function missSpots(w) {
+  const gs = graphemes(w.w);
+  return gs.map((g, i) => i).filter(i => {
+    const g = gs[i], id = unitOf(g), prev = gs[i - 1] || '', v = vowelIdsIn(g);
+    if (!id || !L[id] || L[id].base) return false;
+    if (g[0] === 'ו' && i > 0 && !vowelIdsIn(prev).length && (g.includes(HOLAM) || g === 'ו' + DAGESH)) return false;
+    if (g === 'י' && prev.includes(HIRIK)) return false;
+    if ('יו'.includes(g[0]) && !v.length) return false;
+    if ('אה'.includes(g[0]) && !v.length) return false;
+    return true;
+  });
+}
+function missPool(v) {
+  const ok = w => graphemes(w.w).length >= 2 && missSpots(w).length;
+  let p = wordPool(v).filter(ok); if (p.length >= 3) return p;
+  p = wordPool().filter(ok); return p.length >= 3 ? p : WORDS.filter(ok);
+}
+ENTER.miss = () => { ms = { q: 0, total: takeN(5), results: [], recent: [], v: takeV(defaultWordV()) }; nextMiss(true); };
+function nextMiss(first) {
+  if (ms.q >= ms.total) return finish(ms.results);
+  dots($('#msDots'), ms.total, ms.q);
+  const w = fresh('miss', missPool(ms.v), ms.recent); ms.w = w; ms.firstTry = true; ms.locked = false;
+  const gs = graphemes(w.w), pos = rnd(missSpots(w)), gr = gs[pos];
+  const box = $('#msWord'); box.innerHTML = '';
+  // one inline run, so the letters keep their right-to-left order around the gap
+  const line = el('span', '', ''); box.appendChild(line);
+  if (pos > 0) line.appendChild(document.createTextNode(gs.slice(0, pos).join('')));
+  const blank = el('span', 'blank', '');
+  line.appendChild(blank);
+  if (pos < gs.length - 1) line.appendChild(document.createTextNode(gs.slice(pos + 1).join('')));
+  const pic = $('#msPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
+  const { target, options } = letterOptions(unitOf(gr), learnedLetters().filter(id => !L[id].base));
+  const ch = $('#msChoices'); ch.innerHTML = '';
+  let misses = 0;
+  options.forEach(o => {
+    const b = el('button', 'opt', ''); b.textContent = o.disp; if (o === target) b.dataset.right = '1';
+    b.onclick = async () => {
+      if (ms.locked || ms.w !== w || b.classList.contains('no')) return;
+      if (o === target) {
+        ms.locked = true; b.classList.remove('hint'); b.classList.add('right');
+        blank.textContent = gr; blank.classList.add('done');
+        await Cue.good();
+        record(o.item.key, o.disp, ms.firstTry); ms.results.push(ms.firstTry);
+        await Sound.play([wordItem(w)], box);
+        if (ms.w !== w || current !== 'miss') return;
+        await wait(500);
+        if (ms.w !== w || current !== 'miss') return;
+        ms.q++; nextMiss();
+      } else {
+        ms.firstTry = false; b.classList.add('no'); await Cue.bad();
+        if (++misses >= 2) { const r = ch.querySelector('[data-right]'); if (r) r.classList.add('hint'); }
+        Sound.play([o.item], b);
+      }
+    };
+    ch.appendChild(b);
+  });
+  Sound.play(first ? [insItem('miss'), wordItem(w)] : [wordItem(w)], pic);
+}
+
+/* ================= MISSING WORD (read a sentence, choose the word that makes sense) ================= */
+let gp = {}, recentGaps = [];
+const gapKey = x => 'gap-' + plain(x.full);
+ENTER.gap = () => { gp = { q: 0, total: takeN(5), results: [], recent: [] }; nextGap(true); };
+function nextGap(first) {
+  if (gp.q >= gp.total) return finish(gp.results);
+  dots($('#gpDots'), gp.total, gp.q);
+  let avail = GAPS.filter(x => !gp.recent.includes(x) && !recentGaps.includes(x)); if (!avail.length) avail = GAPS.filter(x => !gp.recent.includes(x));
+  const x = rnd(avail.length ? avail : GAPS); gp.recent.push(x); gp.x = x; gp.firstTry = true; gp.locked = false;
+  recentGaps.push(x); if (recentGaps.length > GAPS.length / 2) recentGaps.shift();
+  const box = $('#gpText'); box.className = 'sentence'; box.innerHTML = '';
+  $('#gpNext').classList.add('hidden');
+  let slot = null;
+  x.words.forEach(wd => {
+    if (wd === '_') { slot = el('span', 'chip gapSlot', '＿＿'); box.appendChild(slot); return; }
+    const c = el('span', 'chip', ''); c.textContent = wd;
+    c.onclick = () => { if (!gp.locked) Sound.play([sentWordItem(wd)], c); };
+    box.appendChild(c);
+  });
+  const ch = $('#gpChoices'); ch.innerHTML = '';
+  shuffle([x.a, ...x.o]).forEach(o => {
+    const b = el('button', 'opt wd', ''); b.textContent = o;
+    b.onclick = async () => {
+      if (gp.locked || b.classList.contains('no')) return;
+      if (o === x.a) {
+        gp.locked = true; b.classList.add('right');
+        slot.textContent = o; slot.classList.add('filled');
+        await Cue.good();
+        record(gapKey(x), x.full, gp.firstTry); gp.results.push(gp.firstTry);
+        box.classList.add('joined');
+        $('#gpNext').classList.remove('hidden');
+        Sound.play([sentItem({ s: x.full })], box);
+      } else {
+        gp.firstTry = false; b.classList.add('no'); await Cue.bad();
+        Sound.play([sentWordItem(o)], b);
+      }
+    };
+    ch.appendChild(b);
+  });
+  if (first) Sound.play([insItem('gap')], $('#gap .guide'));
+}
+$('#gpNext').onclick = () => { gp.q++; nextGap(); };
+
+/* ================= SHORT STORY (read line by line, then answer with a picture) ================= */
+let sy = {}, recentStories = [];
+const lineItem = t => ({ key: 'line-' + plain(t), cat: 'word', text: t, label: t, small: true });
+const questionItem = t => ({ key: 'q-' + plain(t), cat: 'word', text: t, label: t, small: true });
+const storyKey = s => 'story-' + s.id;
+function syGuide(text, item) { const g = $('#syGuide'); g.textContent = text; g.onclick = () => Sound.play([item], g); return g; }
+ENTER.story = () => { sy = { q: 0, total: takeN(2), results: [], recent: [] }; nextStory(true); };
+function nextStory(first) {
+  if (sy.q >= sy.total) return finish(sy.results);
+  dots($('#syDots'), sy.total, sy.q);
+  let avail = STORIES.filter(s => !sy.recent.includes(s) && !recentStories.includes(s)); if (!avail.length) avail = STORIES.filter(s => !sy.recent.includes(s));
+  const s = rnd(avail.length ? avail : STORIES); sy.recent.push(s); sy.s = s; sy.firstTry = true; sy.stage = 'lines';
+  recentStories.push(s); if (recentStories.length > STORIES.length / 2) recentStories.shift();
+  const g = syGuide(INS.story, insItem('story'));
+  const box = $('#syText'); box.className = 'story'; box.innerHTML = '';
+  $('#syPics').innerHTML = ''; $('#syNext').classList.add('hidden');
+  const lines = s.lines.map((t, i) => {
+    const b = el('button', 'sline' + (i === 0 ? ' cur' : ''), ''); b.textContent = t;
+    b.onclick = async () => {
+      // replaying is always fine; the next line opens once this one was heard
+      b.classList.add('read'); b.classList.remove('cur');
+      const done = await Sound.play([lineItem(t)], b);
+      if (sy.s !== s || !done) return;
+      const nx = lines[i + 1];
+      if (nx && nx.disabled) { nx.disabled = false; nx.classList.add('cur'); }
+      if (sy.stage === 'lines' && lines.every(x => x.classList.contains('read'))) storyQuestion(s, box);
+    };
+    if (i > 0) b.disabled = true;
+    box.appendChild(b);
+    return b;
+  });
+  if (first) Sound.play([insItem('story')], g);
+}
+function storyQuestion(s, box) {
+  sy.stage = 'q';
+  box.classList.add('done');
+  const qi = questionItem(s.q);
+  syGuide(s.q, qi);
+  const pics = $('#syPics'); pics.innerHTML = '';
+  shuffle([s.a, ...s.o]).forEach(o => {
+    const b = el('button', 'opt pic', o);
+    b.onclick = async () => {
+      if (sy.stage !== 'q' || b.classList.contains('no')) return;
+      if (o === s.a) {
+        sy.stage = 'done'; b.classList.add('right'); await Cue.good();
+        record(storyKey(s), s.q, sy.firstTry); sy.results.push(sy.firstTry);
+        $('#syNext').classList.remove('hidden');
+      } else {
+        sy.firstTry = false; b.classList.add('no'); await Cue.bad();
+        Sound.play([qi], $('#syGuide'));
+      }
+    };
+    pics.appendChild(b);
+  });
+  Sound.play([qi], $('#syGuide'));
+}
+$('#syNext').onclick = () => { sy.q++; nextStory(); };
+
+/* ================= LEVELS (the reading path), PARTS, CHECKS, PLACEMENT ================= */
+// act: [screen, variant, example, title, what you do]; lesson / test: [screen, rounds, variant]
 const LEVELS = [
   { name: 'אוֹתִיּוֹת', about: 'מַכִּירִים אֶת הָאוֹתִיּוֹת',
     acts: [['board', null, 'א ב', 'אוֹתִיּוֹת', 'לוֹחֲצִים עַל אוֹת, וְשׁוֹמְעִים אֶת הַשֵּׁם שֶׁלָּהּ'],
-           ['listen', 'name', '👂 א', 'אֵיזוֹ אוֹת?', 'שׁוֹמְעִים שֵׁם שֶׁל אוֹת, וּמוֹצְאִים אוֹתָהּ']],
-    lesson: [['listen', 6, 'name']] },
+           ['listen', 'name', '👂 א', 'אֵיזוֹ אוֹת?', 'שׁוֹמְעִים שֵׁם שֶׁל אוֹת, וּמוֹצְאִים אוֹתָהּ'],
+           ['sound', 'letter', '🐟 ד', 'אוֹת רִאשׁוֹנָה', 'רוֹאִים תְּמוּנָה, וּמוֹצְאִים בְּאֵיזוֹ אוֹת הִיא מַתְחִילָה']],
+    lesson: [['listen', 4, 'name'], ['sound', 3, 'letter'], ['listen', 3, 'name']],
+    test: [['listen', 6, 'name'], ['sound', 4, 'letter']] },
   { name: 'אוֹת וְנִקּוּד', about: 'אוֹת וְנִקּוּד בְּיַחַד: בָּ, מִ, לוֹ',
     acts: [['mixer', null, 'בָּ', 'אוֹת וְנִקּוּד', 'בּוֹחֲרִים אוֹת וְנִקּוּד, וְשׁוֹמְעִים אֵיךְ הֵם נִשְׁמָעִים'],
            ['listen', 'syl', '👂 בָּ', 'אֵיזוֹ הֲבָרָה?', 'שׁוֹמְעִים הֲבָרָה, וּמוֹצְאִים אוֹתָהּ']],
-    lesson: [['listen', 3, 'name'], ['listen', 5, 'syl']] },
+    lesson: [['listen', 3, 'name'], ['listen', 5, 'syl']],
+    test: [['listen', 8, 'syl']] },
   { name: 'הֲבָרוֹת', about: 'קוֹרְאִים הֲבָרָה אַחֲרֵי הֲבָרָה',
     acts: [['rows', null, 'בָּ מָ', 'שׁוּרַת הֲבָרוֹת', 'קוֹרְאִים שׁוּרָה בְּקוֹל, וְלוֹחֲצִים לִבְדֹּק'],
-           ['sound', null, '🐟 דָּ', 'צְלִיל רִאשׁוֹן', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיךְ הִיא מַתְחִילָה']],
-    lesson: [['listen', 4, 'syl'], ['sound', 3], ['rows', 2]] },
+           ['sound', 'syl', '🐟 דָּ', 'צְלִיל רִאשׁוֹן', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיךְ הִיא מַתְחִילָה']],
+    lesson: [['listen', 4, 'syl'], ['sound', 3, 'syl'], ['rows', 2]],
+    test: [['listen', 4, 'syl'], ['sound', 4, 'syl']] },
   { name: 'מִלִּים קְצָרוֹת', about: 'מִלִּים שֶׁל הֲבָרָה אַחַת אוֹ שְׁתַּיִם',
     acts: [['read', 'easy', 'אַ·בָּא', 'קוֹרְאִים לְאַט', 'קוֹרְאִים חֵלֶק אַחֲרֵי חֵלֶק, וּמוֹצְאִים תְּמוּנָה'],
-           ['build', 'easy', 'גָּ+מָל', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵהַחֲלָקִים']],
-    lesson: [['listen', 3, 'syl'], ['rows', 1], ['read', 3, 'easy'], ['build', 2, 'easy']] },
+           ['pick', 'easy', '👂 יָד', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בֵּין מִלִּים דּוֹמוֹת'],
+           ['build', 'easy', 'גָּ+מָל', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵהַחֲלָקִים'],
+           ['miss', 'easy', '🐟 _ג', 'הָאוֹת הַחֲסֵרָה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיזוֹ אוֹת חֲסֵרָה בָּהּ'],
+           ['find', 'easy', '👀 🃏', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה, קוֹרְאִים אוֹתָהּ, וּמוֹצְאִים אֶת הַתְּמוּנָה']],
+    lesson: [['read', 3, 'easy'], ['miss', 3, 'easy'], ['pick', 3, 'easy'], ['find', 1, 'easy'], ['build', 2, 'easy']],
+    test: [['pick', 4, 'easy'], ['read', 3, 'easy'], ['build', 2, 'easy']] },
   { name: 'מִלִּים אֲרֻכּוֹת', about: 'מִלִּים אֲרֻכּוֹת, וּמִלִּים עִם שְׁוָא',
     acts: [['read', 'long', 'מְ·נוֹ·רָה', 'קוֹרְאִים לְאַט', 'קוֹרְאִים חֵלֶק אַחֲרֵי חֵלֶק, וּמוֹצְאִים תְּמוּנָה'],
-           ['build', 'long', 'אַרְ+נָב', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵהַחֲלָקִים']],
-    lesson: [['sound', 2], ['rows', 1], ['read', 3, 'long'], ['build', 2, 'long']] },
+           ['pick', 'long', '👂 אַרְנָב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בֵּין מִלִּים דּוֹמוֹת'],
+           ['build', 'long', 'אַרְ+נָב', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵהַחֲלָקִים'],
+           ['find', 'long', '👀 🃏', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה, קוֹרְאִים אוֹתָהּ, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
+           ['miss', 'long', '🐟 _ג', 'הָאוֹת הַחֲסֵרָה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיזוֹ אוֹת חֲסֵרָה בָּהּ']],
+    lesson: [['read', 3, 'long'], ['pick', 3, 'long'], ['find', 1, 'long'], ['build', 2, 'long']],
+    test: [['pick', 4, 'long'], ['find', 1, 'long'], ['build', 2, 'long']] },
   { name: 'מִשְׁפָּטִים', about: 'קוֹרְאִים מִשְׁפָּט קָצָר',
-    acts: [['sentence', null, 'דָּג בַּיָּם', 'קוֹרְאִים מִשְׁפָּט', 'קוֹרְאִים מִלָּה אַחֲרֵי מִלָּה, וּמוֹצְאִים תְּמוּנָה']],
-    lesson: [['listen', 3, 'syl'], ['read', 2, 'long'], ['build', 1, 'long'], ['sentence', 2]] }
+    acts: [['sentence', null, 'דָּג בַּיָּם', 'קוֹרְאִים מִשְׁפָּט', 'קוֹרְאִים מִלָּה אַחֲרֵי מִלָּה, וּמוֹצְאִים תְּמוּנָה'],
+           ['pick', null, '👂 שֶׁלֶג', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בֵּין מִלִּים דּוֹמוֹת']],
+    lesson: [['pick', 3, 'long'], ['read', 2, 'long'], ['sentence', 3]],
+    test: [['sentence', 3], ['pick', 3, 'long']] },
+  { name: 'מְבִינִים מָה קוֹרְאִים', about: 'מוֹצְאִים אֶת הַמִּלָּה שֶׁחֲסֵרָה בַּמִּשְׁפָּט',
+    acts: [['gap', null, 'דָּג ＿ בַּיָּם', 'הַמִּלָּה הַחֲסֵרָה', 'קוֹרְאִים מִשְׁפָּט, וּבוֹחֲרִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה'],
+           ['sentence', null, 'דָּג בַּיָּם', 'קוֹרְאִים מִשְׁפָּט', 'קוֹרְאִים מִלָּה אַחֲרֵי מִלָּה, וּמוֹצְאִים תְּמוּנָה']],
+    lesson: [['sentence', 2], ['gap', 4]],
+    test: [['gap', 6]] },
+  { name: 'סִפּוּרִים', about: 'קוֹרְאִים סִפּוּר קָצָר, וְעוֹנִים עַל שְׁאֵלָה',
+    acts: [['story', null, '📖', 'סִפּוּר קָצָר', 'קוֹרְאִים שׁוּרָה אַחֲרֵי שׁוּרָה, וְעוֹנִים עַל שְׁאֵלָה'],
+           ['gap', null, 'דָּג ＿ בַּיָּם', 'הַמִּלָּה הַחֲסֵרָה', 'קוֹרְאִים מִשְׁפָּט, וּבוֹחֲרִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה']],
+    lesson: [['gap', 2], ['story', 2]],
+    test: [['story', 3]] },
+  { name: 'בְּלִי נִקּוּד', about: 'קוֹרְאִים מִלִּים בְּלִי נִקּוּד, כְּמוֹ בַּסְּפָרִים שֶׁל הַגְּדוֹלִים',
+    acts: [['find', 'mix', '👀 דֹּב · דוב', 'קְצָת בְּלִי נִקּוּד', 'חֵלֶק מֵהַמִּלִּים עִם נִקּוּד, וְחֵלֶק בְּלִי'],
+           ['find', 'plain', '👀 דוב', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה בְּלִי נִקּוּד, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
+           ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד']],
+    lesson: [['find', 1, 'mix'], ['pick', 3, 'plain'], ['find', 1, 'plain']],
+    test: [['pick', 4, 'plain'], ['find', 1, 'plain']] }
 ];
+// three parts of the path, so everyone sees where they belong
+const PARTS = [
+  { from: 1, to: 3, ins: 'partA', name: 'מַתְחִילִים', who: 'לְמִי שֶׁעוֹד לֹא מַכִּיר אֶת הָאוֹתִיּוֹת' },
+  { from: 4, to: 5, ins: 'partB', name: 'קוֹרְאִים מִלִּים', who: 'לְמִי שֶׁמַּכִּיר אוֹתִיּוֹת וְנִקּוּד' },
+  { from: 6, to: 9, ins: 'partC', name: 'מַעֲמִיקִים', who: 'לְמִי שֶׁכְּבָר קוֹרֵא, וְרוֹצֶה לְהִשְׁתַּפֵּר' }
+];
+const PASS = 0.75;   // share of answers right on the first try that passes a check
 const curLevel = () => Math.min(LEVELS.length, Math.max(1, settings.level || 1));
 function levelKeys(n) {
   if (n === 1) return learnedLetters().map(id => nameItem(id).key);
   if (n <= 3) { const gs = learnedGroups(); return learnedLetters().flatMap(id => gs.map(g => sylItem(id, g).key)); }
   if (n <= 5) return wordPool(n === 4 ? 'easy' : 'long').map(w => wordItem(w).key);
-  return sentencePool().map(x => sentItem(x).key);
+  if (n === 6) return sentencePool().map(x => sentItem(x).key);
+  if (n === 7) return GAPS.map(gapKey);
+  if (n === 8) return STORIES.map(storyKey);
+  return WORDS.map(bareKey);
 }
-// share of the level's items read well: at least twice, at most a quarter wrong
+// share of the level's items read well: at least twice, at most a quarter wrong (a story or a gap counts once)
 function levelProgress(n) {
   const ks = levelKeys(n); if (!ks.length) return null;
-  return ks.filter(k => { const s = stats[k]; return s && s.n >= 2 && s.w / s.n <= 0.25; }).length / ks.length;
+  const min = n === 7 || n === 8 ? 1 : 2;
+  return ks.filter(k => { const s = stats[k]; return s && s.n >= min && s.w / s.n <= 0.25; }).length / ks.length;
+}
+function setLevel(n) {
+  settings.level = Math.min(LEVELS.length, Math.max(1, n)); settings.levelSet = true;
+  // reading words and sentences needs every nikud
+  if (settings.level >= 4) settings.vowels = ALL_VOWELS.slice();
+  saveSettings();
 }
 function renderLevels() {
   const box = $('#freeMenu'); box.innerHTML = '';
   const now = curLevel();
-  LEVELS.forEach((lv, i) => {
-    const n = i + 1;
-    if (settings.guided && n !== now) return;
-    const p = levelProgress(n);
-    const sec = el('div', 'lvl' + (n === now ? ' now' : n > now ? ' later' : ''));
-    const head = el('div', 'lvlHead');
-    head.appendChild(el('span', 'lvlNum', String(n)));
-    const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
-    if (n === now) head.appendChild(el('span', 'here', 'אֲנַחְנוּ כָּאן'));
-    if (p != null && n <= now) { const bar = el('span', 'bar'); const f = el('i'); f.style.width = Math.round(p * 100) + '%'; bar.appendChild(f); head.appendChild(bar); }
-    sec.appendChild(head);
-    const acts = el('div', 'acts');
-    lv.acts.forEach(([id, v, big, title, what]) => {
-      const b = el('button', 'act');
-      b.appendChild(el('span', 'big', big));
-      const t = el('span', 'txt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', what)); b.appendChild(t);
-      b.onclick = () => { roundV = v; go(id); };
-      acts.appendChild(b);
-    });
-    if (!settings.guided) sec.appendChild(acts);
-    if (n === now) { const go1 = el('button', 'lessonBtn', '▶ מַתְחִילִים'); go1.onclick = startLesson; sec.appendChild(go1); }
-    box.appendChild(sec);
+  if (!settings.guided) {
+    const sl = el('button', 'startLink', '🧭 מֵאֵיפֹה מַתְחִילִים?');
+    sl.onclick = () => go('start');
+    box.appendChild(sl);
+  }
+  PARTS.forEach(pt => {
+    if (settings.guided && (now < pt.from || now > pt.to)) return;
+    const part = el('div', 'part');
+    const ph = el('button', 'partHead');
+    ph.appendChild(el('b', '', pt.name)); ph.appendChild(el('small', '', pt.who));
+    ph.onclick = () => Sound.play([insItem(pt.ins)], ph);
+    part.appendChild(ph);
+    for (let n = pt.from; n <= pt.to; n++) {
+      if (settings.guided && n !== now) continue;
+      part.appendChild(levelCard(n, now));
+    }
+    box.appendChild(part);
   });
 }
-function lessonAvailable(t) {
+function levelCard(n, now) {
+  const lv = LEVELS[n - 1], p = levelProgress(n);
+  const sec = el('div', 'lvl' + (n === now ? ' now' : n > now ? ' later' : ''));
+  const head = el('div', 'lvlHead');
+  head.appendChild(el('span', 'lvlNum', String(n)));
+  const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
+  if (n === now) head.appendChild(el('span', 'here', 'אֲנַחְנוּ כָּאן'));
+  if (settings.passed.includes(n)) head.appendChild(el('span', 'passed', '✓ עָבַרְנוּ'));
+  if (p != null && n <= now) { const bar = el('span', 'bar'); const f = el('i'); f.style.width = Math.round(p * 100) + '%'; bar.appendChild(f); head.appendChild(bar); }
+  sec.appendChild(head);
+  const acts = el('div', 'acts');
+  lv.acts.forEach(([id, v, big, title, what]) => {
+    const b = el('button', 'act');
+    b.appendChild(el('span', 'big', big));
+    const t = el('span', 'txt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', what)); b.appendChild(t);
+    b.onclick = () => { roundV = v; go(id); };
+    acts.appendChild(b);
+  });
+  if (!settings.guided) sec.appendChild(acts);
+  if (n === now) {
+    const row = el('div', 'lvlBtns');
+    const go1 = el('button', 'lessonBtn', '▶ מַתְחִילִים'); go1.onclick = startLesson; row.appendChild(go1);
+    const t = el('button', 'testBtn', '✓ בְּדִיקַת שָׁלָב'); t.onclick = () => startTest(n); row.appendChild(t);
+    sec.appendChild(row);
+  }
+  return sec;
+}
+function lessonAvailable([t, , v]) {
   if (t === 'sentence') return sentencePool(true).length > 0;
-  if (t === 'sound') return soundPool(true).length >= 3;
+  if (t === 'sound') return (v === 'letter' ? letterPool() : soundPool(true)).length >= 3;
   return true;
 }
-function startLesson() {
-  lesson = { steps: LEVELS[curLevel() - 1].lesson.filter(([t]) => lessonAvailable(t)), i: 0, results: [] };
-  lastRound = 'lesson';
+// lesson.mode: 'lesson' (daily practice), 'test' (level check), 'place' (where do we start)
+function runSteps(mode, steps, extra) {
+  lesson = Object.assign({ mode, steps: steps.filter(lessonAvailable), i: 0, results: [] }, extra);
+  lastRound = mode === 'lesson' ? 'lesson' : mode;
   runStep();
 }
+const startLesson = () => runSteps('lesson', LEVELS[curLevel() - 1].lesson);
+const startTest = n => runSteps('test', LEVELS[n - 1].test, { level: n });
+// placement: each step checks one skill; the first skill that is not there yet decides the level
+// passing every step lands on the stories; reading without nikud is chosen on purpose, not by a short check
+const PLACE_TOP = 8;
+const PLACE = [[['listen', 4, 'name'], 1], [['listen', 4, 'syl'], 2], [['pick', 4, 'easy'], 4], [['pick', 4, 'long'], 5], [['gap', 3], 6]];
+function startPlacement() {
+  placing = true;
+  runSteps('place', PLACE.map(p => p[0]), { fail: PLACE.map(p => p[1]) });
+}
 function runStep() {
-  if (lesson.i >= lesson.steps.length) { const r = lesson.results; lesson = null; return endRound(r, true); }
+  if (lesson.i >= lesson.steps.length) return lessonDone();
   const [t, n, v] = lesson.steps[lesson.i];
   roundN = n; roundV = v || null;
   go(t);
 }
+const passed = r => r.length > 0 && r.filter(Boolean).length / r.length >= PASS;
 function finish(results) {
-  if (lesson) { lesson.results.push(...results); lesson.i++; return runStep(); }
-  endRound(results, false);
+  if (!lesson) return endRound(results);
+  lesson.results.push(...results);
+  if (lesson.mode === 'place' && !passed(results)) return placeDone(lesson.fail[lesson.i], lesson.results);
+  lesson.i++;
+  runStep();
+}
+function lessonDone() {
+  const l = lesson; lesson = null;
+  if (l.mode === 'place') return placeDone(PLACE_TOP, l.results);
+  if (l.mode === 'lesson') return endRound(l.results, { ins: 'lessonEnd' });
+  if (!passed(l.results)) return endRound(l.results, { ins: 'testMore', mark: '🌱', again: ['▶ מְתַרְגְּלִים', startLesson] });
+  if (!settings.passed.includes(l.level)) settings.passed.push(l.level);
+  const up = l.level === curLevel() && l.level < LEVELS.length;
+  if (up) setLevel(l.level + 1); else saveSettings();
+  endRound(l.results, { ins: up ? 'testPass' : 'testDone', sub: up ? `שָׁלָב ${curLevel()}: ${LEVELS[curLevel() - 1].name}` : '',
+    again: ['▶ מַתְחִילִים', startLesson] });
+}
+function placeDone(n, results) {
+  lesson = null; placing = false;
+  setLevel(n);
+  endRound(results, { ins: 'placeDone', sub: `שָׁלָב ${n}: ${LEVELS[n - 1].name}`, again: ['▶ מַתְחִילִים', startLesson] });
 }
 ENTER.home = () => {
   renderLevels();
@@ -1767,15 +2365,45 @@ ENTER.home = () => {
 };
 ENTER.home();
 
+/* ================= START: where do we begin ================= */
+// [icon, title, who it is for, level or 'check']
+const START = [
+  ['🌱', 'מַתְחִילִים מֵהַהַתְחָלָה', 'עוֹד לֹא מַכִּירִים אֶת הָאוֹתִיּוֹת', 1],
+  ['🔤', 'מַכִּירִים אוֹתִיּוֹת', 'לוֹמְדִים לְחַבֵּר אוֹת וְנִקּוּד, וְלִקְרֹא מִלִּים', 2],
+  ['📖', 'כְּבָר קוֹרְאִים', 'רוֹצִים לְהִשְׁתַּפֵּר: מִשְׁפָּטִים וְסִפּוּרִים', 6],
+  ['🧭', 'לֹא בְּטוּחִים?', 'בְּדִיקָה קְצָרָה תִּמְצָא אֶת הַשָּׁלָב הַמַּתְאִים', 'check']
+];
+ENTER.start = () => {
+  const box = $('#startOpts'); box.innerHTML = '';
+  START.forEach(([icon, title, who, to]) => {
+    const b = el('button', 'act' + (to === 'check' ? ' check' : ''));
+    b.appendChild(el('span', 'big', icon));
+    const t = el('span', 'txt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', who)); b.appendChild(t);
+    b.onclick = () => { if (to === 'check') return startPlacement(); setLevel(to); go('home'); };
+    box.appendChild(b);
+  });
+  Sound.play([insItem('start')], $('#start .guide'));
+};
+
 /* ================= END ================= */
-function endRound(results, isLesson) {
+let againFn = null;
+function endRound(results, o = {}) {
   go('end');
-  $('.endText').textContent = isLesson ? INS.lessonEnd : INS.end;
+  const ins = o.ins || 'end';
+  $('.endMark').textContent = o.mark || '✓';
+  $('.endText').textContent = INS[ins];
+  $('#endSub').textContent = o.sub || '';
   const d = $('#endDots'); d.innerHTML = '';
   results.forEach(ok => d.appendChild(el('i', ok ? '' : 'later')));
-  Sound.play([insItem(isLesson ? 'lessonEnd' : 'end')]);
+  const [label, fn] = o.again || ['עוֹד סִבּוּב', null];
+  $('#again').textContent = label; againFn = fn;
+  Sound.play([insItem(ins)]);
 }
-$('#again').onclick = () => { if (lastRound === 'lesson') return startLesson(); roundV = lastV; go(lastRound || 'home'); };
+$('#again').onclick = () => {
+  if (againFn) return againFn();
+  if (lastRound === 'lesson') return startLesson();
+  roundV = lastV; go(lastRound && PRACTICE.includes(lastRound) ? lastRound : 'home');
+};
 
 /* ================= PARENTS ================= */
 function renderVoiceStatus() {
@@ -1846,7 +2474,7 @@ ENTER.parent = () => {
     id => { settings.vowels = settings.vowels.includes(id) ? settings.vowels.filter(x => x !== id) : [...settings.vowels, id]; rerender(); }, 'small');
   togGroup($('#pLevel'), LEVELS.map((lv, i) => [i + 1, `${i + 1} · ${male(lv.name)}`]), n => settings.level === n,
     n => { settings.level = n; settings.levelSet = true; rerender(); }, 'small');
-  $('#pLevelNote').textContent = LEVELS.map((lv, i) => { const p = levelProgress(i + 1); return `שלב ${i + 1} – ${p == null ? 'אין נתונים' : Math.round(p * 100) + '%'}`; }).join('   ·   ');
+  $('#pLevelNote').textContent = LEVELS.map((lv, i) => { const p = levelProgress(i + 1); return `שלב ${i + 1} – ${p == null ? 'אין נתונים' : Math.round(p * 100) + '%'}${settings.passed.includes(i + 1) ? ' ✓' : ''}`; }).join('   ·   ');
   togGroup($('#pLen'), [[5, '5'], [8, '8'], [12, '12']], n => settings.len === n, n => { settings.len = n; rerender(); }, 'small');
   togGroup($('#pReadLen'), [[3, '3'], [5, '5'], [8, '8']], n => settings.readLen === n, n => { settings.readLen = n; rerender(); }, 'small');
   const kl = new Set(learnedLetters()), kv = new Set(learnedVowels());
@@ -1885,6 +2513,13 @@ function renderMap() {
 }
 // for tools/make-voice.mjs: every item the app can speak -> the spellings to synthesise, in altsOf order
 // every spoken item, in the order a parent checks them
+// the missing-word sentences (every word, the answers and the full sentence) and the stories (lines and questions)
+function readingItems() {
+  const out = [];
+  GAPS.forEach(x => { x.words.filter(wd => wd !== '_').forEach(wd => out.push(sentWordItem(wd))); [x.a, ...x.o].forEach(wd => out.push(sentWordItem(wd))); out.push(sentItem({ s: x.full })); });
+  STORIES.forEach(st => { st.lines.forEach(t => out.push(lineItem(t))); out.push(questionItem(st.q)); });
+  return out;
+}
 function allVoiceItems() {
   const out = [], seen = new Set(), add = it => { if (it && !seen.has(it.key)) { seen.add(it.key); out.push(it); } };
   [...LETTERS, ...FINALS].forEach(l => add(nameItem(l.id)));
@@ -1893,6 +2528,7 @@ function allVoiceItems() {
   [...LETTERS, ...FINALS].forEach(l => add(wordItem({ w: l.ex[0] })));
   WORDS.forEach(w => { add(wordItem(w)); if (w.s.includes('|')) w.s.split('|').forEach(p => add(partItem(p))); });
   SENTENCES.forEach(x => { x.words.forEach(wd => add(sentWordItem(wd))); add(sentItem(x)); });
+  readingItems().forEach(add);
   Object.keys(INS).forEach(k => add(insItem(k)));
   return out;
 }
@@ -1910,6 +2546,7 @@ function recItems() {
   if (recTab === 'sent') {
     const out = [], seen = new Set();
     SENTENCES.forEach(x => [sentItem(x), ...x.words.map(sentWordItem)].forEach(it => { if (!seen.has(it.key)) { seen.add(it.key); out.push(it); } }));
+    readingItems().forEach(it => { if (!seen.has(it.key)) { seen.add(it.key); out.push(it); } });
     return out;
   }
   const out = [], seen = new Set();
@@ -2384,6 +3021,8 @@ Cloud.start();
 
 /* ================= START ================= */
 if (HTTP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// first visit: ask where to begin (a parent can always come back here from home)
+if (!settings.levelSet && !Object.keys(myStats).length) go('start');
 </script>
 </body>
 </html>
