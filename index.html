@@ -710,7 +710,7 @@ const FINALS = [
   { id: 'mem-f', ch: 'ם', name: 'מֵם סוֹפִית', base: 'mem', ex: ['יָם', '🌊'] },
   { id: 'nun-f', ch: 'ן', name: 'נוּן סוֹפִית', base: 'nun', ex: ['עָנָן', '☁️'] },
   { id: 'fe-f', ch: 'ף', name: 'פֵא סוֹפִית', base: 'fe', ex: ['כַּף', '🥄'] },
-  { id: 'tsadi-f', ch: 'ץ', name: 'צָדִי סוֹפִית', base: 'tsadi', ex: ['חֵץ', '🏹'] }
+  { id: 'tsadi-f', ch: 'ץ', name: 'צָדִי סוֹפִית', base: 'tsadi', ex: ['חֵץ', '⬅️'] }
 ];
 const VOWELS = [
   { id: 'kamatz', name: 'קָמָץ', g: 'a', m: 'ָ' },
@@ -731,32 +731,38 @@ const G_ORDER = ['a', 'e', 'i', 'o', 'u', 'shva'];
 // words for slow reading, split into syllables with |
 const WORDS = [
   ['דָּג', '🐟'], ['יָד', '✋'], ['צָב', '🐢'], ['יָם', '🌊'], ['אַף', '👃'], ['כַּף', '🥄'], ['הַר', '⛰️'], ['סַל', '🧺'], ['פַּח', '🗑️'],
-  ['אַ|בָּא', '👨'], ['סַ|בָּא', '👴'], ['גָּ|מָל', '🐫'], ['פָּ|נָס', '🔦'], ['בָּ|צָל', '🧅'], ['אַ|גָּס', '🍐'], ['עָ|נָן', '☁️'],
+  ['אַ|בָּא', '👨‍👧'], ['סַ|בָּא', '👴'], ['גָּ|מָל', '🐫'], ['פָּ|נָס', '🔦'], ['בָּ|צָל', '🧅'], ['אַ|גָּס', '🍐'], ['עָ|נָן', '☁️'],
   ['חָ|לָב', '🥛'], ['מַ|פָּה', '🗺️'], ['בָּ|נָ|נָה', '🍌'],
-  ['עֵץ', '🌳'], ['לֵב', '❤️'], ['נֵר', '🕯️'], ['עֵט', '🖊️'], ['זֵר', '💐'], ['אֵשׁ', '🔥'], ['חֵץ', '🏹'],
+  ['עֵץ', '🌳'], ['לֵב', '❤️'], ['נֵר', '🕯️'], ['עֵט', '🖊️'], ['זֵר', '💐'], ['אֵשׁ', '🔥'], ['חֵץ', '⬅️'],
   ['שֶׁ|מֶשׁ', '☀️'], ['דֶּ|לֶת', '🚪'], ['סֵ|פֶר', '📖'], ['גֶּ|שֶׁם', '🌧️'], ['רֶ|גֶל', '🦶'], ['לֶ|חֶם', '🍞'], ['קֶ|שֶׁת', '🌈'],
   ['כֶּ|לֶב', '🐶'], ['גֶּ|זֶר', '🥕'], ['פֶּ|רַח', '🌸'], ['וֶ|רֶד', '🌹'], ['גֶּ|רֶב', '🧦'], ['כֶּ|בֶשׂ', '🐑'],
-  ['פִּיל', '🐘'], ['טִיל', '🚀'], ['מִיץ', '🧃'], ['שִׁיר', '🎵'], ['אִ|מָּא', '👩'], ['סִי|רָה', '⛵'], ['תִּי|רָס', '🌽'],
-  ['כָּ|רִישׁ', '🦈'], ['צִי|פּוֹר', '🐦'], ['בַּ|יִת', '🏠'],
+  ['פִּיל', '🐘'], ['טִיל', '🚀'], ['מִיץ', '🧃'], ['שִׁיר', '🎵'], ['אִ|מָּא', '👩‍👦'], ['סִי|רָה', '⛵'], ['תִּי|רָס', '🌽'],
+  ['כָּ|רִישׁ', '🦈'], ['צִ|פּוֹר', '🐦'], ['בַּ|יִת', '🏠'],
   ['תֹּף', '🥁'], ['דֹּב', '🐻'], ['קוֹף', '🐵'], ['שׁוֹר', '🐂'], ['חוֹף', '🏖️'], ['יוֹ|נָה', '🕊️'], ['כּוֹ|כָב', '⭐'], ['שָׁ|עוֹן', '⏰'],
   ['בַּ|לּוֹן', '🎈'], ['לִי|מוֹן', '🍋'], ['אֹ|זֶן', '👂'], ['אֹ|רֶז', '🍚'], ['כּוֹ|בַע', '🎩'], ['סֻ|לָּם', '🪜'],
   ['סוּס', '🐴'], ['תּוּת', '🍓'], ['שׁוּם', '🧄'], ['כַּ|דּוּר', '⚽'], ['תַּ|פּוּז', '🍊'], ['חָ|תוּל', '🐱'], ['שׁוּ|עָל', '🦊'], ['דֻּ|בִּי', '🧸'],
-  ['נְ|מָ|לָה', '🐜'], ['זְ|אֵב', '🐺'], ['דְּ|בוֹ|רָה', '🐝'], ['מְ|נוֹ|רָה', '💡'], ['מְ|כוֹ|נִית', '🚗'], ['אַרְ|נָב', '🐰'],
+  ['נְ|מָ|לָה', '🐜'], ['זְ|אֵב', '🐺'], ['דְּ|בוֹ|רָה', '🐝'], ['מְ|נוֹ|רָה', 'lamp'], ['מְ|כוֹ|נִית', '🚗'], ['אַרְ|נָב', '🐰'],
   ['עַכְ|בָּר', '🐭'], ['פַּרְ|פַּר', '🦋'], ['קֻפְ|סָה', '📦'], ['מֶ|לֶךְ', '👑'],
   // more words: animals, food, home, clothes, vehicles, body, nature
   ['כַּד', '🏺'], ['דַּף', '📄'], ['שֵׁן', '🦷'], ['עֵז', '🐐'], ['פֶּה', '👄'], ['תִּיק', '🎒'], ['עִיר', '🏙️'], ['חוּט', '🧵'], ['כּוֹס', '🥤'],
   ['מַ|יִם', '💧'], ['עַ|יִן', '👁️'], ['נַ|עַל', '👟'], ['פָּ|רָה', '🐄'], ['נָ|חָשׁ', '🐍'], ['נָ|מֵר', '🐯'], ['מָ|רָק', '🍲'], ['בָּ|רָק', '⚡'],
   ['מָ|טוֹס', '✈️'], ['סַ|פָּה', '🛋️'], ['סַ|כִּין', '🔪'], ['קִ|פּוֹד', '🦔'], ['כִּ|סֵּא', '🪑'], ['מִ|טָּה', '🛏️'], ['חַ|לּוֹן', '🪟'],
   ['מַ|סּוֹק', '🚁'], ['פַּ|טִּישׁ', '🔨'], ['יֶ|לֶד', '👦'], ['כֶּ|סֶף', '💰'], ['מֶ|לַח', '🧂'], ['נֶ|שֶׁר', '🦅'], ['קֶ|רַח', '🧊'],
-  ['שֶׁ|לֶג', '❄️'], ['אֹ|הֶל', '⛺'], ['עָ|לֶה', '🍃'], ['יָ|רֵחַ', '🌙'], ['בֵּי|צָה', '🥚'], ['פִּי|צָה', '🍕'], ['לֵי|צָן', '🤡'],
+  ['שֶׁ|לֶג', '🌨️'], ['אֹ|הֶל', '⛺'], ['עָ|לֶה', '🍃'], ['יָ|רֵחַ', '🌙'], ['בֵּי|צָה', '🥚'], ['פִּי|צָה', '🍕'], ['לֵי|צָן', '🤡'],
   ['עוּ|גָה', '🎂'], ['שׁוֹ|טֵר', '👮'], ['תִּי|נוֹק', '👶'], ['חֲ|זִיר', '🐷'], ['תַּ|פּוּחַ', '🍎'],
   ['מַפְ|תֵּחַ', '🔑'], ['יַלְ|דָּה', '👧'], ['חֻלְ|צָה', '👕'], ['שִׂמְ|לָה', '👗'], ['אַרְ|יֵה', '🦁'], ['בַּרְ|וָז', '🦆'], ['סַרְ|טָן', '🦀'],
-  ['יַנְ|שׁוּף', '🦉'], ['מַזְ|לֵג', '🍴'], ['זֶבְּ|רָה', '🦓'], ['דּוֹלְ|פִין', '🐬'], ['שַׁבְּ|לוּל', '🐌'], ['בַּקְ|בּוּק', '🍼'], ['דְּ|בַשׁ', '🍯'],
+  ['יַנְ|שׁוּף', '🦉'], ['מַזְ|לֵג', 'fork'], ['זֶבְּ|רָה', '🦓'], ['דּוֹלְ|פִין', '🐬'], ['שַׁבְּ|לוּל', '🐌'], ['בַּקְ|בּוּק', '🍼'], ['דְּ|בַשׁ', '🍯'],
   ['גְּ|לִי|דָה', '🍦'], ['גְּ|בִי|נָה', '🧀'], ['תְּ|מָ|נוּן', '🐙'], ['מַ|תָּ|נָה', '🎁'], ['צַ|לַּ|חַת', '🍽️'], ['אֲ|נָ|נָס', '🍍'],
   ['עֲ|נָ|בִים', '🍇'], ['עֲ|גָ|לָה', '🛒'], ['עֲ|טַ|לֵּף', '🦇'], ['פַּ|עֲ|מוֹן', '🔔'], ['שׁוֹ|קוֹ|לָד', '🍫'], ['גִּי|טָ|רָה', '🎸'],
   ['טֶ|לֶ|פוֹן', '📱'], ['רַ|כֶּ|בֶת', '🚂'], ['עִ|פָּ|רוֹן', '✏️'], ['תַּרְ|נְ|גוֹל', '🐓'], ['טְ|רַקְ|טוֹר', '🚜'], ['אוֹ|טוֹ|בּוּס', '🚌'],
-  ['מִטְ|רִ|יָּה', '☂️'], ['פִּטְ|רִ|יָּה', '🍄'], ['עַגְ|בָ|נִ|יָּה', '🍅'], ['מִסְ|פָּ|רַ|יִם', '✂️'], ['אוֹ|פַ|נַּ|יִם', '🚲'], ['מִכְ|נָ|סַ|יִם', '👖']
-].map(([s, e]) => ({ s, e, w: s.replace(/\|/g, '') }));
+  ['מִטְ|רִ|יָּה', '☂️'], ['פִּטְ|רִ|יָּה', '🍄'], ['עַגְ|בָ|נִ|יָּה', '🍅'], ['מִסְ|פָּ|רַ|יִם', '✂️'], ['אוֹ|פַ|נַּ|יִם', '🚲'], ['מִכְ|נָ|סַ|יִם', '👖'],
+  ['תַּ|נִּין', '🐊'], ['סְ|נָ|אִי', '🐿️'], ['לְ|טָ|אָה', '🦎'], ['תֻּ|כִּי', '🦜'], ['טַ|וָּס', '🦚'], ['אֶפְ|רוֹחַ', '🐤'],
+  ['פַּנְ|דָּה', '🐼'], ['קוֹ|אָ|לָה', '🐨'], ['צְ|פַרְ|דֵּעַ', '🐸'], ['קַרְ|נַף', '🦏'], ['חִ|פּוּ|שִׁית', '🪲'], ['אֲ|בַ|טִּיחַ', '🍉'],
+  ['מְ|לָ|פְ|פוֹן', '🥒'], ['לִוְ|יָ|תָן', '🐳'], ['קֶנְ|גּוּ|רוּ', '🦘'], ['עַ|כָּ|בִישׁ', '🕷️'], ['מַ|שָּׂ|אִית', '🚚'], ['אֳ|נִ|יָּה', '🚢'],
+  // female forms: the same picture as the male word
+  ['כַּלְ|בָּה', '🐶', 'כֶּלֶב'], ['חֲ|תוּ|לָה', '🐱', 'חָתוּל'], ['סוּ|סָה', '🐴', 'סוּס'], ['דֻּ|בָּה', '🐻', 'דֹּב'], ['קוֹ|פָה', '🐵', 'קוֹף'],
+  ['אַרְ|נֶ|בֶת', '🐰', 'אַרְנָב'], ['נְ|מֵ|רָה', '🐯', 'נָמֵר'], ['לְ|בִי|אָה', '🦁', 'אַרְיֵה'], ['כִּבְ|שָׂה', '🐑', 'כֶּבֶשׂ'], ['תַּרְ|נְ|גֹ|לֶת', '🐔', 'תַּרְנְגוֹל']
+].map(([s, e, of]) => ({ s, e, of, w: s.replace(/\|/g, '') }));
 
 const INS = {
   board: 'לוֹחֲצִים עַל אוֹת, וְשׁוֹמְעִים אֶת הַשֵּׁם שֶׁלָּהּ',
@@ -808,7 +814,9 @@ const SENTENCES = [
   ['הַיַּלְדָּה קוֹרֵאת סֵפֶר', '👧📖'], ['אִמָּא אוֹפָה עוּגָה', '👩🎂'], ['הַדְּבוֹרָה עַל הַפֶּרַח', '🐝🌸'], ['הַיַּנְשׁוּף עַל הָעֵץ', '🦉🌳'],
   ['עַל הַשֻּׁלְחָן יֵשׁ פִּיצָה', '🍕'], ['אַבָּא פּוֹתֵחַ מִטְרִיָּה', '👨☂️'], ['הַבַּרְוָז שׂוֹחֶה בַּמַּיִם', '🦆💧'],
   ['הָאַרְנָב אוֹכֵל גֶּזֶר', '🐰🥕'], ['הַכֶּלֶב רָץ אַחֲרֵי הַכַּדּוּר', '🐶⚽'], ['סַבָּא רוֹכֵב עַל אוֹפַנַּיִם', '👴🚲'],
-  ['הַיֶּלֶד מְנַגֵּן בְּגִיטָרָה', '👦🎸']
+  ['הַיֶּלֶד מְנַגֵּן בְּגִיטָרָה', '👦🎸'],
+  ['הַכַּלְבָּה רָצָה', '🐶💨'], ['הַחֲתוּלָה שׁוֹתָה חָלָב', '🐱🥛'], ['הַקּוֹפָה אוֹכֶלֶת בָּנָנָה', '🐵🍌'], ['לַתַּרְנְגֹלֶת יֵשׁ בֵּיצָה', '🐔🥚'],
+  ['הַדֻּבָּה יְשֵׁנָה', '🐻💤']
 ].map(([s, e]) => ({ s, e, words: s.split(' ') }));
 
 // missing word: _ marks the gap; a = the word that fits, o = words that are easy to read but do not fit
@@ -823,7 +831,12 @@ const GAPS = [
   ['הַקּוֹף אוֹכֵל _', 'בָּנָנָה', 'נַעַל', 'כִּסֵּא'], ['פּוֹתְחִים אֶת הַדֶּלֶת עִם _', 'מַפְתֵּחַ', 'גְּבִינָה', 'עָלֶה'],
   ['הַשֶּׁלֶג _', 'קַר', 'חַם', 'מָתוֹק'], ['הַיֶּלֶד מְצַחְצֵחַ _', 'שִׁנַּיִם', 'בָּצָל', 'עֲנָנִים'],
   ['הַמָּטוֹס עָף _', 'בַּשָּׁמַיִם', 'בַּמָּרָק', 'בַּתִּיק'], ['אֲנִי שׁוֹתֶה _ קָרִים', 'מַיִם', 'נַעֲלַיִם', 'סְפָרִים'],
-  ['הָאַרְנָב אוֹכֵל _', 'גֶּזֶר', 'כּוֹבַע', 'שָׁעוֹן'], ['לַצִּפּוֹר יֵשׁ _', 'כְּנָפַיִם', 'אוֹפַנַּיִם', 'מִכְנָסַיִם']
+  ['הָאַרְנָב אוֹכֵל _', 'גֶּזֶר', 'כּוֹבַע', 'שָׁעוֹן'], ['לַצִּפּוֹר יֵשׁ _', 'כְּנָפַיִם', 'אוֹפַנַּיִם', 'מִכְנָסַיִם'],
+  // the verb must agree with the noun: read the ending (רָץ / רָצָה)
+  ['הַכַּלְבָּה _ אַחֲרֵי הַכַּדּוּר', 'רָצָה', 'רָץ', 'יְשֵׁנָה'], ['הַחֲתוּלָה _ חָלָב', 'לוֹקֶקֶת', 'לוֹקֵק', 'קוֹרֵאת'],
+  ['הָאַרְנֶבֶת _ גֶּזֶר', 'אוֹכֶלֶת', 'אוֹכֵל', 'כּוֹתֶבֶת'], ['הַקּוֹפָה _ עַל הָעֵץ', 'קוֹפֶצֶת', 'קוֹפֵץ', 'שׂוֹחָה'],
+  ['הַסּוּסָה _ מַהֵר', 'רָצָה', 'רָץ', 'קוֹרֵאת'], ['הַלְּבִיאָה _ בַּשֶּׁמֶשׁ', 'שׁוֹכֶבֶת', 'שׁוֹכֵב', 'כּוֹתֶבֶת'],
+  ['הַדֻּבָּה _ דְּבַשׁ', 'אוֹכֶלֶת', 'אוֹכֵל', 'נוֹסַעַת'], ['הַתַּרְנְגֹלֶת _ בֵּיצָה', 'מַטִּילָה', 'מַטִּיל', 'שׁוֹתָה']
 ].map(([s, a, ...o]) => ({ s, a, o, full: s.replace('_', a), words: s.split(' ') }));
 
 // short stories: read line by line, then answer a question by choosing a picture (a = right, o = others)
@@ -850,10 +863,17 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const CALM = 1000;   // quiet after the word, before the next question
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const graphemes = s => s.match(/[א-ת][֑-ׇ]*/g) || [];
 const plain = s => s.replace(/[֑-ׇ|]/g, '');
+// pictures drawn here where no emoji says the word (🍴 is a knife and fork, 💡 a bulb)
+const DRAWN = {
+  fork: '<svg viewBox="0 0 100 100" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><g fill="#9aa4ae"><rect x="31" y="6" width="7" height="32" rx="3.5"/><rect x="42" y="6" width="7" height="32" rx="3.5"/><rect x="53" y="6" width="7" height="32" rx="3.5"/><rect x="64" y="6" width="7" height="32" rx="3.5"/><path d="M31 30h40v6c0 12-9 17-15 17h-10c-6 0-15-5-15-17z"/><rect x="45" y="48" width="12" height="47" rx="6"/></g><rect x="48" y="56" width="3" height="32" rx="1.5" fill="#c9d0d6"/></svg>',
+  lamp: '<svg viewBox="0 0 100 100" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><circle cx="50" cy="58" r="22" fill="#fff3c4" opacity=".7"/><path d="M30 12h40l15 38H15z" fill="#f2b33d"/><path d="M30 12h40l3 8H27z" fill="#f7cf72"/><rect x="46" y="50" width="8" height="32" fill="#8a6a4b"/><rect x="27" y="82" width="46" height="11" rx="5.5" fill="#6b5037"/></svg>'
+};
+const picHTML = e => DRAWN[e] || e;
 const HTTP = /^https?:/.test(location.protocol);
 
 /* ---------- Hebrew reading layer: what the speech engine gets, so it reads like a Hebrew reader would ----------
@@ -911,7 +931,7 @@ const phon = text => text.replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).m
 /* Natural voices are built for ordinary Hebrew without nikud and follow nikud only partly (a ב without its
    marks becomes "b"). For whole words and sentences they get full spelling (כתיב מלא) instead:
    לִבְדֹּק → לבדוק, דֹּב → דוב, בַּרְוָז → ברווז, עַגְבָנִיָּה → עגבנייה. */
-const MALE_FIX = { 'אִמָּא': 'אמא', 'עִם': 'עם', 'אֵיפֹה': 'איפה', 'מִמָּה': 'ממה' };
+const MALE_FIX = { 'אִמָּא': 'אמא', 'עִם': 'עם', 'אֵיפֹה': 'איפה', 'מִמָּה': 'ממה', 'לִוְיָתָן': 'לווייתן' };
 const maleWord = w => MALE_FIX[w] || malePieces(w).join('');
 // the full spelling, one piece per letter of the pointed word (כִּסֵּא → כי·ס·א), so the opening vowel letter can be found
 function malePieces(w) {
@@ -1531,7 +1551,7 @@ function nextListen(first) {
         ls.results.push(ls.firstTry);
         await Sound.play([o.item], b);
         if (current !== 'listen' || ls.cur !== it) return;
-        await wait(500);
+        await wait(CALM);
         if (current !== 'listen' || ls.cur !== it) return;
         ls.q++; nextListen();
       } else {
@@ -1619,7 +1639,7 @@ function showPics(w) {
   const others = shuffle(WORDS.filter(x => x.e !== w.e)).slice(0, 2);
   const box = $('#rdPics'); box.innerHTML = '';
   shuffle([w, ...others]).forEach(o => {
-    const b = el('button', 'opt pic', o.e);
+    const b = el('button', 'opt pic', picHTML(o.e));
     b.onclick = async () => {
       if (rd.stage !== 'pics' || b.classList.contains('no')) return;
       if (o === w) {
@@ -1715,7 +1735,7 @@ function nextSound(first) {
   const { target, options } = letterMode
     ? letterOptions(w.fc.id, learnedLetters().filter(id => !L[id].base))
     : bare ? bareSoundOptions(w) : sylOptions(w.fc, learnedLetters(), learnedGroups());
-  const pic = $('#sdPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
+  const pic = $('#sdPic'); pic.innerHTML = picHTML(w.e); pic.onclick = () => Sound.play([wordItem(w)], pic);
   const box = $('#sdChoices'); box.innerHTML = '';
   options.forEach(o => {
     const b = el('button', 'opt', ''); b.textContent = o.disp;
@@ -1727,7 +1747,7 @@ function nextSound(first) {
         sd.results.push(sd.firstTry);
         await Sound.play([o.item, wordItem(w)], b);
         if (sd.w !== w || current !== 'sound') return;
-        await wait(500);
+        await wait(CALM);
         if (sd.w !== w || current !== 'sound') return;
         sd.q++; nextSound();
       } else {
@@ -1806,7 +1826,7 @@ function nextBuild(first) {
   const w = fresh('build', pool, bd.recent); bd.w = w; bd.firstTry = true; bd.idx = 0; bd.misses = 0;
   const parts = w.s.split('|');
   const spare = [...new Set(pool.flatMap(x => x.s.split('|')))].filter(p => !parts.some(q => plain(q) === plain(p)));
-  const pic = $('#bdPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
+  const pic = $('#bdPic'); pic.innerHTML = picHTML(w.e); pic.onclick = () => Sound.play([wordItem(w)], pic);
   const slots = $('#bdSlots'); slots.className = 'slots'; slots.innerHTML = '';
   parts.forEach(() => slots.appendChild(el('div', 'slot', '')));
   slots.onclick = () => { if (bd.idx === parts.length) Sound.play([wordItem(w)], slots); };
@@ -1951,7 +1971,7 @@ function nextPick(first) {
         record(bare ? bareKey(w) : wordItem(w).key, face(w), pk.firstTry); pk.results.push(pk.firstTry);
         await Sound.play([wordItem(w)], b);
         if (pk.w !== w || current !== 'pick') return;
-        await wait(500);
+        await wait(CALM);
         if (pk.w !== w || current !== 'pick') return;
         pk.q++; nextPick();
       } else {
@@ -2005,7 +2025,7 @@ function nextFind(first) {
     cards.set(w, c); cardBox.appendChild(c);
   });
   shuffle(words).forEach(w => {
-    const b = el('button', 'opt pic', w.e);
+    const b = el('button', 'opt pic', picHTML(w.e));
     b.onclick = async () => {
       if (fd.board !== board || b.classList.contains('found')) return;
       const o = board.open;
@@ -2070,7 +2090,7 @@ function nextMiss(first) {
   const blank = el('span', 'blank', '');
   line.appendChild(blank);
   if (pos < gs.length - 1) line.appendChild(document.createTextNode(gs.slice(pos + 1).join('')));
-  const pic = $('#msPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
+  const pic = $('#msPic'); pic.innerHTML = picHTML(w.e); pic.onclick = () => Sound.play([wordItem(w)], pic);
   const { target, options } = letterOptions(unitOf(gr), learnedLetters().filter(id => !L[id].base));
   const ch = $('#msChoices'); ch.innerHTML = '';
   let misses = 0;
@@ -2085,7 +2105,7 @@ function nextMiss(first) {
         record(o.item.key, o.disp, ms.firstTry); ms.results.push(ms.firstTry);
         await Sound.play([wordItem(w)], box);
         if (ms.w !== w || current !== 'miss') return;
-        await wait(500);
+        await wait(CALM);
         if (ms.w !== w || current !== 'miss') return;
         ms.q++; nextMiss();
       } else {
