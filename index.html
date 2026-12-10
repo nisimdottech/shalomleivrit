@@ -910,7 +910,7 @@ const phon = text => text.replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).m
 /* Natural voices are built for ordinary Hebrew without nikud and follow nikud only partly (a ב without its
    marks becomes "b"). For whole words and sentences they get full spelling (כתיב מלא) instead:
    לִבְדֹּק → לבדוק, דֹּב → דוב, בַּרְוָז → ברווז, עַגְבָנִיָּה → עגבנייה. */
-const MALE_FIX = { 'אִמָּא': 'אמא', 'עִם': 'עם' };
+const MALE_FIX = { 'אִמָּא': 'אמא', 'עִם': 'עם', 'אֵיפֹה': 'איפה', 'מִמָּה': 'ממה' };
 function maleWord(w) {
   if (MALE_FIX[w]) return MALE_FIX[w];
   const gs = graphemes(w.replace(new RegExp(KAMATZ_KATAN, 'g'), HOLAM));
@@ -2122,7 +2122,10 @@ const lineItem = t => ({ key: 'line-' + plain(t), cat: 'word', text: t, label: t
 const questionItem = t => ({ key: 'q-' + plain(t), cat: 'word', text: t, label: t, small: true });
 const storyKey = s => 'story-' + s.id;
 function syGuide(text, item) { const g = $('#syGuide'); g.textContent = text; g.onclick = () => Sound.play([item], g); return g; }
-ENTER.story = () => { sy = { q: 0, total: takeN(2), results: [], recent: [] }; nextStory(true); };
+// variant 'plain': lines and question without nikud (full spelling); the recordings stay the same
+const bareStoryKey = s => 'km-' + storyKey(s);
+ENTER.story = () => { sy = { q: 0, total: takeN(2), results: [], recent: [], v: takeV(null) }; nextStory(true); };
+const storyFace = t => sy.v === 'plain' ? male(t) : t;
 function nextStory(first) {
   if (sy.q >= sy.total) return finish(sy.results);
   dots($('#syDots'), sy.total, sy.q);
@@ -2133,7 +2136,7 @@ function nextStory(first) {
   const box = $('#syText'); box.className = 'story'; box.innerHTML = '';
   $('#syPics').innerHTML = ''; $('#syNext').classList.add('hidden');
   const lines = s.lines.map((t, i) => {
-    const b = el('button', 'sline' + (i === 0 ? ' cur' : ''), ''); b.textContent = t;
+    const b = el('button', 'sline' + (i === 0 ? ' cur' : ''), ''); b.textContent = storyFace(t);
     b.onclick = async () => {
       // replaying is always fine; the next line opens once this one was heard
       b.classList.add('read'); b.classList.remove('cur');
@@ -2153,7 +2156,7 @@ function storyQuestion(s, box) {
   sy.stage = 'q';
   box.classList.add('done');
   const qi = questionItem(s.q);
-  syGuide(s.q, qi);
+  syGuide(storyFace(s.q), qi);
   const pics = $('#syPics'); pics.innerHTML = '';
   shuffle([s.a, ...s.o]).forEach(o => {
     const b = el('button', 'opt pic', o);
@@ -2161,7 +2164,8 @@ function storyQuestion(s, box) {
       if (sy.stage !== 'q' || b.classList.contains('no')) return;
       if (o === s.a) {
         sy.stage = 'done'; b.classList.add('right'); await Cue.good();
-        record(storyKey(s), s.q, sy.firstTry); sy.results.push(sy.firstTry);
+        if (sy.v === 'plain') record(bareStoryKey(s), male(s.q), sy.firstTry); else record(storyKey(s), s.q, sy.firstTry);
+        sy.results.push(sy.firstTry);
         $('#syNext').classList.remove('hidden');
       } else {
         sy.firstTry = false; b.classList.add('no'); await Cue.bad();
@@ -2229,9 +2233,10 @@ const LEVELS = [
            ['find', 'plain', '👀 דוב', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה בְּלִי נִקּוּד, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
            ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד'],
            ['sentence', 'plain', 'דג בים', 'מִשְׁפָּט בְּלִי נִקּוּד', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּמוֹצְאִים תְּמוּנָה'],
-           ['gap', 'plain', 'דג ＿ בים', 'הַמִּלָּה הַחֲסֵרָה', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּבוֹחֲרִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה']],
-    lesson: [['find', 1, 'mix'], ['pick', 3, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain']],
-    test: [['pick', 4, 'plain'], ['find', 1, 'plain'], ['sentence', 2, 'plain'], ['gap', 3, 'plain']] }
+           ['gap', 'plain', 'דג ＿ בים', 'הַמִּלָּה הַחֲסֵרָה', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּבוֹחֲרִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה'],
+           ['story', 'plain', '📖', 'סִפּוּר בְּלִי נִקּוּד', 'קוֹרְאִים סִפּוּר קָצָר בְּלִי נִקּוּד, וְעוֹנִים עַל שְׁאֵלָה']],
+    lesson: [['find', 1, 'mix'], ['pick', 2, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain'], ['story', 1, 'plain']],
+    test: [['find', 1, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain'], ['story', 2, 'plain']] }
 ];
 // three parts of the path, so everyone sees where they belong
 const PARTS = [
@@ -2248,7 +2253,7 @@ function levelKeys(n) {
   if (n === 6) return sentencePool().map(x => sentItem(x).key);
   if (n === 7) return GAPS.map(gapKey);
   if (n === 8) return STORIES.map(storyKey);
-  return [...WORDS.map(bareKey), ...SENTENCES.map(bareSentKey), ...GAPS.map(bareGapKey)];
+  return [...WORDS.map(bareKey), ...SENTENCES.map(bareSentKey), ...GAPS.map(bareGapKey), ...STORIES.map(bareStoryKey)];
 }
 // share of the level's items read well: at least twice, at most a quarter wrong (a story or a gap counts once)
 function levelProgress(n) {
