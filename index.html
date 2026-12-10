@@ -910,7 +910,7 @@ const phon = text => text.replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).m
 /* Natural voices are built for ordinary Hebrew without nikud and follow nikud only partly (a ב without its
    marks becomes "b"). For whole words and sentences they get full spelling (כתיב מלא) instead:
    לִבְדֹּק → לבדוק, דֹּב → דוב, בַּרְוָז → ברווז, עַגְבָנִיָּה → עגבנייה. */
-const MALE_FIX = { 'אִמָּא': 'אמא', 'מִסְפָּרַיִם': 'מספריים', 'אוֹפַנַּיִם': 'אופניים', 'מִכְנָסַיִם': 'מכנסיים', 'בַּשָּׁמַיִם': 'בשמיים' };
+const MALE_FIX = { 'אִמָּא': 'אמא', 'עִם': 'עם' };
 function maleWord(w) {
   if (MALE_FIX[w]) return MALE_FIX[w];
   const gs = graphemes(w.replace(new RegExp(KAMATZ_KATAN, 'g'), HOLAM));
@@ -935,6 +935,11 @@ function maleWord(w) {
     if (g.includes('ֻ')) out += 'ו';                                  // קֻבּוּץ
     if (g.includes(HIRIK) && b !== 'י' && next && next[0] !== 'י' && !onlyShva(next)) out += 'י';   // open syllable gets a י
   });
+  // the ending ַיִם is written with two י (נעליים, שיניים, אופניים), but מים and ירושלים keep one
+  const n = gs.length;
+  const water = n >= 3 && gs[n - 3][0] === 'מ' && n - 3 <= 2 && gs.slice(0, n - 3).every(g => 'הבלוכמ'.includes(g[0]));   // מַיִם, בַּמַּיִם
+  if (n >= 3 && gs[n - 1] === 'ם' && gs[n - 2][0] === 'י' && gs[n - 2].includes(HIRIK) && !gs[n - 2].includes(DAGESH) && gs[n - 3].includes('ַ')
+      && !water && !/ירושלים$/.test(out)) out = out.slice(0, -2) + 'יים';
   return out;
 }
 const male = text => text.replace(/\|/g, '').replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).map(maleWord).join(' '));
@@ -2067,32 +2072,36 @@ function nextMiss(first) {
 /* ================= MISSING WORD (read a sentence, choose the word that makes sense) ================= */
 let gp = {}, recentGaps = [];
 const gapKey = x => 'gap-' + plain(x.full);
-ENTER.gap = () => { gp = { q: 0, total: takeN(5), results: [], recent: [] }; nextGap(true); };
+// variant 'plain': sentence and choices without nikud (full spelling); the recordings stay the same
+const bareGapKey = x => 'km-' + gapKey(x);
+ENTER.gap = () => { gp = { q: 0, total: takeN(5), results: [], recent: [], v: takeV(null) }; nextGap(true); };
 function nextGap(first) {
   if (gp.q >= gp.total) return finish(gp.results);
   dots($('#gpDots'), gp.total, gp.q);
   let avail = GAPS.filter(x => !gp.recent.includes(x) && !recentGaps.includes(x)); if (!avail.length) avail = GAPS.filter(x => !gp.recent.includes(x));
   const x = rnd(avail.length ? avail : GAPS); gp.recent.push(x); gp.x = x; gp.firstTry = true; gp.locked = false;
   recentGaps.push(x); if (recentGaps.length > GAPS.length / 2) recentGaps.shift();
+  const face = t => gp.v === 'plain' ? male(t) : t;
   const box = $('#gpText'); box.className = 'sentence'; box.innerHTML = '';
   $('#gpNext').classList.add('hidden');
   let slot = null;
   x.words.forEach(wd => {
     if (wd === '_') { slot = el('span', 'chip gapSlot', '＿＿'); box.appendChild(slot); return; }
-    const c = el('span', 'chip', ''); c.textContent = wd;
+    const c = el('span', 'chip', ''); c.textContent = face(wd);
     c.onclick = () => { if (!gp.locked) Sound.play([sentWordItem(wd)], c); };
     box.appendChild(c);
   });
   const ch = $('#gpChoices'); ch.innerHTML = '';
   shuffle([x.a, ...x.o]).forEach(o => {
-    const b = el('button', 'opt wd', ''); b.textContent = o;
+    const b = el('button', 'opt wd', ''); b.textContent = face(o);
     b.onclick = async () => {
       if (gp.locked || b.classList.contains('no')) return;
       if (o === x.a) {
         gp.locked = true; b.classList.add('right');
-        slot.textContent = o; slot.classList.add('filled');
+        slot.textContent = face(o); slot.classList.add('filled');
         await Cue.good();
-        record(gapKey(x), x.full, gp.firstTry); gp.results.push(gp.firstTry);
+        if (gp.v === 'plain') record(bareGapKey(x), male(x.full), gp.firstTry); else record(gapKey(x), x.full, gp.firstTry);
+        gp.results.push(gp.firstTry);
         box.classList.add('joined');
         $('#gpNext').classList.remove('hidden');
         Sound.play([sentItem({ s: x.full })], box);
@@ -2219,9 +2228,10 @@ const LEVELS = [
     acts: [['find', 'mix', '👀 דֹּב · דוב', 'קְצָת בְּלִי נִקּוּד', 'חֵלֶק מֵהַמִּלִּים עִם נִקּוּד, וְחֵלֶק בְּלִי'],
            ['find', 'plain', '👀 דוב', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה בְּלִי נִקּוּד, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
            ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד'],
-           ['sentence', 'plain', 'דג בים', 'מִשְׁפָּט בְּלִי נִקּוּד', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּמוֹצְאִים תְּמוּנָה']],
-    lesson: [['find', 1, 'mix'], ['pick', 3, 'plain'], ['find', 1, 'plain'], ['sentence', 2, 'plain']],
-    test: [['pick', 4, 'plain'], ['find', 1, 'plain'], ['sentence', 3, 'plain']] }
+           ['sentence', 'plain', 'דג בים', 'מִשְׁפָּט בְּלִי נִקּוּד', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּמוֹצְאִים תְּמוּנָה'],
+           ['gap', 'plain', 'דג ＿ בים', 'הַמִּלָּה הַחֲסֵרָה', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּבוֹחֲרִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה']],
+    lesson: [['find', 1, 'mix'], ['pick', 3, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain']],
+    test: [['pick', 4, 'plain'], ['find', 1, 'plain'], ['sentence', 2, 'plain'], ['gap', 3, 'plain']] }
 ];
 // three parts of the path, so everyone sees where they belong
 const PARTS = [
@@ -2238,7 +2248,7 @@ function levelKeys(n) {
   if (n === 6) return sentencePool().map(x => sentItem(x).key);
   if (n === 7) return GAPS.map(gapKey);
   if (n === 8) return STORIES.map(storyKey);
-  return [...WORDS.map(bareKey), ...SENTENCES.map(bareSentKey)];
+  return [...WORDS.map(bareKey), ...SENTENCES.map(bareSentKey), ...GAPS.map(bareGapKey)];
 }
 // share of the level's items read well: at least twice, at most a quarter wrong (a story or a gap counts once)
 function levelProgress(n) {
