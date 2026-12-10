@@ -911,8 +911,9 @@ const phon = text => text.replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).m
    marks becomes "b"). For whole words and sentences they get full spelling (כתיב מלא) instead:
    לִבְדֹּק → לבדוק, דֹּב → דוב, בַּרְוָז → ברווז, עַגְבָנִיָּה → עגבנייה. */
 const MALE_FIX = { 'אִמָּא': 'אמא', 'עִם': 'עם', 'אֵיפֹה': 'איפה', 'מִמָּה': 'ממה' };
-function maleWord(w) {
-  if (MALE_FIX[w]) return MALE_FIX[w];
+const maleWord = w => MALE_FIX[w] || malePieces(w).join('');
+// the full spelling, one piece per letter of the pointed word (so a word can be cut into its parts: כִּ|סֵּא → כי|סא)
+function malePieces(w) {
   const gs = graphemes(w.replace(new RegExp(KAMATZ_KATAN, 'g'), HOLAM));
   for (let i = 0; i < gs.length - 1; i++) if (gs[i].includes(KAMATZ) && gs[i + 1].includes(HATAF_KAMATZ)) gs[i] = gs[i].replace(KAMATZ, HOLAM);
   for (let p = 0; p <= 1 && p < gs.length; p++) {
@@ -920,9 +921,9 @@ function maleWord(w) {
     if (KK_WORDS.has(gs.slice(p).map(normG).join(''))) { kamatzToHolam(gs, p); break; }
   }
   const onlyShva = g => !!g && vowelIdsIn(g).length === 1 && g.includes(SHVA);
-  let out = '';
-  gs.forEach((g, i) => {
+  const pieces = gs.map((g, i) => {
     const b = g[0], prev = gs[i - 1] || '', next = gs[i + 1] || '', v = vowelIdsIn(g);
+    let out = '';
     if (b === 'ו' && i > 0) {
       const vowelVav = (g.includes(HOLAM) || g === 'ו' + DAGESH) && !vowelIdsIn(prev).length;
       if (i === gs.length - 1 && g === 'ו' && prev.includes(KAMATZ)) out += 'יו';   // עַכְשָׁו → עכשיו
@@ -934,13 +935,14 @@ function maleWord(w) {
     if (b !== 'ו' && (g.includes(HOLAM) || g.includes(HATAF_KAMATZ)) && next !== 'א') out += 'ו';
     if (g.includes('ֻ')) out += 'ו';                                  // קֻבּוּץ
     if (g.includes(HIRIK) && b !== 'י' && next && next[0] !== 'י' && !onlyShva(next)) out += 'י';   // open syllable gets a י
+    return out;
   });
   // the ending ַיִם is written with two י (נעליים, שיניים, אופניים), but מים and ירושלים keep one
   const n = gs.length;
   const water = n >= 3 && gs[n - 3][0] === 'מ' && n - 3 <= 2 && gs.slice(0, n - 3).every(g => 'הבלוכמ'.includes(g[0]));   // מַיִם, בַּמַּיִם
   if (n >= 3 && gs[n - 1] === 'ם' && gs[n - 2][0] === 'י' && gs[n - 2].includes(HIRIK) && !gs[n - 2].includes(DAGESH) && gs[n - 3].includes('ַ')
-      && !water && !/ירושלים$/.test(out)) out = out.slice(0, -2) + 'יים';
-  return out;
+      && !water && !/ירושלים$/.test(pieces.join(''))) pieces[n - 2] = 'יי';
+  return pieces;
 }
 const male = text => text.replace(/\|/g, '').replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).map(maleWord).join(' '));
 const hasNikud = t => /[ְ-ׇּׁׂ]/.test(t);
@@ -1768,14 +1770,28 @@ function buildPool(v) {
   let p = wordPool(v).filter(multi); if (p.length >= 3) return p;
   p = wordPool().filter(multi); return p.length >= 3 ? p : WORDS.filter(multi);
 }
+// a word's parts as cards: { orig: the pointed part (its recording), disp: what the card shows }
+// variant 'plain': the parts are cut from the full spelling (כִּ|סֵּא → כי|סא, מְ|נוֹ|רָה → מ|נו|רה)
+function buildCards(w, bare) {
+  const parts = w.s.split('|');
+  if (!bare) return parts.map(p => ({ orig: p, disp: p }));
+  let ds;
+  if (MALE_FIX[w.w]) { ds = parts.map(maleWord); if (ds.join('') !== MALE_FIX[w.w]) return null; }
+  else { const pc = malePieces(w.w); let i = 0; ds = parts.map(p => { const n = graphemes(p).length, s = pc.slice(i, i + n).join(''); i += n; return s; }); }
+  return parts.map((p, i) => ({ orig: p, disp: ds[i] }));
+}
 ENTER.build = () => { bd = { q: 0, total: takeN(4), results: [], recent: [], v: takeV(defaultWordV()) }; nextBuild(true); };
 function nextBuild(first) {
   if (bd.q >= bd.total) return finish(bd.results);
   dots($('#bdDots'), bd.total, bd.q);
-  const pool = buildPool(bd.v);
+  const bare = bd.v === 'plain';
+  const pool = buildPool(bd.v).filter(x => buildCards(x, bare));
   const w = fresh('build', pool, bd.recent); bd.w = w; bd.firstTry = true; bd.idx = 0; bd.misses = 0;
-  const parts = w.s.split('|');
-  const spare = [...new Set(pool.flatMap(x => x.s.split('|')))].filter(p => !parts.some(q => plain(q) === plain(p)));
+  const parts = buildCards(w, bare);
+  const spare = [];
+  pool.flatMap(x => buildCards(x, bare)).forEach(c => {
+    if (![...parts, ...spare].some(q => q.disp === c.disp || plain(q.orig) === plain(c.orig))) spare.push(c);
+  });
   const pic = $('#bdPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
   const slots = $('#bdSlots'); slots.className = 'slots'; slots.innerHTML = '';
   parts.forEach(() => slots.appendChild(el('div', 'slot', '')));
@@ -1783,15 +1799,16 @@ function nextBuild(first) {
   const box = $('#bdCards'); box.innerHTML = '';
   const next = $('#bdNext'); next.classList.add('hidden');
   shuffle([...parts, ...shuffle(spare).slice(0, 2)]).forEach(p => {
-    const b = el('button', 'opt syl', ''); b.textContent = p;
+    const b = el('button', 'opt syl', ''); b.textContent = p.disp;
     b.onclick = async () => {
       if (bd.w !== w || bd.idx >= parts.length || b.classList.contains('used')) return;
-      if (p === parts[bd.idx]) {
-        const s = slots.children[bd.idx]; s.textContent = p; s.classList.add('filled'); b.classList.add('used'); bd.idx++;
+      if (p.disp === parts[bd.idx].disp) {
+        const s = slots.children[bd.idx]; s.textContent = p.disp; s.classList.add('filled'); b.classList.add('used'); bd.idx++;
         $$('#bdCards .hint').forEach(x => x.classList.remove('hint')); bd.misses = 0;
-        if (bd.idx < parts.length) return Sound.play([partItem(p)], s);
-        record('build-' + plain(w.w), w.w, bd.firstTry); bd.results.push(bd.firstTry);
-        const done = await Sound.play([partItem(p)], s);
+        if (bd.idx < parts.length) return Sound.play([partItem(parts[bd.idx - 1].orig)], s);
+        if (bare) record('km-build-' + plain(w.w), male(w.w), bd.firstTry); else record('build-' + plain(w.w), w.w, bd.firstTry);
+        bd.results.push(bd.firstTry);
+        const done = await Sound.play([partItem(parts[bd.idx - 1].orig)], s);
         if (!done || bd.w !== w) return;
         slots.classList.add('joined');
         next.classList.remove('hidden');
@@ -1801,11 +1818,11 @@ function nextBuild(first) {
         // the child hears the syllable they picked: that is the hint
         bd.firstTry = false;
         // after two misses the right part glows softly
-        if (++bd.misses >= 2) { const r = $$('#bdCards .opt').find(x => !x.classList.contains('used') && x.textContent === parts[bd.idx]); if (r) r.classList.add('hint'); }
+        if (++bd.misses >= 2) { const r = $$('#bdCards .opt').find(x => !x.classList.contains('used') && x.textContent === parts[bd.idx].disp); if (r) r.classList.add('hint'); }
         b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
         setTimeout(() => b.classList.remove('no'), 1200);
         await Cue.bad();
-        Sound.play([partItem(p)], b);
+        Sound.play([partItem(p.orig)], b);
       }
     };
     box.appendChild(b);
@@ -2232,10 +2249,11 @@ const LEVELS = [
     acts: [['find', 'mix', '👀 דֹּב · דוב', 'קְצָת בְּלִי נִקּוּד', 'חֵלֶק מֵהַמִּלִּים עִם נִקּוּד, וְחֵלֶק בְּלִי'],
            ['find', 'plain', '👀 דוב', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה בְּלִי נִקּוּד, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
            ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד'],
+           ['build', 'plain', 'ג+מל', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵחֲלָקִים בְּלִי נִקּוּד'],
            ['sentence', 'plain', 'דג בים', 'מִשְׁפָּט בְּלִי נִקּוּד', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּמוֹצְאִים תְּמוּנָה'],
            ['gap', 'plain', 'דג ＿ בים', 'הַמִּלָּה הַחֲסֵרָה', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּבוֹחֲרִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה'],
            ['story', 'plain', '📖', 'סִפּוּר בְּלִי נִקּוּד', 'קוֹרְאִים סִפּוּר קָצָר בְּלִי נִקּוּד, וְעוֹנִים עַל שְׁאֵלָה']],
-    lesson: [['find', 1, 'mix'], ['pick', 2, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain'], ['story', 1, 'plain']],
+    lesson: [['find', 1, 'mix'], ['build', 2, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain'], ['story', 1, 'plain']],
     test: [['find', 1, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain'], ['story', 2, 'plain']] }
 ];
 // three parts of the path, so everyone sees where they belong
