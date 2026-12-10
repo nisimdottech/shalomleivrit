@@ -2027,9 +2027,13 @@ $('#fdNext').onclick = () => { fd.q++; nextFind(); };
 /* ================= MISSING LETTER (hear a word, find the letter that is missing anywhere in it) ================= */
 let ms = {};
 // a letter that can be left out: a sounded consonant (not a vowel letter like וֹ / וּ / חִירִיק מָלֵא, not a silent ending, not a final form)
-function missSpots(w) {
+// bare: the word is shown in full spelling; a doubled וו / יי is never cut in half
+function missSpots(w, bare) {
   const gs = graphemes(w.w);
+  if (bare && MALE_FIX[w.w]) return [];
+  const pc = bare ? malePieces(w.w) : null;
   return gs.map((g, i) => i).filter(i => {
+    if (pc && pc[i].length > 1 && pc[i][0] === pc[i][1]) return false;
     const g = gs[i], id = unitOf(g), prev = gs[i - 1] || '', v = vowelIdsIn(g);
     if (!id || !L[id] || L[id].base) return false;
     if (g[0] === 'ו' && i > 0 && !vowelIdsIn(prev).length && (g.includes(HOLAM) || g === 'ו' + DAGESH)) return false;
@@ -2040,25 +2044,41 @@ function missSpots(w) {
   });
 }
 function missPool(v) {
-  const ok = w => graphemes(w.w).length >= 2 && missSpots(w).length;
+  const ok = w => graphemes(w.w).length >= 2 && missSpots(w, v === 'plain').length;
   let p = wordPool(v).filter(ok); if (p.length >= 3) return p;
   p = wordPool().filter(ok); return p.length >= 3 ? p : WORDS.filter(ok);
+}
+// without nikud the choices are plain letters: never two that look the same (בּ / ב), never two that sound the same
+function bareLetterOptions(id, letters) {
+  const ch = x => plain(L[x].ch);
+  const mk = x => ({ id: x, disp: ch(x), item: nameItem(x) });
+  const target = mk(id), used = [target];
+  const add = x => { if (L[x] && !L[x].base && !used.some(u => ch(u.id) === ch(x) || sameSound(u.id, x))) used.push(mk(x)); };
+  shuffle(lookalikes(id)).slice(0, 1).forEach(add);
+  let guard = 0;
+  while (used.length < 3 && guard++ < 200) add(rnd(letters));
+  return { target, options: shuffle(used) };
 }
 ENTER.miss = () => { ms = { q: 0, total: takeN(5), results: [], recent: [], v: takeV(defaultWordV()) }; nextMiss(true); };
 function nextMiss(first) {
   if (ms.q >= ms.total) return finish(ms.results);
   dots($('#msDots'), ms.total, ms.q);
   const w = fresh('miss', missPool(ms.v), ms.recent); ms.w = w; ms.firstTry = true; ms.locked = false;
-  const gs = graphemes(w.w), pos = rnd(missSpots(w)), gr = gs[pos];
+  const bare = ms.v === 'plain';
+  const gs = graphemes(w.w), pos = rnd(missSpots(w, bare)), gr = gs[pos];
+  // what is shown, one unit per letter of the pointed word: the letter with its nikud, or its full-spelling piece
+  const units = bare ? malePieces(w.w) : gs;
+  const fill = bare ? units[pos][0] : gr;
   const box = $('#msWord'); box.innerHTML = '';
   // one inline run, so the letters keep their right-to-left order around the gap
   const line = el('span', '', ''); box.appendChild(line);
-  if (pos > 0) line.appendChild(document.createTextNode(gs.slice(0, pos).join('')));
+  const before = units.slice(0, pos).join(''), after = (bare ? units[pos].slice(1) : '') + units.slice(pos + 1).join('');
+  if (before) line.appendChild(document.createTextNode(before));
   const blank = el('span', 'blank', '');
   line.appendChild(blank);
-  if (pos < gs.length - 1) line.appendChild(document.createTextNode(gs.slice(pos + 1).join('')));
+  if (after) line.appendChild(document.createTextNode(after));
   const pic = $('#msPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
-  const { target, options } = letterOptions(unitOf(gr), learnedLetters().filter(id => !L[id].base));
+  const { target, options } = (bare ? bareLetterOptions : letterOptions)(unitOf(gr), learnedLetters().filter(id => !L[id].base));
   const ch = $('#msChoices'); ch.innerHTML = '';
   let misses = 0;
   options.forEach(o => {
@@ -2067,7 +2087,7 @@ function nextMiss(first) {
       if (ms.locked || ms.w !== w || b.classList.contains('no')) return;
       if (o === target) {
         ms.locked = true; b.classList.remove('hint'); b.classList.add('right');
-        blank.textContent = gr; blank.classList.add('done');
+        blank.textContent = fill; blank.classList.add('done');
         await Cue.good();
         record(o.item.key, o.disp, ms.firstTry); ms.results.push(ms.firstTry);
         await Sound.play([wordItem(w)], box);
@@ -2250,6 +2270,7 @@ const LEVELS = [
            ['find', 'plain', '👀 דוב', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה בְּלִי נִקּוּד, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
            ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד'],
            ['build', 'plain', 'ג+מל', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵחֲלָקִים בְּלִי נִקּוּד'],
+           ['miss', 'plain', '🐟 _ג', 'הָאוֹת הַחֲסֵרָה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיזוֹ אוֹת חֲסֵרָה בַּמִּלָּה בְּלִי נִקּוּד'],
            ['sentence', 'plain', 'דג בים', 'מִשְׁפָּט בְּלִי נִקּוּד', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּמוֹצְאִים תְּמוּנָה'],
            ['gap', 'plain', 'דג ＿ בים', 'הַמִּלָּה הַחֲסֵרָה', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּבוֹחֲרִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה'],
            ['story', 'plain', '📖', 'סִפּוּר בְּלִי נִקּוּד', 'קוֹרְאִים סִפּוּר קָצָר בְּלִי נִקּוּד, וְעוֹנִים עַל שְׁאֵלָה']],
