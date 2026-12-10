@@ -1682,6 +1682,25 @@ function letterOptions(id, letters) {
   while (used.length < 3 && guard++ < 200) add(rnd(letters));
   return { target, options: shuffle(used) };
 }
+// without nikud the opening sound shows only by its vowel letter: כו (o/u), כי (i), a bare כ (a/e).
+// Only words whose spelling follows that (not מִטְרִיָּה, written מטרייה) take part.
+const BARE_CLASS = { a: '', e: '', i: 'י', o: 'ו', u: 'ו' };
+function bareOpening(w) {
+  if (!w.fc || MALE_FIX[w.w] || BARE_CLASS[w.fc.v.g] == null) return null;
+  const gs = graphemes(w.w), pc = malePieces(w.w), L0 = pc[0][0];
+  if ('וי'.includes(L0)) return null;
+  let chunk = pc[0];
+  const mater = gs[1] && (((gs[1] === 'ו' + HOLAM || gs[1] === 'ו' + DAGESH) && !vowelIdsIn(gs[0]).length) || (gs[1] === 'י' && gs[0].includes(HIRIK)));
+  if (mater) chunk += pc[1];
+  return chunk === L0 + BARE_CLASS[w.fc.v.g] ? { L: L0, g: w.fc.v.g } : null;
+}
+function bareSoundOptions(w) {
+  const o = bareOpening(w), id = w.fc.id;
+  const mk = g => ({ disp: o.L + BARE_CLASS[g], item: sylItem(id, g) });
+  const target = mk(o.g);
+  const others = ['a', 'i', 'o'].filter(g => BARE_CLASS[g] !== BARE_CLASS[o.g]).map(mk);
+  return { target, options: shuffle([target, ...others]) };
+}
 ENTER.sound = () => {
   sd = { q: 0, total: takeN(6), results: [], recent: [], mode: takeV(settings.level <= 1 ? 'letter' : 'syl') };
   const k = sd.mode === 'letter' ? 'soundLetter' : 'sound', g = $('#sdGuide');
@@ -1691,12 +1710,12 @@ ENTER.sound = () => {
 function nextSound(first) {
   if (sd.q >= sd.total) return finish(sd.results);
   dots($('#sdDots'), sd.total, sd.q);
-  const letterMode = sd.mode === 'letter';
-  const pool = letterMode ? letterPool() : soundPool();
+  const letterMode = sd.mode === 'letter', bare = sd.mode === 'plain';
+  const pool = letterMode ? letterPool() : bare ? soundPool().filter(bareOpening) : soundPool();
   const w = fresh(sd.mode, pool, sd.recent); sd.w = w; sd.firstTry = true; sd.locked = false;
   const { target, options } = letterMode
     ? letterOptions(w.fc.id, learnedLetters().filter(id => !L[id].base))
-    : sylOptions(w.fc, learnedLetters(), learnedGroups());
+    : bare ? bareSoundOptions(w) : sylOptions(w.fc, learnedLetters(), learnedGroups());
   const pic = $('#sdPic'); pic.textContent = w.e; pic.onclick = () => Sound.play([wordItem(w)], pic);
   const box = $('#sdChoices'); box.innerHTML = '';
   options.forEach(o => {
@@ -1705,7 +1724,8 @@ function nextSound(first) {
       if (sd.locked || b.classList.contains('no')) return;
       if (o === target) {
         sd.locked = true; b.classList.add('right'); await Cue.good();
-        record(o.item.key, o.disp, sd.firstTry); sd.results.push(sd.firstTry);
+        if (bare) record('km-first-' + plain(w.w), male(w.w), sd.firstTry); else record(o.item.key, o.disp, sd.firstTry);
+        sd.results.push(sd.firstTry);
         await Sound.play([o.item, wordItem(w)], b);
         if (sd.w !== w || current !== 'sound') return;
         await wait(500);
@@ -2270,6 +2290,7 @@ const LEVELS = [
   { name: 'בְּלִי נִקּוּד', about: 'קוֹרְאִים מִלִּים בְּלִי נִקּוּד, כְּמוֹ בַּסְּפָרִים שֶׁל הַגְּדוֹלִים',
     acts: [['find', 'mix', '👀 דֹּב · דוב', 'קְצָת בְּלִי נִקּוּד', 'חֵלֶק מֵהַמִּלִּים עִם נִקּוּד, וְחֵלֶק בְּלִי'],
            ['find', 'plain', '👀 דוב', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה בְּלִי נִקּוּד, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
+           ['sound', 'plain', '🐻 דו', 'צְלִיל רִאשׁוֹן', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיךְ הִיא מַתְחִילָה בְּלִי נִקּוּד'],
            ['read', 'plain', 'מ·נו·רה', 'קוֹרְאִים לְאַט', 'קוֹרְאִים חֵלֶק אַחֲרֵי חֵלֶק בְּלִי נִקּוּד, וּמוֹצְאִים תְּמוּנָה'],
            ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד'],
            ['build', 'plain', 'ג+מל', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵחֲלָקִים בְּלִי נִקּוּד'],
