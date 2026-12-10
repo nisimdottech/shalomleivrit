@@ -910,7 +910,7 @@ const phon = text => text.replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).m
 /* Natural voices are built for ordinary Hebrew without nikud and follow nikud only partly (a ב without its
    marks becomes "b"). For whole words and sentences they get full spelling (כתיב מלא) instead:
    לִבְדֹּק → לבדוק, דֹּב → דוב, בַּרְוָז → ברווז, עַגְבָנִיָּה → עגבנייה. */
-const MALE_FIX = { 'אִמָּא': 'אמא', 'מִסְפָּרַיִם': 'מספריים', 'אוֹפַנַּיִם': 'אופניים', 'מִכְנָסַיִם': 'מכנסיים' };
+const MALE_FIX = { 'אִמָּא': 'אמא', 'מִסְפָּרַיִם': 'מספריים', 'אוֹפַנַּיִם': 'אופניים', 'מִכְנָסַיִם': 'מכנסיים', 'בַּשָּׁמַיִם': 'בשמיים' };
 function maleWord(w) {
   if (MALE_FIX[w]) return MALE_FIX[w];
   const gs = graphemes(w.replace(new RegExp(KAMATZ_KATAN, 'g'), HOLAM));
@@ -1821,7 +1821,9 @@ function sentencePool(exact) {
 }
 const sentItem = x => ({ key: 'sent-' + plain(x.s), cat: 'word', text: x.s, label: x.s, small: true });
 const sentWordItem = wd => ({ key: 'word-' + plain(wd), cat: 'word', text: wd, label: wd });
-ENTER.sentence = () => { st = { q: 0, total: takeN(3), results: [], recent: [] }; nextSentence(true); };
+// variant 'plain': the sentence is shown without nikud (full spelling); the recordings stay the same
+const bareSentKey = x => 'km-' + plain(x.s);
+ENTER.sentence = () => { st = { q: 0, total: takeN(3), results: [], recent: [], v: takeV(null) }; nextSentence(true); };
 function stGuide(k) { const g = $('#stGuide'); g.textContent = INS[k]; g.onclick = () => Sound.play([insItem(k)], g); return g; }
 function nextSentence(first) {
   if (st.q >= st.total) return finish(st.results);
@@ -1832,7 +1834,7 @@ function nextSentence(first) {
   const box = $('#stText'); box.className = 'sentence'; box.innerHTML = ''; box.onclick = null;
   $('#stPics').innerHTML = ''; $('#stNext').classList.add('hidden');
   const chips = x.words.map((wd, i) => {
-    const c = el('span', 'chip' + (i === 0 ? ' cur' : ''), ''); c.textContent = wd;
+    const c = el('span', 'chip' + (i === 0 ? ' cur' : ''), ''); c.textContent = st.v === 'plain' ? male(wd) : wd;
     c.onclick = async e => {
       if (st.stage !== 'words') return;
       e.stopPropagation();
@@ -1869,7 +1871,8 @@ function showSentPics(x) {
       if (st.stage !== 'pics' || b.classList.contains('no')) return;
       if (o === x) {
         st.stage = 'done'; b.classList.add('right'); await Cue.good();
-        record(sentItem(x).key, x.s, st.firstTry); st.results.push(st.firstTry);
+        if (st.v === 'plain') record(bareSentKey(x), male(x.s), st.firstTry); else record(sentItem(x).key, x.s, st.firstTry);
+        st.results.push(st.firstTry);
         $('#stNext').classList.remove('hidden');
         Sound.play([sentItem(x)], $('#stText'));
       } else {
@@ -2215,9 +2218,10 @@ const LEVELS = [
   { name: 'בְּלִי נִקּוּד', about: 'קוֹרְאִים מִלִּים בְּלִי נִקּוּד, כְּמוֹ בַּסְּפָרִים שֶׁל הַגְּדוֹלִים',
     acts: [['find', 'mix', '👀 דֹּב · דוב', 'קְצָת בְּלִי נִקּוּד', 'חֵלֶק מֵהַמִּלִּים עִם נִקּוּד, וְחֵלֶק בְּלִי'],
            ['find', 'plain', '👀 דוב', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה בְּלִי נִקּוּד, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
-           ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד']],
-    lesson: [['find', 1, 'mix'], ['pick', 3, 'plain'], ['find', 1, 'plain']],
-    test: [['pick', 4, 'plain'], ['find', 1, 'plain']] }
+           ['pick', 'plain', '👂 דוב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בְּלִי נִקּוּד'],
+           ['sentence', 'plain', 'דג בים', 'מִשְׁפָּט בְּלִי נִקּוּד', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּמוֹצְאִים תְּמוּנָה']],
+    lesson: [['find', 1, 'mix'], ['pick', 3, 'plain'], ['find', 1, 'plain'], ['sentence', 2, 'plain']],
+    test: [['pick', 4, 'plain'], ['find', 1, 'plain'], ['sentence', 3, 'plain']] }
 ];
 // three parts of the path, so everyone sees where they belong
 const PARTS = [
@@ -2234,7 +2238,7 @@ function levelKeys(n) {
   if (n === 6) return sentencePool().map(x => sentItem(x).key);
   if (n === 7) return GAPS.map(gapKey);
   if (n === 8) return STORIES.map(storyKey);
-  return WORDS.map(bareKey);
+  return [...WORDS.map(bareKey), ...SENTENCES.map(bareSentKey)];
 }
 // share of the level's items read well: at least twice, at most a quarter wrong (a story or a gap counts once)
 function levelProgress(n) {
