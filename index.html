@@ -1467,7 +1467,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog', 'graduated', 'finalTries'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked'];
 // every synced setting carries the time it was last changed, so two devices that change different settings both keep their change
 // (older versions kept one time for all settings: it becomes the starting time of each one)
 let settingsKT = lsGet('shalom-settings-kt', null);
@@ -4070,8 +4070,10 @@ Cloud.start();
 /* ================= START ================= */
 if (HTTP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 applyLook();
-// first visit: ask who is learning, then a short placement test; a device used before this keeps going as it was
+// first visit: ask who is learning, then a short placement test.
+// A device used before the setup existed is asked once too; the home button skips it and the device keeps going as it was.
 if (!settings.learner && !settings.levelSet && !Object.keys(myStats).length) go('who');
+else if (!settings.learner && !settings.whoAsked) { settings.whoAsked = true; saveSettings(); go('who'); }
 </script>
 </body>
 </html>

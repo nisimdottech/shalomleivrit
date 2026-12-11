@@ -9,7 +9,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
 // the version before this phase, to compare the kids' look against
 let before = null;
 try { before = execSync('git show phase-1-learner-placement:index.html', { cwd: REPO, maxBuffer: 1 << 26 }).toString(); } catch (e) {}
-const legacy = { 'shalom-settings': { level: 5, levelSet: true, letters: ['alef', 'bet', 'gimel', 'dalet', 'he', 'mem'], passed: [4] },
+const legacy = { 'shalom-settings': { level: 5, levelSet: true, letters: ['alef', 'bet', 'gimel', 'dalet', 'he', 'mem'], passed: [4], whoAsked: true },
   'shalom-stats': { 'w-אבא': [3, 1] } };
 const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, learner: { native: 'en', age: 'adult', ui: 'en' },
   skills: { at: Date.now(), level: 4, letters: 1, nikud: 1, words: .5, vocab: .8 } } };

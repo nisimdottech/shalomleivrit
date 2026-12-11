@@ -71,9 +71,14 @@ const chip = (w, box, id) => tap(w, `#${box} button[data-id="${id}"]`);
   ok(E('settings.level') === 1 && E("JSON.stringify(Object.keys(settings.skills).sort())") === JSON.stringify(['at', 'letters', 'level', 'vocab']), 'level 1, only tested skills stored');
   ok(E("document.querySelector('#placed').dir") === 'rtl', 'child results in Hebrew');
 
-  // 4. a device used before this: no intake, level and look unchanged
+  // 4. a device used before this: asked who is learning once; the home button skips it and nothing changes
   w = await load({ 'shalom-settings': { levelSet: true, level: 5, guided: false }, 'shalom-stats': { 'word-דג': { n: 3, w: 0, label: 'דָּג' } } }); E = s => w.eval(s);
-  ok(E('current') === 'home', 'existing user opens on home, got ' + E('current'));
+  ok(E('current') === 'who', 'existing user is asked who is learning once, got ' + E('current'));
+  ok(E('settings.whoAsked') === true && E("JSON.parse(localStorage.getItem('shalom-settings')).whoAsked") === true, 'the ask is remembered');
+  E("document.querySelector('#who .home').click()");
+  ok(E('current') === 'home', 'home button skips the setup, got ' + E('current'));
+  w = await load({ 'shalom-settings': { levelSet: true, level: 5, guided: false, whoAsked: true }, 'shalom-stats': { 'word-דג': { n: 3, w: 0, label: 'דָּג' } } }); E = s => w.eval(s);
+  ok(E('current') === 'home', 'existing user already asked opens on home, got ' + E('current'));
   ok(E('settings.learner') === null && E('settings.level') === 5 && E('settings.guided') === false && E('look()') === 'kids' && E('track()') === 'reading', 'existing user kept as before');
   ok(E("document.querySelector('#freeMenu .startLink').textContent").includes('מֵאֵיפֹה'), 'start link in Hebrew');
   // old first-visit-without-level device (no stats, no level) gets the intake instead of the old start screen
