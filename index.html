@@ -223,6 +223,8 @@
   .whoChips button small { font-weight: 400; color: var(--soft); font-size: .8em; }
   .whoChips button.on { border-color: var(--accent); background: var(--accent-soft); }
   #whoGo:disabled { opacity: .4; }
+  .dashToday { margin: 10px 0 0; font-weight: 600; }
+  .dashToday .en { font-weight: 400; }
   /* placement result */
   .plLevel { font-size: clamp(24px, 5.4vw, 32px); font-weight: 700; text-align: center; font-family: var(--he); }
   .plLevel small { display: block; font-size: .6em; color: var(--soft); font-weight: 600; }
@@ -1260,27 +1262,32 @@ const TX = {
   he: { plTitle: 'הַתּוֹצָאוֹת שֶׁלָּנוּ', level: 'מַתְחִילִים בְּשָׁלָב', go: '▶ מַתְחִילִים', notTested: 'עוד לא נבדק',
     note: 'הבדיקה עוצרת בכישור הראשון שעוד לא מוכר. מה שלא נבדק ייבדק בהמשך הדרך.', settings: 'הַגְדָּרוֹת', startLink: '🧭 מֵאֵיפֹה מַתְחִילִים?',
     noteAdult: 'נִבְדֹּק שׁוּב בַּדֶּרֶךְ.', brand: 'עִבְרִית, צַעַד צַעַד', of: 'שָׁלָב', cont: '▶ מַמְשִׁיכִים', test: '✓ מִבְחָן',
-    skillsH: 'הַבְּדִיקָה', practice: 'תִּרְגּוּל', here: 'אֲנִי כָּאן', passed: '✓ עָבַרְתִּי', home: 'בַּיִת',
+    skillsH: 'הַבְּדִיקָה', practice: 'תִּרְגּוּל נוֹסָף', today: 'הַיּוֹם', fresh: 'חָדָשׁ בַּשָּׁלָב', review: 'חֲזָרָה', here: 'אֲנִי כָּאן', passed: '✓ עָבַרְתִּי', home: 'בַּיִת',
     skills: { letters: 'אוֹתִיּוֹת', nikud: 'נִקּוּד', words: 'מִלִּים קְצָרוֹת', long: 'מִלִּים אֲרֻכּוֹת', sentences: 'מִשְׁפָּטִים', plain: 'בְּלִי נִקּוּד', vocab: 'מָה זֶה אוֹמֵר', gender: 'זָכָר וּנְקֵבָה' } },
   en: { plTitle: 'Your results', level: 'You start at level', go: 'Start', notTested: 'not tested yet',
     note: 'The test stops at the first reading skill that is new to you. Anything not tested yet is checked as you go.', settings: 'Settings', startLink: 'Where should I start?',
     brand: 'Hebrew, step by step', cont: 'Continue', test: 'Level test', skillsH: 'Placement results', only: 'Hebrew only', withHelp: 'Hebrew with help in English',
+    practice: 'Extra practice', today: 'Today', fresh: 'New in this level', review: 'Review',
     skills: { letters: 'Letters', nikud: 'Vowel marks (nikud)', words: 'Short words', long: 'Long words', sentences: 'Sentences', plain: 'Without nikud', vocab: 'Word meanings', gender: 'Masculine and feminine' } },
   fr: { plTitle: 'Vos résultats', level: 'Vous commencez au niveau', go: 'Commencer', notTested: 'pas encore testé',
     note: "Le test s'arrête à la première compétence de lecture qui est nouvelle pour vous. Le reste sera vérifié en chemin.", settings: 'Paramètres', startLink: 'Par où commencer ?',
     brand: "L'hébreu, pas à pas", cont: 'Continuer', test: 'Test de niveau', skillsH: 'Résultats du test', only: 'Hébreu seulement', withHelp: 'Hébreu avec aide en français',
+    practice: 'Pratique en plus', today: 'Aujourd’hui', fresh: 'Nouveau dans ce niveau', review: 'Révision',
     skills: { letters: 'Lettres', nikud: 'Voyelles (nikoud)', words: 'Mots courts', long: 'Mots longs', sentences: 'Phrases', plain: 'Sans nikoud', vocab: 'Sens des mots', gender: 'Masculin et féminin' } },
   es: { plTitle: 'Tus resultados', level: 'Empiezas en el nivel', go: 'Empezar', notTested: 'aún sin evaluar',
     note: 'La prueba se detiene en la primera habilidad de lectura que es nueva para ti. El resto se revisa sobre la marcha.', settings: 'Ajustes', startLink: '¿Por dónde empiezo?',
     brand: 'Hebreo, paso a paso', cont: 'Continuar', test: 'Prueba de nivel', skillsH: 'Resultados de la prueba', only: 'Solo hebreo', withHelp: 'Hebreo con ayuda en español',
+    practice: 'Práctica extra', today: 'Hoy', fresh: 'Nuevo en este nivel', review: 'Repaso',
     skills: { letters: 'Letras', nikud: 'Vocales (nikud)', words: 'Palabras cortas', long: 'Palabras largas', sentences: 'Frases', plain: 'Sin nikud', vocab: 'Significado de palabras', gender: 'Masculino y femenino' } },
   ru: { plTitle: 'Ваши результаты', level: 'Вы начинаете с уровня', go: 'Начать', notTested: 'ещё не проверено',
     note: 'Тест останавливается на первом навыке чтения, который для вас новый. Остальное проверим по ходу.', settings: 'Настройки', startLink: 'С чего начать?',
     brand: 'Иврит, шаг за шагом', cont: 'Продолжить', test: 'Тест уровня', skillsH: 'Результаты теста', only: 'Только иврит', withHelp: 'Иврит с помощью на русском',
+    practice: 'Дополнительная практика', today: 'Сегодня', fresh: 'Новое на этом уровне', review: 'Повторение',
     skills: { letters: 'Буквы', nikud: 'Огласовки (никуд)', words: 'Короткие слова', long: 'Длинные слова', sentences: 'Предложения', plain: 'Без никуда', vocab: 'Значение слов', gender: 'Мужской и женский род' } },
   ar: { plTitle: 'نتائجك', level: 'تبدأ من المستوى', go: 'ابدأ', notTested: 'لم يُختبر بعد',
     note: 'يتوقف الاختبار عند أول مهارة قراءة جديدة عليك. الباقي نفحصه لاحقًا.', settings: 'الإعدادات', startLink: 'من أين أبدأ؟',
     brand: 'العبرية خطوة بخطوة', cont: 'متابعة', test: 'اختبار المستوى', skillsH: 'نتائج الاختبار', only: 'العبرية فقط', withHelp: 'العبرية مع مساعدة بالعربية',
+    practice: 'تدريب إضافي', today: 'اليوم', fresh: 'جديد في هذا المستوى', review: 'مراجعة',
     skills: { letters: 'الحروف', nikud: 'الحركات (نيكود)', words: 'كلمات قصيرة', long: 'كلمات طويلة', sentences: 'جمل', plain: 'بدون نيكود', vocab: 'معاني الكلمات', gender: 'المذكر والمؤنث' } }
 };
 const T = k => TX.he[k];
@@ -2849,7 +2856,7 @@ function renderLevels() {
   // a grown-up on the guided path: the dashboard holds the way on, and this level's activities are there to practise
   if (adult && settings.guided) {
     const pr = el('div', 'part');
-    pr.appendChild(el('h3', 'pracH', T('practice')));
+    pr.appendChild(bi(el('h3', 'pracH'), T('practice'), E('practice')));
     pr.appendChild(actsFor(now));
     box.appendChild(pr);
     return;
@@ -2894,6 +2901,12 @@ function dashboard(now) {
   if (settings.skills) {
     d.appendChild(bi(el('p', 'dashH'), T('skillsH'), E('skillsH')));
     d.appendChild(skillRows(el('div', 'skills'), settings.skills));
+  }
+  if (settings.skills) {
+    const f = todayPlan(now).focus, nm = (L, k) => k === 'fresh' || k === 'review' ? TX[L][k] : TX[L].skills[k];
+    const td = bi(el('p', 'dashToday'), `${T('today')}: ${f.map(k => nm('he', k)).join(' · ')}`,
+      helpOn() ? `${TX[helpLang()].today}: ${f.map(k => nm(helpLang(), k)).join(' · ')}` : '');
+    td.id = 'dashToday'; d.appendChild(td);
   }
   const row = el('div', 'lvlBtns');
   const c = bi(el('button', 'lessonBtn'), T('cont'), E('cont')); c.id = 'dashGo'; c.onclick = startLesson; row.appendChild(c);
@@ -2951,7 +2964,48 @@ function runSteps(mode, steps, extra) {
   lastRound = mode === 'lesson' ? 'lesson' : mode;
   runStep();
 }
-const startLesson = () => runSteps('lesson', lessonOf(curLevel()));
+// the daily session ("Today", about ten minutes). Before a placement, the level's own lesson, as always.
+// After it: most of the time on the skills furthest below their bar, a little of the level's new material,
+// and a short review of one skill that already passed. A skill at its bar gets no new practice; a skill not reached yet is never offered.
+const TODAY_N = 24;   // about ten minutes of questions
+const SKILL_PRACTICE = {
+  letters: [1, [['listen', 4, 'name'], ['sound', 3, 'letter']]],
+  nikud: [2, [['listen', 4, 'syl'], ['sound', 3, 'syl']]],
+  words: [4, [['pick', 4, 'easy'], ['read', 3, 'easy'], ['build', 2, 'easy']]],
+  long: [5, [['pick', 4, 'long'], ['read', 3, 'long'], ['build', 2, 'long']]],
+  sentences: [6, [['sentence', 3], ['gap', 3, null, 7]]],
+  plain: [9, [['pick', 3, 'plain'], ['sentence', 2, 'plain']]],
+  gender: [6, [['form', 4]], 'language'],
+  vocab: [4, [['meaning', 5]], 'language']
+};
+const dayNo = () => Math.floor(Date.now() / 864e5);
+const reached = (k, now = curLevel()) => { const p = SKILL_PRACTICE[k]; return !!p && p[0] <= now && (!p[2] || p[2] === track()); };
+// a skill's practice steps that suit the current level (a step may need a higher level, its 4th field)
+const stepsFor = (k, now) => SKILL_PRACTICE[k][1].filter(st => !st[3] || st[3] <= now).map(st => st.slice(0, 3));
+function todayPlan(now = curLevel(), sk = settings.skills, day = dayNo()) {
+  if (!sk) return { steps: lessonOf(now), focus: [] };
+  const keys = Object.keys(SKILL_PRACTICE).filter(k => reached(k, now));
+  const weak = keys.filter(k => sk[k] != null && sk[k] < PASS).sort((a, b) => sk[a] - sk[b]).slice(0, 3);
+  const good = keys.filter(k => sk[k] != null && sk[k] >= PASS);
+  const plan = [], focus = [];
+  let n = 0;
+  const add = (st, tag) => { const x = Object.assign(st.slice(), { tag }); plan.push(x); n += st[1] || 1; };
+  // a short review first: one passed skill, a different one each day
+  if (good.length) { const k = good[day % good.length], sts = stepsFor(k, now); add([sts[0][0], 2, sts[0][2]], 'review'); }
+  // the weak skills: the weakest gets the most, each day a different activity of it
+  const share = [10, 6, 4];
+  weak.forEach((k, i) => {
+    const sts = stepsFor(k, now); let m = 0, j = 0;
+    while (m < share[i] && j < sts.length * 2) { const st = sts[(day + i + j) % sts.length]; add(st, k); m += st[1] || 1; j++; }
+    focus.push(k);
+  });
+  // the level's new material fills the rest of the ten minutes
+  for (const st of lessonOf(now)) { if (n >= TODAY_N && plan.some(x => x.tag === 'fresh')) break; add(st, 'fresh'); }
+  if (good.length) focus.push('review');
+  focus.splice(weak.length, 0, 'fresh');
+  return { steps: plan, focus };
+}
+const startLesson = () => runSteps('lesson', todayPlan().steps);
 const startTest = n => runSteps('test', LEVELS[n - 1].test, { level: n });
 // placement: each step checks one skill and keeps its own score; the first reading skill that is not there yet decides the level,
 // and the reading skills above it are not tested. Passing every step lands on the stories: reading without nikud is
