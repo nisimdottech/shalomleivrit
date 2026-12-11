@@ -12,7 +12,7 @@ try { before = execSync('git show phase-1-learner-placement:index.html', { cwd: 
 const legacy = { 'shalom-settings': { level: 5, levelSet: true, letters: ['alef', 'bet', 'gimel', 'dalet', 'he', 'mem'], passed: [4] },
   'shalom-stats': { 'w-אבא': [3, 1] } };
 const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, learner: { native: 'en', age: 'adult', ui: 'en' },
-  skills: { at: 1, level: 4, letters: 1, nikud: 1, words: .5, vocab: .8 } } };
+  skills: { at: Date.now(), level: 4, letters: 1, nikud: 1, words: .5, vocab: .8 } } };
 (async () => {
   // 1. the kids' look is unchanged: same home, same top bar, same instructions as before this phase
   const kidsCases = [legacy, { 'shalom-settings': Object.assign({}, legacy['shalom-settings'], { guided: true }) },

@@ -225,11 +225,13 @@
   #whoGo:disabled { opacity: .4; }
   .dashToday { margin: 10px 0 0; font-weight: 600; }
   .dashToday .en { font-weight: 400; }
+  .sdelta { display: block; font-size: .7em; }
+  .sdelta.up { color: #2e7d32; } .sdelta.down { color: #b3261e; }
   /* placement result */
   .plLevel { font-size: clamp(24px, 5.4vw, 32px); font-weight: 700; text-align: center; font-family: var(--he); }
   .plLevel small { display: block; font-size: .6em; color: var(--soft); font-weight: 600; }
   .skills { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 560px; }
-  .skill { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 52px; align-items: center; gap: 12px; font-size: 18px; font-family: var(--he); }
+  .skill { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 56px; align-items: center; gap: 12px; font-size: 18px; font-family: var(--he); }
   .skill .sbar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
   .skill .sbar i { display: block; height: 100%; background: var(--good); }
   .skill.low .sbar i { background: var(--warm); }
@@ -938,6 +940,7 @@ const INS = {
   testDone: 'עָבַרְנוּ אֶת הַבְּדִיקָה! כָּל הַכָּבוֹד',
   testMore: 'עוֹד קְצָת תִּרְגּוּל, וְנִבְדֹּק שׁוּב',
   placeDone: 'מָצָאנוּ אֶת הַשָּׁלָב שֶׁלָּנוּ!',
+  retestDone: 'סִיַּמְנוּ אֶת הַבְּדִיקָה.',
   find: 'פּוֹתְחִים מִלָּה, קוֹרְאִים, וּמוֹצְאִים אֶת הַתְּמוּנָה',
   findFirst: 'קֹדֶם פּוֹתְחִים מִלָּה',
   miss: 'שׁוֹמְעִים אֶת הַמִּלָּה, וּמוֹצְאִים אֶת הָאוֹת הַחֲסֵרָה',
@@ -948,7 +951,7 @@ const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen:
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
   end: 'סיום', lessonEnd: 'סיום רצף השלב', soundLetter: 'אות ראשונה', pick: 'מוצאים מילה', gap: 'המילה החסרה', story: 'סיפור',
   storyQ: 'שאלה על הסיפור', start: 'מאיפה מתחילים', partA: 'חלק א', partB: 'חלק ב', partC: 'חלק ג', testPass: 'עברנו בדיקה',
-  testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה',
+  testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה', retestDone: 'סוף בדיקה חוזרת',
   find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה' };
 
 // short sentences; e = the picture that matches
@@ -1262,32 +1265,38 @@ const TX = {
   he: { plTitle: 'הַתּוֹצָאוֹת שֶׁלָּנוּ', level: 'מַתְחִילִים בְּשָׁלָב', go: '▶ מַתְחִילִים', notTested: 'עוד לא נבדק',
     note: 'הבדיקה עוצרת בכישור הראשון שעוד לא מוכר. מה שלא נבדק ייבדק בהמשך הדרך.', settings: 'הַגְדָּרוֹת', startLink: '🧭 מֵאֵיפֹה מַתְחִילִים?',
     noteAdult: 'נִבְדֹּק שׁוּב בַּדֶּרֶךְ.', brand: 'עִבְרִית, צַעַד צַעַד', of: 'שָׁלָב', cont: '▶ מַמְשִׁיכִים', test: '✓ מִבְחָן',
-    skillsH: 'הַבְּדִיקָה', practice: 'תִּרְגּוּל נוֹסָף', today: 'הַיּוֹם', fresh: 'חָדָשׁ בַּשָּׁלָב', review: 'חֲזָרָה', here: 'אֲנִי כָּאן', passed: '✓ עָבַרְתִּי', home: 'בַּיִת',
+    skillsH: 'הַבְּדִיקָה', practice: 'תִּרְגּוּל נוֹסָף', today: 'הַיּוֹם', fresh: 'חָדָשׁ בַּשָּׁלָב', review: 'חֲזָרָה', check: 'בְּדִיקָה קְצָרָה', rtTitle: 'בְּדִיקָה חוֹזֶרֶת',
+    rtNote: 'הַתִּרְגּוּל שֶׁל כָּל יוֹם יִהְיֶה עַל מָה שֶׁעוֹד קָשֶׁה.', rtReady: 'אֶפְשָׁר לַעֲבֹר לַמִּבְחָן שֶׁל הַשָּׁלָב.', here: 'אֲנִי כָּאן', passed: '✓ עָבַרְתִּי', home: 'בַּיִת',
     skills: { letters: 'אוֹתִיּוֹת', nikud: 'נִקּוּד', words: 'מִלִּים קְצָרוֹת', long: 'מִלִּים אֲרֻכּוֹת', sentences: 'מִשְׁפָּטִים', plain: 'בְּלִי נִקּוּד', vocab: 'מָה זֶה אוֹמֵר', gender: 'זָכָר וּנְקֵבָה' } },
   en: { plTitle: 'Your results', level: 'You start at level', go: 'Start', notTested: 'not tested yet',
     note: 'The test stops at the first reading skill that is new to you. Anything not tested yet is checked as you go.', settings: 'Settings', startLink: 'Where should I start?',
     brand: 'Hebrew, step by step', cont: 'Continue', test: 'Level test', skillsH: 'Placement results', only: 'Hebrew only', withHelp: 'Hebrew with help in English',
     practice: 'Extra practice', today: 'Today', fresh: 'New in this level', review: 'Review',
+    check: 'A short check', rtTitle: 'Check-up results', rtNote: 'Daily practice now goes to what is still hard.', rtReady: 'You can take the level test now.',
     skills: { letters: 'Letters', nikud: 'Vowel marks (nikud)', words: 'Short words', long: 'Long words', sentences: 'Sentences', plain: 'Without nikud', vocab: 'Word meanings', gender: 'Masculine and feminine' } },
   fr: { plTitle: 'Vos résultats', level: 'Vous commencez au niveau', go: 'Commencer', notTested: 'pas encore testé',
     note: "Le test s'arrête à la première compétence de lecture qui est nouvelle pour vous. Le reste sera vérifié en chemin.", settings: 'Paramètres', startLink: 'Par où commencer ?',
     brand: "L'hébreu, pas à pas", cont: 'Continuer', test: 'Test de niveau', skillsH: 'Résultats du test', only: 'Hébreu seulement', withHelp: 'Hébreu avec aide en français',
     practice: 'Pratique en plus', today: 'Aujourd’hui', fresh: 'Nouveau dans ce niveau', review: 'Révision',
+    check: 'Un court test', rtTitle: 'Résultats du bilan', rtNote: 'La pratique de chaque jour va maintenant à ce qui reste difficile.', rtReady: 'Vous pouvez passer le test de niveau.',
     skills: { letters: 'Lettres', nikud: 'Voyelles (nikoud)', words: 'Mots courts', long: 'Mots longs', sentences: 'Phrases', plain: 'Sans nikoud', vocab: 'Sens des mots', gender: 'Masculin et féminin' } },
   es: { plTitle: 'Tus resultados', level: 'Empiezas en el nivel', go: 'Empezar', notTested: 'aún sin evaluar',
     note: 'La prueba se detiene en la primera habilidad de lectura que es nueva para ti. El resto se revisa sobre la marcha.', settings: 'Ajustes', startLink: '¿Por dónde empiezo?',
     brand: 'Hebreo, paso a paso', cont: 'Continuar', test: 'Prueba de nivel', skillsH: 'Resultados de la prueba', only: 'Solo hebreo', withHelp: 'Hebreo con ayuda en español',
     practice: 'Práctica extra', today: 'Hoy', fresh: 'Nuevo en este nivel', review: 'Repaso',
+    check: 'Una prueba corta', rtTitle: 'Resultados del repaso', rtNote: 'La práctica diaria va ahora a lo que aún cuesta.', rtReady: 'Ya puedes hacer la prueba de nivel.',
     skills: { letters: 'Letras', nikud: 'Vocales (nikud)', words: 'Palabras cortas', long: 'Palabras largas', sentences: 'Frases', plain: 'Sin nikud', vocab: 'Significado de palabras', gender: 'Masculino y femenino' } },
   ru: { plTitle: 'Ваши результаты', level: 'Вы начинаете с уровня', go: 'Начать', notTested: 'ещё не проверено',
     note: 'Тест останавливается на первом навыке чтения, который для вас новый. Остальное проверим по ходу.', settings: 'Настройки', startLink: 'С чего начать?',
     brand: 'Иврит, шаг за шагом', cont: 'Продолжить', test: 'Тест уровня', skillsH: 'Результаты теста', only: 'Только иврит', withHelp: 'Иврит с помощью на русском',
     practice: 'Дополнительная практика', today: 'Сегодня', fresh: 'Новое на этом уровне', review: 'Повторение',
+    check: 'Короткая проверка', rtTitle: 'Результаты проверки', rtNote: 'Ежедневная практика теперь идёт на то, что ещё трудно.', rtReady: 'Можно пройти тест уровня.',
     skills: { letters: 'Буквы', nikud: 'Огласовки (никуд)', words: 'Короткие слова', long: 'Длинные слова', sentences: 'Предложения', plain: 'Без никуда', vocab: 'Значение слов', gender: 'Мужской и женский род' } },
   ar: { plTitle: 'نتائجك', level: 'تبدأ من المستوى', go: 'ابدأ', notTested: 'لم يُختبر بعد',
     note: 'يتوقف الاختبار عند أول مهارة قراءة جديدة عليك. الباقي نفحصه لاحقًا.', settings: 'الإعدادات', startLink: 'من أين أبدأ؟',
     brand: 'العبرية خطوة بخطوة', cont: 'متابعة', test: 'اختبار المستوى', skillsH: 'نتائج الاختبار', only: 'العبرية فقط', withHelp: 'العبرية مع مساعدة بالعربية',
     practice: 'تدريب إضافي', today: 'اليوم', fresh: 'جديد في هذا المستوى', review: 'مراجعة',
+    check: 'فحص قصير', rtTitle: 'نتائج الفحص', rtNote: 'يذهب التدريب اليومي الآن إلى ما يزال صعبًا.', rtReady: 'يمكنك الآن إجراء اختبار المستوى.',
     skills: { letters: 'الحروف', nikud: 'الحركات (نيكود)', words: 'كلمات قصيرة', long: 'كلمات طويلة', sentences: 'جمل', plain: 'بدون نيكود', vocab: 'معاني الكلمات', gender: 'المذكر والمؤنث' } }
 };
 const T = k => TX.he[k];
@@ -1488,7 +1497,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog'];
 // every synced setting carries the time it was last changed, so two devices that change different settings both keep their change
 // (older versions kept one time for all settings: it becomes the starting time of each one)
 let settingsKT = lsGet('shalom-settings-kt', null);
@@ -2877,13 +2886,15 @@ function renderLevels() {
 }
 // skill rows: name, bar, share right. Skills not tested yet show a dash, not zero
 const SKILL_ORDER = ['letters', 'nikud', 'words', 'long', 'sentences', 'plain', 'gender', 'vocab'];
-function skillRows(box, sk) {
+function skillRows(box, sk, prev) {
   box.innerHTML = '';
   SKILL_ORDER.filter(k => (k !== 'vocab' && k !== 'gender') || track() === 'language' || sk[k] != null).forEach(k => {
     const v = sk[k], row = el('div', 'skill' + (v != null && v < PASS ? ' low' : ''));
     row.appendChild(bi(el('span', 'sname'), TX.he.skills[k], helpOn() ? TX[helpLang()].skills[k] : ''));
     const bar = el('span', 'sbar'), f = el('i'); f.style.width = Math.round((v || 0) * 100) + '%'; bar.appendChild(f); row.appendChild(bar);
-    row.appendChild(el('span', 'sval', v == null ? '–' : Math.round(v * 100) + '%'));
+    const sv = el('span', 'sval', v == null ? '–' : Math.round(v * 100) + '%'); row.appendChild(sv);
+    const d = prev && prev[k] != null && v != null ? Math.round((v - prev[k]) * 100) : 0;
+    if (d) sv.appendChild(el('small', 'sdelta ' + (d > 0 ? 'up' : 'down'), (d > 0 ? '▲' : '▼') + Math.abs(d)));
     if (v == null) row.title = T('notTested');
     box.appendChild(row);
   });
@@ -2903,7 +2914,7 @@ function dashboard(now) {
     d.appendChild(skillRows(el('div', 'skills'), settings.skills));
   }
   if (settings.skills) {
-    const f = todayPlan(now).focus, nm = (L, k) => k === 'fresh' || k === 'review' ? TX[L][k] : TX[L].skills[k];
+    const f = retestDue() ? ['check'] : todayPlan(now).focus, nm = (L, k) => TX[L].skills[k] || TX[L][k];
     const td = bi(el('p', 'dashToday'), `${T('today')}: ${f.map(k => nm('he', k)).join(' · ')}`,
       helpOn() ? `${TX[helpLang()].today}: ${f.map(k => nm(helpLang(), k)).join(' · ')}` : '');
     td.id = 'dashToday'; d.appendChild(td);
@@ -3005,7 +3016,37 @@ function todayPlan(now = curLevel(), sk = settings.skills, day = dayNo()) {
   focus.splice(weak.length, 0, 'fresh');
   return { steps: plan, focus };
 }
-const startLesson = () => runSteps('lesson', todayPlan().steps);
+const startToday = () => runSteps('lesson', todayPlan().steps);
+// re-tests: every week, or after eight sessions (and at least three days), a short check updates each skill's score.
+// Skills still below their bar are checked in full, as in placement; one or two passed skills get a spot check, so one that slipped goes back in.
+const RETEST_DAYS = 7, RETEST_SESSIONS = 8, RETEST_MIN_DAYS = 3, SPOT_N = 4;
+function retestDue(t = Date.now()) {
+  const sk = settings.skills; if (!sk || !sk.at) return false;
+  const days = (t - sk.at) / 864e5;
+  return days >= RETEST_DAYS || ((settings.sinceCheck || 0) >= RETEST_SESSIONS && days >= RETEST_MIN_DAYS);
+}
+function retestPlan(sk = settings.skills, now = curLevel(), day = dayNo()) {
+  const probe = Object.fromEntries([...PLACE, GENDER_PROBE, VOCAB_PROBE].map(([k, st]) => [k, st]));
+  const keys = SKILL_ORDER.filter(k => reached(k, now));
+  const open = keys.filter(k => sk[k] == null || sk[k] < PASS);
+  const good = keys.filter(k => sk[k] != null && sk[k] >= PASS);
+  const spot = !good.length ? [] : good.length > 3 ? [good[day % good.length], good[(day + 1) % good.length]] : [good[day % good.length]];
+  return [...open.map(k => Object.assign(probe[k].slice(), { skill: k })),
+    ...spot.map(k => Object.assign([probe[k][0], SPOT_N, probe[k][2]], { skill: k, spot: true }))];
+}
+const startRetest = () => runSteps('retest', retestPlan(), { scores: {}, before: Object.assign({}, settings.skills) });
+// the level each skill belongs to: when the current level's own skill passes a check, the level test is the next step
+const LEVEL_SKILL = [null, 'letters', 'nikud', 'nikud', 'words', 'long', 'sentences', 'sentences', 'sentences', 'plain'];
+let checkPrev = null;
+function retestDone(l) {
+  const prev = l.before;
+  settings.skillLog = [...(settings.skillLog || []), prev].slice(-12);
+  settings.skills = Object.assign({}, prev, l.scores, { at: Date.now(), level: curLevel() });
+  settings.sinceCheck = 0;
+  saveSettings();
+  checkPrev = prev; go('placed');
+}
+const startLesson = () => retestDue() ? startRetest() : startToday();
 const startTest = n => runSteps('test', LEVELS[n - 1].test, { level: n });
 // placement: each step checks one skill and keeps its own score; the first reading skill that is not there yet decides the level,
 // and the reading skills above it are not tested. Passing every step lands on the stories: reading without nikud is
@@ -3033,10 +3074,10 @@ const passed = r => r.length > 0 && r.filter(Boolean).length / r.length >= PASS;
 function finish(results) {
   if (!lesson) return endRound(results);
   lesson.results.push(...results);
-  if (lesson.mode === 'place') {
+  if (lesson.mode === 'place' || lesson.mode === 'retest') {
     const st = lesson.steps[lesson.i];
     lesson.scores[st.skill] = results.length ? results.filter(Boolean).length / results.length : 0;
-    if (!passed(results) && st.fail != null && lesson.level == null) {
+    if (lesson.mode === 'place' && !passed(results) && st.fail != null && lesson.level == null) {
       lesson.level = st.fail;
       // reading stops here; vocabulary is still tested
       const v = lesson.steps.findIndex(x => x.skill === 'vocab');
@@ -3050,7 +3091,8 @@ function finish(results) {
 function lessonDone() {
   const l = lesson; lesson = null;
   if (l.mode === 'place') return placeDone(l.level == null ? PLACE_TOP : l.level, l.scores);
-  if (l.mode === 'lesson') return endRound(l.results, { ins: 'lessonEnd' });
+  if (l.mode === 'retest') return retestDone(l);
+  if (l.mode === 'lesson') { settings.sinceCheck = (settings.sinceCheck || 0) + 1; saveSettings(); return endRound(l.results, { ins: 'lessonEnd' }); }
   if (!passed(l.results)) return endRound(l.results, { ins: 'testMore', mark: '🌱', again: ['▶ מְתַרְגְּלִים', startLesson] });
   if (!settings.passed.includes(l.level)) settings.passed.push(l.level);
   const up = l.level === curLevel() && l.level < LEVELS.length;
@@ -3166,8 +3208,10 @@ $('#whoGo').onclick = () => {
 
 /* ================= PLACEMENT RESULT ================= */
 ENTER.placed = () => {
-  const sk = settings.skills || {}, n = curLevel(), adult = look() === 'adult';
+  const sk = settings.skills || {}, n = curLevel(), adult = look() === 'adult', prev = checkPrev;
+  checkPrev = null;
   $('#placed').dir = 'rtl';
+  if (prev) return checkResults(sk, prev, n);
   bi($('#plTitle'), T('plTitle'), E('plTitle'));
   const lv = $('#plLevel'); lv.innerHTML = '';
   lv.appendChild(document.createTextNode(`${T('level')} ${n}`));
@@ -3179,6 +3223,19 @@ ENTER.placed = () => {
   $('#plGo').onclick = startLesson;
   Sound.play([insItem('placeDone')]);
 };
+// after a re-test: each skill with its change since the last check, then the way on
+function checkResults(sk, prev, n) {
+  bi($('#plTitle'), T('rtTitle'), E('rtTitle'));
+  const lv = $('#plLevel'); lv.innerHTML = '';
+  lv.appendChild(document.createTextNode(`${T('of')} ${n}`));
+  lv.appendChild(el('small', '', LEVELS[n - 1].name));
+  skillRows($('#plSkills'), sk, prev);
+  const ready = n < LEVELS.length && sk[LEVEL_SKILL[n]] != null && sk[LEVEL_SKILL[n]] >= PASS;
+  bi($('#plNote'), T(ready ? 'rtReady' : 'rtNote'), E(ready ? 'rtReady' : 'rtNote'));
+  bi($('#plGo'), T(ready ? 'test' : 'cont'), E(ready ? 'test' : 'cont'));
+  $('#plGo').onclick = ready ? () => startTest(n) : startToday;
+  Sound.play([insItem('retestDone')]);
+}
 
 
 /* ================= END ================= */

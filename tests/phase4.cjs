@@ -6,7 +6,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
 const tap = (w, sel) => { const b = w.document.querySelector(sel); if (!b) throw new Error('no ' + sel); b.click(); };
 const learner = (native, age = 'adult') => ({ native, age, ui: 'help', g: 'f' });
 const st = (level, skills, native = 'en', extra = {}) => ({ 'shalom-settings': Object.assign({ level, levelSet: true, guided: true, learner: learner(native),
-  skills: skills && Object.assign({ at: 1, level }, skills) }, extra) });
+  skills: skills && Object.assign({ at: Date.now(), level }, skills) }, extra) });
 const plan = (w, args = '') => JSON.parse(w.eval(`JSON.stringify(todayPlan(${args}).steps.map(s => [s[0], s[1], s[2] || null, s.tag]))`));
 const qs = (p, tag) => p.filter(s => s[3] === tag).reduce((a, s) => a + (s[1] || 1), 0);
 // which activities belong to which skill, for checking that nothing unreached is offered
