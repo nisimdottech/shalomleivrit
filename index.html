@@ -209,6 +209,23 @@
   .lvlBtns .lessonBtn { margin-top: 0; flex: 2; }
   .testBtn { flex: 1; background: var(--paper); color: var(--accent); border: 2px solid var(--accent); border-radius: 18px; padding: 10px 12px; font-size: clamp(18px, 4.2vw, 22px); font-weight: 700; }
   .testBtn:active { transform: scale(.98); }
+  .finalBtn { width: 100%; margin-top: 10px; background: var(--accent); color: #fff; border: 0; border-radius: 18px; padding: 12px; font-size: clamp(18px, 4.2vw, 22px); font-weight: 700; font-family: var(--he); }
+  .finalBtn.done { background: var(--paper); color: var(--accent); border: 2px solid var(--accent); }
+  .cert { width: min(560px, 100%); background: var(--paper); border: 3px double var(--accent); border-radius: 18px; padding: 22px; text-align: center; font-family: var(--he); display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .cert .certMark { font-size: 54px; }
+  .cert .certBrand { color: var(--soft); font-weight: 700; }
+  .cert .certHead { margin: 0; font-size: clamp(26px, 6vw, 36px); }
+  .cert .certLine { margin: 0; font-size: 20px; line-height: 1.5; }
+  .cert .skills { width: 100%; }
+  .cert .certDate { margin: 0; color: var(--soft); }
+  .gdNext { width: min(560px, 100%); font-family: var(--he); }
+  .gdNext h3 { margin: 6px 0; }
+  .gdNext ul { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; }
+  @media print {
+    body * { visibility: hidden; }
+    #cert, #cert * { visibility: visible; }
+    #cert { position: absolute; inset: 0 auto auto 0; width: 100%; border-color: #000; }
+  }
   .passed { font-size: 16px; font-weight: 700; color: var(--good); white-space: nowrap; }
   .startOpts { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 640px; }
   .startOpts .act { min-height: 96px; }
@@ -616,6 +633,26 @@
   </div>
 </section>
 
+<!-- ============ GRADUATION: the certificate, and what comes next ============ -->
+<section id="grad" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title" id="gdTitle"></div></div>
+  <div class="stage">
+    <div class="cert" id="cert">
+      <div class="certMark">🎓</div>
+      <div class="certBrand">שָׁלוֹם לְעִבְרִית</div>
+      <h2 class="certHead" id="certHead"></h2>
+      <p class="certLine" id="certLine"></p>
+      <div class="skills" id="certParts"></div>
+      <p class="certDate" id="certDate"></p>
+    </div>
+    <div class="gdNext"><h3 id="gdNextH"></h3><ul id="gdNext"></ul></div>
+    <div class="endBtns">
+      <button class="softBtn main" id="gdPrint"></button>
+      <button class="softBtn home">🏠</button>
+    </div>
+  </div>
+</section>
+
 <!-- ============ END OF ROUND ============ -->
 <section id="end" class="screen">
   <div class="stage">
@@ -930,14 +967,17 @@ const INS = {
   meaning: 'מַקְשִׁיבִים לַמִּלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה',
   form: 'קוֹרְאִים, וּבוֹחֲרִים אֶת הַצּוּרָה הַנְּכוֹנָה',
   heshe: 'מַקְשִׁיבִים, וּבוֹחֲרִים: עַל מִי מְדַבְּרִים?',
-  talk: 'שִׂיחָה קְצָרָה: מַקְשִׁיבִים לְכָל שׁוּרָה, וְעוֹנִים עַל הַשְּׁאֵלָה'
+  talk: 'שִׂיחָה קְצָרָה: מַקְשִׁיבִים לְכָל שׁוּרָה, וְעוֹנִים עַל הַשְּׁאֵלָה',
+  finalPass: 'עָבַרְנוּ אֶת מִבְחַן הַסִּיּוּם! כָּל הַכָּבוֹד',
+  finalMore: 'כִּמְעַט! עוֹד קְצָת תִּרְגּוּל, וְנִבְחָן שׁוּב'
 };
 const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
   end: 'סיום', lessonEnd: 'סיום רצף השלב', soundLetter: 'אות ראשונה', pick: 'מוצאים מילה', gap: 'המילה החסרה', story: 'סיפור',
   storyQ: 'שאלה על הסיפור', start: 'מאיפה מתחילים', partA: 'חלק א', partB: 'חלק ב', partC: 'חלק ג', testPass: 'עברנו בדיקה',
   testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה', retestDone: 'סוף בדיקה חוזרת',
-  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה', heshe: 'הוא או היא', talk: 'שיחה קצרה' };
+  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה', heshe: 'הוא או היא', talk: 'שיחה קצרה',
+  finalPass: 'עברנו מבחן סיום', finalMore: 'מבחן סיום: עוד תרגול' };
 
 
 
@@ -1180,37 +1220,49 @@ const helpLang = () => helpOn() ? langFor(settings.learner.native) : null;
 const uiLang = () => helpLang() || 'he';
 // words for the new screens: Hebrew always, English only as the help line
 const TX = {
-  he: { plTitle: 'הַתּוֹצָאוֹת שֶׁלָּנוּ', level: 'מַתְחִילִים בְּשָׁלָב', go: '▶ מַתְחִילִים', notTested: 'עוד לא נבדק',
+  he: { fin: '🎓 מִבְחַן הַסִּיּוּם', finTitle: 'מִבְחַן הַסִּיּוּם', finMore: 'עוֹד לֹא. הַתִּרְגּוּל שֶׁל כָּל יוֹם יִהְיֶה עַל', finAgain: 'אַחַר כָּךְ נִבְחָן שׁוּב.', cert: '🎓 הַתְּעוּדָה', gdTitle: 'סִיַּמְנוּ!', certHead: 'תְּעוּדַת סִיּוּם', print: '🖨 הַדְפָּסָה', next: 'מָה הָלְאָה?', finDone: '🎓 עָבַרְתִּי אֶת מִבְחַן הַסִּיּוּם',
+    parts: { read: 'קְרִיאָה', plain: 'בְּלִי נִקּוּד', vocab: 'מִלִּים', sent: 'מִשְׁפָּטִים', talk: 'שִׂיחוֹת', story: 'סִפּוּרִים' },
+    plTitle: 'הַתּוֹצָאוֹת שֶׁלָּנוּ', level: 'מַתְחִילִים בְּשָׁלָב', go: '▶ מַתְחִילִים', notTested: 'עוד לא נבדק',
     note: 'הבדיקה עוצרת בכישור הראשון שעוד לא מוכר. מה שלא נבדק ייבדק בהמשך הדרך.', settings: 'הַגְדָּרוֹת', startLink: '🧭 מֵאֵיפֹה מַתְחִילִים?',
     noteAdult: 'נִבְדֹּק שׁוּב בַּדֶּרֶךְ.', brand: 'עִבְרִית, צַעַד צַעַד', of: 'שָׁלָב', cont: '▶ מַמְשִׁיכִים', test: '✓ מִבְחָן',
     skillsH: 'הַבְּדִיקָה', practice: 'תִּרְגּוּל נוֹסָף', today: 'הַיּוֹם', fresh: 'חָדָשׁ בַּשָּׁלָב', review: 'חֲזָרָה', check: 'בְּדִיקָה קְצָרָה', rtTitle: 'בְּדִיקָה חוֹזֶרֶת',
     rtNote: 'הַתִּרְגּוּל שֶׁל כָּל יוֹם יִהְיֶה עַל מָה שֶׁעוֹד קָשֶׁה.', rtReady: 'אֶפְשָׁר לַעֲבֹר לַמִּבְחָן שֶׁל הַשָּׁלָב.', here: 'אֲנִי כָּאן', passed: '✓ עָבַרְתִּי', home: 'בַּיִת',
     skills: { letters: 'אוֹתִיּוֹת', nikud: 'נִקּוּד', words: 'מִלִּים קְצָרוֹת', long: 'מִלִּים אֲרֻכּוֹת', sentences: 'מִשְׁפָּטִים', plain: 'בְּלִי נִקּוּד', vocab: 'מָה זֶה אוֹמֵר', gender: 'זָכָר וּנְקֵבָה' } },
-  en: { plTitle: 'Your results', level: 'You start at level', go: 'Start', notTested: 'not tested yet',
+  en: { fin: 'Final test', finTitle: 'Final test results', finMore: 'Not yet. Daily practice now goes to', finAgain: 'Then you can take the final test again.', cert: 'My certificate', gdTitle: 'You did it!', certHead: 'Certificate of completion', print: 'Print', next: 'What next?', finDone: 'Final test passed',
+    parts: { read: 'Reading', plain: 'Without nikud', vocab: 'Words', sent: 'Sentences', talk: 'Conversations', story: 'Stories' },
+    plTitle: 'Your results', level: 'You start at level', go: 'Start', notTested: 'not tested yet',
     note: 'The test stops at the first reading skill that is new to you. Anything not tested yet is checked as you go.', settings: 'Settings', startLink: 'Where should I start?',
     brand: 'Hebrew, step by step', cont: 'Continue', test: 'Level test', skillsH: 'Placement results', only: 'Hebrew only', withHelp: 'Hebrew with help in English',
     practice: 'Extra practice', today: 'Today', fresh: 'New in this level', review: 'Review',
     check: 'A short check', rtTitle: 'Check-up results', rtNote: 'Daily practice now goes to what is still hard.', rtReady: 'You can take the level test now.',
     skills: { letters: 'Letters', nikud: 'Vowel marks (nikud)', words: 'Short words', long: 'Long words', sentences: 'Sentences', plain: 'Without nikud', vocab: 'Word meanings', gender: 'Masculine and feminine' } },
-  fr: { plTitle: 'Vos résultats', level: 'Vous commencez au niveau', go: 'Commencer', notTested: 'pas encore testé',
+  fr: { fin: 'Test final', finTitle: 'Résultats du test final', finMore: 'Pas encore. La pratique de chaque jour va maintenant à', finAgain: 'Ensuite, vous pourrez repasser le test final.', cert: 'Mon certificat', gdTitle: 'Vous avez réussi !', certHead: 'Certificat de fin de parcours', print: 'Imprimer', next: 'Et ensuite ?', finDone: 'Test final réussi',
+    parts: { read: 'Lecture', plain: 'Sans nikoud', vocab: 'Mots', sent: 'Phrases', talk: 'Conversations', story: 'Histoires' },
+    plTitle: 'Vos résultats', level: 'Vous commencez au niveau', go: 'Commencer', notTested: 'pas encore testé',
     note: "Le test s'arrête à la première compétence de lecture qui est nouvelle pour vous. Le reste sera vérifié en chemin.", settings: 'Paramètres', startLink: 'Par où commencer ?',
     brand: "L'hébreu, pas à pas", cont: 'Continuer', test: 'Test de niveau', skillsH: 'Résultats du test', only: 'Hébreu seulement', withHelp: 'Hébreu avec aide en français',
     practice: 'Pratique en plus', today: 'Aujourd’hui', fresh: 'Nouveau dans ce niveau', review: 'Révision',
     check: 'Un court test', rtTitle: 'Résultats du bilan', rtNote: 'La pratique de chaque jour va maintenant à ce qui reste difficile.', rtReady: 'Vous pouvez passer le test de niveau.',
     skills: { letters: 'Lettres', nikud: 'Voyelles (nikoud)', words: 'Mots courts', long: 'Mots longs', sentences: 'Phrases', plain: 'Sans nikoud', vocab: 'Sens des mots', gender: 'Masculin et féminin' } },
-  es: { plTitle: 'Tus resultados', level: 'Empiezas en el nivel', go: 'Empezar', notTested: 'aún sin evaluar',
+  es: { fin: 'Prueba final', finTitle: 'Resultados de la prueba final', finMore: 'Todavía no. La práctica diaria va ahora a', finAgain: 'Después podrás repetir la prueba final.', cert: 'Mi certificado', gdTitle: '¡Lo lograste!', certHead: 'Certificado de finalización', print: 'Imprimir', next: '¿Y ahora qué?', finDone: 'Prueba final aprobada',
+    parts: { read: 'Lectura', plain: 'Sin nikud', vocab: 'Palabras', sent: 'Frases', talk: 'Conversaciones', story: 'Cuentos' },
+    plTitle: 'Tus resultados', level: 'Empiezas en el nivel', go: 'Empezar', notTested: 'aún sin evaluar',
     note: 'La prueba se detiene en la primera habilidad de lectura que es nueva para ti. El resto se revisa sobre la marcha.', settings: 'Ajustes', startLink: '¿Por dónde empiezo?',
     brand: 'Hebreo, paso a paso', cont: 'Continuar', test: 'Prueba de nivel', skillsH: 'Resultados de la prueba', only: 'Solo hebreo', withHelp: 'Hebreo con ayuda en español',
     practice: 'Práctica extra', today: 'Hoy', fresh: 'Nuevo en este nivel', review: 'Repaso',
     check: 'Una prueba corta', rtTitle: 'Resultados del repaso', rtNote: 'La práctica diaria va ahora a lo que aún cuesta.', rtReady: 'Ya puedes hacer la prueba de nivel.',
     skills: { letters: 'Letras', nikud: 'Vocales (nikud)', words: 'Palabras cortas', long: 'Palabras largas', sentences: 'Frases', plain: 'Sin nikud', vocab: 'Significado de palabras', gender: 'Masculino y femenino' } },
-  ru: { plTitle: 'Ваши результаты', level: 'Вы начинаете с уровня', go: 'Начать', notTested: 'ещё не проверено',
+  ru: { fin: 'Итоговый тест', finTitle: 'Результаты итогового теста', finMore: 'Пока нет. Ежедневная практика теперь идёт на', finAgain: 'Потом можно снова пройти итоговый тест.', cert: 'Мой сертификат', gdTitle: 'Получилось!', certHead: 'Сертификат об окончании', print: 'Печать', next: 'Что дальше?', finDone: 'Итоговый тест пройден',
+    parts: { read: 'Чтение', plain: 'Без никуда', vocab: 'Слова', sent: 'Предложения', talk: 'Разговоры', story: 'Рассказы' },
+    plTitle: 'Ваши результаты', level: 'Вы начинаете с уровня', go: 'Начать', notTested: 'ещё не проверено',
     note: 'Тест останавливается на первом навыке чтения, который для вас новый. Остальное проверим по ходу.', settings: 'Настройки', startLink: 'С чего начать?',
     brand: 'Иврит, шаг за шагом', cont: 'Продолжить', test: 'Тест уровня', skillsH: 'Результаты теста', only: 'Только иврит', withHelp: 'Иврит с помощью на русском',
     practice: 'Дополнительная практика', today: 'Сегодня', fresh: 'Новое на этом уровне', review: 'Повторение',
     check: 'Короткая проверка', rtTitle: 'Результаты проверки', rtNote: 'Ежедневная практика теперь идёт на то, что ещё трудно.', rtReady: 'Можно пройти тест уровня.',
     skills: { letters: 'Буквы', nikud: 'Огласовки (никуд)', words: 'Короткие слова', long: 'Длинные слова', sentences: 'Предложения', plain: 'Без никуда', vocab: 'Значение слов', gender: 'Мужской и женский род' } },
-  ar: { plTitle: 'نتائجك', level: 'تبدأ من المستوى', go: 'ابدأ', notTested: 'لم يُختبر بعد',
+  ar: { fin: 'الاختبار النهائي', finTitle: 'نتائج الاختبار النهائي', finMore: 'ليس بعد. يذهب التدريب اليومي الآن إلى', finAgain: 'بعدها يمكنك إعادة الاختبار النهائي.', cert: 'شهادتي', gdTitle: 'لقد نجحت!', certHead: 'شهادة إتمام', print: 'طباعة', next: 'ماذا بعد؟', finDone: 'اجتزت الاختبار النهائي',
+    parts: { read: 'القراءة', plain: 'بدون نيكود', vocab: 'الكلمات', sent: 'الجمل', talk: 'المحادثات', story: 'القصص' },
+    plTitle: 'نتائجك', level: 'تبدأ من المستوى', go: 'ابدأ', notTested: 'لم يُختبر بعد',
     note: 'يتوقف الاختبار عند أول مهارة قراءة جديدة عليك. الباقي نفحصه لاحقًا.', settings: 'الإعدادات', startLink: 'من أين أبدأ؟',
     brand: 'العبرية خطوة بخطوة', cont: 'متابعة', test: 'اختبار المستوى', skillsH: 'نتائج الاختبار', only: 'العبرية فقط', withHelp: 'العبرية مع مساعدة بالعربية',
     practice: 'تدريب إضافي', today: 'اليوم', fresh: 'جديد في هذا المستوى', review: 'مراجعة',
@@ -1392,7 +1444,7 @@ function applyLook() {
   const pt = $('#parent .top .title');
   if (adult) bi(pt, T('settings'), E('settings')); else pt.textContent = 'הגדרות להורים';
   $$('.round.home').forEach(x => { x.textContent = adult ? '→' : '🏠'; });
-  const eh = $('#end .softBtn.home'); if (eh) eh.textContent = adult ? T('home') : '🏠';
+  $$('#end .softBtn.home, #grad .softBtn.home').forEach(eh => { eh.textContent = adult ? T('home') : '🏠'; });
   const bs = $('.brandSub'); if (adult) bi(bs, T('brand'), E('brand')); else bs.textContent = 'קוֹרְאִים צַעַד אַחַר צַעַד';
 }
 function applyFont() {
@@ -1415,7 +1467,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog', 'graduated', 'finalTries'];
 // every synced setting carries the time it was last changed, so two devices that change different settings both keep their change
 // (older versions kept one time for all settings: it becomes the starting time of each one)
 let settingsKT = lsGet('shalom-settings-kt', null);
@@ -2366,7 +2418,7 @@ function vocabUnit() {
 const partnerOf = w => w.of ? WORDS.find(x => x.w === w.of) : WORDS.find(x => x.of === w.w);
 function meaningPool(q) {
   const all = lookWords();
-  if (lesson && (lesson.mode === 'place' || lesson.mode === 'retest')) return all;
+  if (lesson && (lesson.mode === 'place' || lesson.mode === 'retest' || lesson.mode === 'final')) return all;
   const t = vocabUnit(), order = THEME_ORDER[look()];
   if (!t) return all;
   const unit = all.filter(w => w.t === t), before = all.filter(w => order.indexOf(w.t) < order.indexOf(t));
@@ -2912,6 +2964,7 @@ function dashboard(now) {
   const c = bi(el('button', 'lessonBtn'), T('cont'), E('cont')); c.id = 'dashGo'; c.onclick = startLesson; row.appendChild(c);
   const t = bi(el('button', 'testBtn'), T('test'), E('test')); t.id = 'dashTest'; t.onclick = () => startTest(now); row.appendChild(t);
   d.appendChild(row);
+  const fb = finalButton(); if (fb) d.appendChild(fb);
   return d;
 }
 // the activities of a level; the adults' look drops the cartoon pictures from the menu, keeping the letters
@@ -2935,6 +2988,12 @@ function actsFor(n) {
   });
   return acts;
 }
+// the way to the finish: the final test once it is offered, the certificate once it is passed
+function finalButton() {
+  if (settings.graduated) { const b = bi(el('button', 'finalBtn done'), T('cert'), E('cert')); b.id = 'finalBtn'; b.onclick = () => go('grad'); return b; }
+  if (!finalReady()) return null;
+  const b = bi(el('button', 'finalBtn'), T('fin'), E('fin')); b.id = 'finalBtn'; b.onclick = startFinal; return b;
+}
 function levelCard(n, now) {
   const lv = LEVELS[n - 1], p = levelProgress(n), adult = look() === 'adult';
   const sec = el('div', 'lvl' + (n === now ? ' now' : n > now ? ' later' : ''));
@@ -2952,6 +3011,7 @@ function levelCard(n, now) {
     const go1 = el('button', 'lessonBtn', '▶ מַתְחִילִים'); go1.onclick = startLesson; row.appendChild(go1);
     const t = el('button', 'testBtn', '✓ בְּדִיקַת שָׁלָב'); t.onclick = () => startTest(n); row.appendChild(t);
     sec.appendChild(row);
+    const fb = finalButton(); if (fb) sec.appendChild(fb);
   }
   return sec;
 }
@@ -3039,6 +3099,41 @@ function retestDone(l) {
 }
 const startLesson = () => retestDue() ? startRetest() : startToday();
 const startTest = n => runSteps('test', LEVELS[n - 1].test, { level: n });
+// the finish line: the final test checks each of its parts, and every part at its bar graduates.
+// [part, steps]; a step is [screen, rounds, variant, skill]: its answers count for its part and for that skill
+const FINAL = {
+  language: [['read', [['pick', 4, 'long', 'long'], ['pick', 4, 'plain', 'plain']]],
+    ['vocab', [['meaning', 8, null, 'vocab']]],
+    ['sent', [['gap', 4, null, 'sentences'], ['form', 4, null, 'gender'], ['heshe', 4, null, 'gender']]],
+    ['talk', [['story', 3, 'talk', 'vocab']]]],
+  reading: [['read', [['pick', 4, 'long', 'long'], ['read', 3, 'long', 'long']]],
+    ['plain', [['pick', 4, 'plain', 'plain'], ['sentence', 2, 'plain', 'plain'], ['story', 1, 'plain', 'plain']]],
+    ['sent', [['sentence', 3, null, 'sentences'], ['gap', 4, null, 'sentences']]],
+    ['story', [['story', 3, null, 'sentences']]]]
+};
+const finalParts = () => FINAL[track()] || FINAL.reading;
+const finalSkills = () => [...new Set(finalParts().flatMap(([, sts]) => sts.map(st => st[3])))];
+// offered on the last level, once every skill the final test covers is at its bar
+const finalReady = (sk = settings.skills) => curLevel() === LEVELS.length && !!sk && finalSkills().every(k => sk[k] != null && sk[k] >= PASS);
+const startFinal = () => runSteps('final', finalParts().flatMap(([part, sts]) => sts.map(st => Object.assign(st.slice(0, 3), { part, skill: st[3] }))),
+  { tally: {}, before: Object.assign({}, settings.skills) });
+const share = r => r.n ? r.ok / r.n : 0;
+let finalPrev = null;
+function finalDone(l) {
+  const parts = {}, skills = {};
+  for (const [key, r] of Object.entries(l.tally)) { const [kind, k] = key.split(':'); (kind === 'p' ? parts : skills)[k] = share(r); }
+  const short = finalParts().map(([p]) => p).filter(p => (parts[p] || 0) < PASS);
+  // a part that falls short puts its skills back into daily practice, even where the skill itself scored well elsewhere
+  short.forEach(p => finalParts().find(x => x[0] === p)[1].forEach(st => { skills[st[3]] = Math.min(skills[st[3]], parts[p] || 0); }));
+  settings.skillLog = [...(settings.skillLog || []), l.before].slice(-12);
+  settings.skills = Object.assign({}, l.before, skills, { at: Date.now(), level: curLevel() });
+  settings.sinceCheck = 0;
+  if (!short.length) settings.graduated = { at: Date.now(), track: track(), parts };
+  else settings.finalTries = (settings.finalTries || 0) + 1;
+  saveSettings();
+  if (!short.length) { go('grad'); return Sound.play([insItem('finalPass')]); }
+  finalPrev = { parts, short }; go('placed');
+}
 // placement: each step checks one skill and keeps its own score; the first reading skill that is not there yet decides the level,
 // and the reading skills above it are not tested. Passing every step lands on the stories: reading without nikud is
 // scored, but chosen on purpose, not by a short check. On the language track, vocabulary is always tested (last),
@@ -3065,6 +3160,10 @@ const passed = r => r.length > 0 && r.filter(Boolean).length / r.length >= PASS;
 function finish(results) {
   if (!lesson) return endRound(results);
   lesson.results.push(...results);
+  if (lesson.mode === 'final') {
+    const st = lesson.steps[lesson.i];
+    ['p:' + st.part, 's:' + st.skill].forEach(k => { const t = lesson.tally[k] = lesson.tally[k] || { ok: 0, n: 0 }; t.ok += results.filter(Boolean).length; t.n += results.length; });
+  }
   if (lesson.mode === 'place' || lesson.mode === 'retest') {
     const st = lesson.steps[lesson.i];
     lesson.scores[st.skill] = results.length ? results.filter(Boolean).length / results.length : 0;
@@ -3083,6 +3182,7 @@ function lessonDone() {
   const l = lesson; lesson = null;
   if (l.mode === 'place') return placeDone(l.level == null ? PLACE_TOP : l.level, l.scores);
   if (l.mode === 'retest') return retestDone(l);
+  if (l.mode === 'final') return finalDone(l);
   if (l.mode === 'lesson') { settings.sinceCheck = (settings.sinceCheck || 0) + 1; saveSettings(); return endRound(l.results, { ins: 'lessonEnd' }); }
   if (!passed(l.results)) return endRound(l.results, { ins: 'testMore', mark: '🌱', again: ['▶ מְתַרְגְּלִים', startLesson] });
   if (!settings.passed.includes(l.level)) settings.passed.push(l.level);
@@ -3203,6 +3303,7 @@ ENTER.placed = () => {
   checkPrev = null;
   $('#placed').dir = 'rtl';
   if (prev) return checkResults(sk, prev, n);
+  if (finalPrev) { const f = finalPrev; finalPrev = null; return finalResults(f); }
   bi($('#plTitle'), T('plTitle'), E('plTitle'));
   const lv = $('#plLevel'); lv.innerHTML = '';
   lv.appendChild(document.createTextNode(`${T('level')} ${n}`));
@@ -3214,6 +3315,31 @@ ENTER.placed = () => {
   $('#plGo').onclick = startLesson;
   Sound.play([insItem('placeDone')]);
 };
+// part rows, like the skill rows
+function partRows(box, parts) {
+  box.innerHTML = '';
+  finalParts().forEach(([p]) => {
+    const v = parts[p] || 0, row = el('div', 'skill' + (v < PASS ? ' low' : ''));
+    row.dataset.part = p;
+    row.appendChild(bi(el('span', 'sname'), TX.he.parts[p], helpOn() ? TX[helpLang()].parts[p] : ''));
+    const bar = el('span', 'sbar'), f = el('i'); f.style.width = Math.round(v * 100) + '%'; bar.appendChild(f); row.appendChild(bar);
+    row.appendChild(el('span', 'sval', Math.round(v * 100) + '%'));
+    box.appendChild(row);
+  });
+  return box;
+}
+// a final test one short of the line: what is there, what daily practice works on now, and the way back to the test
+function finalResults({ parts, short }) {
+  bi($('#plTitle'), T('finTitle'), E('finTitle'));
+  const lv = $('#plLevel'); lv.innerHTML = '';
+  lv.appendChild(document.createTextNode(T('finTitle')));
+  partRows($('#plSkills'), parts);
+  const nm = L => short.map(p => TX[L].parts[p]).join(', ');
+  bi($('#plNote'), `${T('finMore')} ${nm('he')}. ${T('finAgain')}`, helpOn() ? `${TX[helpLang()].finMore} ${nm(helpLang())}. ${TX[helpLang()].finAgain}` : '');
+  bi($('#plGo'), T('cont'), E('cont'));
+  $('#plGo').onclick = startToday;
+  Sound.play([insItem('finalMore')]);
+}
 // after a re-test: each skill with its change since the last check, then the way on
 function checkResults(sk, prev, n) {
   bi($('#plTitle'), T('rtTitle'), E('rtTitle'));
@@ -3222,12 +3348,49 @@ function checkResults(sk, prev, n) {
   lv.appendChild(el('small', '', LEVELS[n - 1].name));
   skillRows($('#plSkills'), sk, prev);
   const ready = n < LEVELS.length && sk[LEVEL_SKILL[n]] != null && sk[LEVEL_SKILL[n]] >= PASS;
+  const fin = !settings.graduated && finalReady(sk);
   bi($('#plNote'), T(ready ? 'rtReady' : 'rtNote'), E(ready ? 'rtReady' : 'rtNote'));
-  bi($('#plGo'), T(ready ? 'test' : 'cont'), E(ready ? 'test' : 'cont'));
-  $('#plGo').onclick = ready ? () => startTest(n) : startToday;
+  bi($('#plGo'), T(fin ? 'fin' : ready ? 'test' : 'cont'), E(fin ? 'fin' : ready ? 'test' : 'cont'));
+  $('#plGo').onclick = fin ? startFinal : ready ? () => startTest(n) : startToday;
   Sound.play([insItem('retestDone')]);
 }
 
+
+/* ================= GRADUATION ================= */
+// the certificate speaks to the learner in the form they chose at setup; without one, in the plural, as the lessons do
+const CERT_LINE = {
+  language: { m: 'סִיַּמְתָּ אֶת הַדֶּרֶךְ: אַתָּה קוֹרֵא וּמֵבִין עִבְרִית, וְיָכוֹל לְהַמְשִׁיךְ לְבַד.',
+    f: 'סִיַּמְתְּ אֶת הַדֶּרֶךְ: אַתְּ קוֹרֵאת וּמְבִינָה עִבְרִית, וִיכוֹלָה לְהַמְשִׁיךְ לְבַד.',
+    p: 'סִיַּמְנוּ אֶת הַדֶּרֶךְ: קוֹרְאִים וּמְבִינִים עִבְרִית, וְיוֹדְעִים לְהַמְשִׁיךְ לְבַד.' },
+  reading: { m: 'סִיַּמְתָּ אֶת הַדֶּרֶךְ: אַתָּה קוֹרֵא עִבְרִית, גַּם בְּלִי נִקּוּד.',
+    f: 'סִיַּמְתְּ אֶת הַדֶּרֶךְ: אַתְּ קוֹרֵאת עִבְרִית, גַּם בְּלִי נִקּוּד.',
+    p: 'סִיַּמְנוּ אֶת הַדֶּרֶךְ: קוֹרְאִים עִבְרִית, גַּם בְּלִי נִקּוּד.' }
+};
+const certLine = (tr = track(), g = addr()) => CERT_LINE[tr === 'language' ? 'language' : 'reading'][g || 'p'];
+// what comes next, in simple Hebrew, with the help line where it is on: [Hebrew, en, fr, es, ru, ar]
+const NEXT = {
+  adult: [['אוּלְפָּן: לוֹמְדִים עִם מוֹרֶה וַחֲבֵרִים', 'An ulpan: a class with a teacher and others', 'Un oulpan : un cours avec un professeur et d’autres élèves', 'Un ulpán: una clase con profesor y compañeros', 'Ульпан: занятия с учителем и группой', 'أولبان: صف مع معلم وزملاء'],
+    ['סְפָרִים קַלִּים, עִם נִקּוּד וּבְלִי', 'Easy books, with and without nikud', 'Des livres faciles, avec et sans nikoud', 'Libros fáciles, con y sin nikud', 'Лёгкие книги, с никудом и без', 'كتب سهلة، مع النيكود وبدونه'],
+    ['חֲדָשׁוֹת בְּעִבְרִית קַלָּה', 'News in easy Hebrew', 'Des nouvelles en hébreu facile', 'Noticias en hebreo fácil', 'Новости на лёгком иврите', 'أخبار بعبرية سهلة'],
+    ['פּוֹדְקַאסְטִים וְשִׁירִים בְּעִבְרִית', 'Podcasts and songs in Hebrew', 'Des podcasts et des chansons en hébreu', 'Pódcasts y canciones en hebreo', 'Подкасты и песни на иврите', 'بودكاست وأغانٍ بالعبرية'],
+    ['לְדַבֵּר: בַּחֲנוּת, בָּאוֹטוֹבּוּס, עִם הַשְּׁכֵנִים', 'Speak: at the shop, on the bus, with the neighbours', 'Parler : au magasin, dans le bus, avec les voisins', 'Hablar: en la tienda, en el autobús, con los vecinos', 'Говорить: в магазине, в автобусе, с соседями', 'تحدّث: في المتجر، في الحافلة، مع الجيران']],
+  kids: [['סְפָרִים לִילָדִים, עִם נִקּוּד'], ['לִקְרֹא בְּקוֹל עִם מִישֶׁהוּ בַּבַּיִת'], ['שִׁירִים וְסִפּוּרִים בְּעִבְרִית'], ['שְׁלָטִים בָּרְחוֹב: קוֹרְאִים גַּם בְּלִי נִקּוּד']]
+};
+ENTER.grad = () => {
+  const g = settings.graduated, adult = look() === 'adult';
+  $('#grad').dir = 'rtl';
+  bi($('#gdTitle'), T('gdTitle'), E('gdTitle'));
+  bi($('#certHead'), T('certHead'), E('certHead'));
+  $('#certLine').textContent = certLine(g && g.track);
+  partRows($('#certParts'), (g && g.parts) || {});
+  $('#certDate').textContent = new Date(g ? g.at : Date.now()).toLocaleDateString('he-IL');
+  bi($('#gdNextH'), T('next'), E('next'));
+  const ul = $('#gdNext'); ul.innerHTML = '';
+  const li = HELP_LANGS.indexOf(helpLang()) + 1;
+  NEXT[adult ? 'adult' : 'kids'].forEach(x => ul.appendChild(bi(el('li'), x[0], li > 0 ? x[li] : '')));
+  bi($('#gdPrint'), T('print'), E('print'));
+};
+$('#gdPrint').onclick = () => window.print();
 
 /* ================= END ================= */
 let againFn = null;
