@@ -70,7 +70,7 @@ const ABOVE = { 4: s => s[0] === 'form' || s[0] === 'sentence' || s[0] === 'gap'
   // 7. language track: masculine/feminine practised once the sentence level is reached, never before
   w = await load(st(6, { letters: 1, nikud: 1, words: 1, long: 1, sentences: .8, vocab: .9, gender: .4 })); E = s => w.eval(s);
   p = plan(w);
-  ok(qs(p, 'gender') >= 8 && p.filter(s => s[3] === 'gender').every(s => s[0] === 'form'), 'gender weak at level 6: the form activity, ' + qs(p, 'gender') + ' questions');
+  ok(qs(p, 'gender') >= 8 && p.filter(s => s[3] === 'gender').every(s => s[0] === 'form' || s[0] === 'heshe'), 'gender weak at level 6: the form and he-or-she activities, ' + qs(p, 'gender') + ' questions');
   p = plan(w, `4, settings.skills, 0`);
   ok(!p.some(s => s[0] === 'form'), 'level 4: no form activity even with a low score');
   // a step that needs a higher level is held back: the missing word (level 7) is not used for sentences at level 6

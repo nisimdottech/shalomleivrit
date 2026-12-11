@@ -23,8 +23,8 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
     ok(!now.document.querySelector('.dash') && !now.document.querySelector('.en'), `kids case ${i}: no dashboard, no English`);
     if (before) {
       const old = await load(st, before);
-      // phase 3 adds one activity (the right form) from level 6 on the language track; nothing else may differ
-      now.document.querySelectorAll('#freeMenu .act').forEach(b => { if (/הַצּוּרָה הַנְּכוֹנָה/.test(b.textContent)) b.remove(); });
+      // phases 3 and 6 add the language track's own activities from level 6 (the right form, he or she, a short conversation); nothing else may differ
+      now.document.querySelectorAll('#freeMenu .act').forEach(b => { if (/הַצּוּרָה הַנְּכוֹנָה|הוּא אוֹ הִיא|שִׂיחָה קְצָרָה/.test(b.textContent)) b.remove(); });
       for (const sel of ['#freeMenu', '#home .top', '#end', '#listen .guide', '#pick .guide', '#placed']) {
         ok(now.document.querySelector(sel).innerHTML === old.document.querySelector(sel).innerHTML, `kids case ${i}: ${sel} same as before`);
       }

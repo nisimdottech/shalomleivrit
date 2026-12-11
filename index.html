@@ -267,6 +267,11 @@
   .sline.read { color: var(--accent); }
   .sline:disabled { color: var(--soft); opacity: .45; }
   .story.done .sline { color: var(--ink); opacity: 1; }
+  .story.talk .sline { width: 82%; }
+  .story.talk .sline:nth-child(even) { margin-inline-start: auto; background: var(--warm-soft); }
+  .opt.who { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .opt.who .wPic { font-size: 1.6em; line-height: 1.1; }
+  .opt.who .wWord { font-size: .8em; font-weight: 700; }
 
   /* parent area */
   #parent { -webkit-user-select: text; user-select: text; font-family: var(--he); }
@@ -521,6 +526,18 @@
     <div class="sentence" id="fmText"></div>
     <div class="choices words" id="fmChoices"></div>
     <button class="softBtn main hidden" id="fmNext">הַבָּא ←</button>
+  </div>
+</section>
+
+<!-- ============ HE OR SHE? (hear what someone does, choose who: הוּא or הִיא, הֵם or הֵן) ============ -->
+<section id="heshe" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="hsDots"></div></div>
+  <button class="guide" data-ins="heshe"></button>
+  <div class="stage">
+    <button class="playBig" id="hsPlay" aria-label="שוב">🔊</button>
+    <div class="sentence hidden" id="hsText"></div>
+    <div class="choices" id="hsChoices"></div>
+    <button class="softBtn main hidden" id="hsNext">הַבָּא ←</button>
   </div>
 </section>
 
@@ -911,14 +928,16 @@ const INS = {
   findFirst: 'קֹדֶם פּוֹתְחִים מִלָּה',
   miss: 'שׁוֹמְעִים אֶת הַמִּלָּה, וּמוֹצְאִים אֶת הָאוֹת הַחֲסֵרָה',
   meaning: 'מַקְשִׁיבִים לַמִּלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה',
-  form: 'קוֹרְאִים, וּבוֹחֲרִים אֶת הַצּוּרָה הַנְּכוֹנָה'
+  form: 'קוֹרְאִים, וּבוֹחֲרִים אֶת הַצּוּרָה הַנְּכוֹנָה',
+  heshe: 'מַקְשִׁיבִים, וּבוֹחֲרִים: עַל מִי מְדַבְּרִים?',
+  talk: 'שִׂיחָה קְצָרָה: מַקְשִׁיבִים לְכָל שׁוּרָה, וְעוֹנִים עַל הַשְּׁאֵלָה'
 };
 const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
   end: 'סיום', lessonEnd: 'סיום רצף השלב', soundLetter: 'אות ראשונה', pick: 'מוצאים מילה', gap: 'המילה החסרה', story: 'סיפור',
   storyQ: 'שאלה על הסיפור', start: 'מאיפה מתחילים', partA: 'חלק א', partB: 'חלק ב', partC: 'חלק ג', testPass: 'עברנו בדיקה',
   testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה', retestDone: 'סוף בדיקה חוזרת',
-  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה' };
+  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה', heshe: 'הוא או היא', talk: 'שיחה קצרה' };
 
 
 
@@ -1696,7 +1715,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Sound
 /* ================= NAVIGATION ================= */
 let current = 'home', lastRound = null, lastV = null, roundN = null, roundV = null, lesson = null;
 const ENTER = {};
-const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss', 'meaning', 'form'];
+const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss', 'meaning', 'form', 'heshe'];
 const takeN = d => { const n = roundN || d; roundN = null; return n; };
 // variant of an activity: 'name'/'syl' for listening, 'easy'/'long' for words
 const takeV = d => { const v = roundV || d; roundV = null; return v; };
@@ -2627,6 +2646,45 @@ function nextForm(first) {
 }
 $('#fmNext').onclick = () => { fm.q++; nextForm(); };
 
+/* ================= HE OR SHE? (hear what someone does, choose who it is about) ================= */
+// only the verb tells: אוֹכֶלֶת תַּפּוּחַ is about her. A phrase in the singular offers הוּא and הִיא, one in the plural הֵם and הֵן,
+// so the choice is always masculine or feminine. Nothing is written until the answer: this is listening.
+const HESHE = PATTERNS.flatMap(p => p.v.map((v, i) => ({ s: v + ' ' + p.rest, who: i, e: p.e })));
+const heshePhrase = x => ({ key: 'hs-' + plain(x.s), cat: 'word', text: x.s, label: x.s, small: true });
+const whoPic = i => WHO[i][look() === 'adult' ? 1 : 2];
+let hs = {};
+ENTER.heshe = () => { hs = { q: 0, total: takeN(6), results: [], recent: [] }; nextHeshe(true); };
+function nextHeshe(first) {
+  if (hs.q >= hs.total) return finish(hs.results);
+  dots($('#hsDots'), hs.total, hs.q);
+  const x = fresh('heshe', HESHE, hs.recent); hs.x = x; hs.firstTry = true; hs.locked = false;
+  const item = heshePhrase(x), play = $('#hsPlay');
+  play.onclick = () => Sound.play([item], play);
+  const text = $('#hsText'); text.classList.add('hidden'); text.textContent = '';
+  $('#hsNext').classList.add('hidden');
+  const box = $('#hsChoices'); box.innerHTML = '';
+  const pair = x.who < 2 ? [0, 1] : [2, 3];
+  pair.forEach(i => {
+    const b = el('button', 'opt who', `<span class="wPic">${whoPic(i)}</span><span class="wWord">${WHO[i][0]}</span>`);
+    b.onclick = async () => {
+      if (hs.locked || b.classList.contains('no')) return;
+      if (i === x.who) {
+        hs.locked = true; b.classList.add('right'); await Cue.good();
+        record('hs-' + plain(x.s), x.s, hs.firstTry); hs.results.push(hs.firstTry);
+        text.textContent = WHO[i][0] + ' ' + x.s + ' ' + x.e; text.classList.remove('hidden');
+        $('#hsNext').classList.remove('hidden');
+        Sound.play([item], play);
+      } else {
+        hs.firstTry = false; b.classList.add('no'); await Cue.bad();
+        Sound.play([item], play);
+      }
+    };
+    box.appendChild(b);
+  });
+  Sound.play(first ? [insItem('heshe'), item] : [item], play);
+}
+$('#hsNext').onclick = () => { hs.q++; nextHeshe(); };
+
 
 /* ================= SHORT STORY (read line by line, then answer with a picture) ================= */
 let sy = {}, recentStories = [];
@@ -2638,14 +2696,17 @@ function syGuide(text, item) { const g = $('#syGuide'); g.textContent = text; g.
 const bareStoryKey = s => 'km-' + storyKey(s);
 ENTER.story = () => { sy = { q: 0, total: takeN(2), results: [], recent: [], v: takeV(null) }; nextStory(true); };
 const storyFace = t => sy.v === 'plain' ? male(t) : t;
+// the stories of the learner's look; variant 'talk': the short conversations only
+const storyPool = (v = sy.v) => STORIES.filter(s => (!s.k || s.k === look()) && (v !== 'talk' || s.talk));
 function nextStory(first) {
   if (sy.q >= sy.total) return finish(sy.results);
   dots($('#syDots'), sy.total, sy.q);
-  let avail = STORIES.filter(s => !sy.recent.includes(s) && !recentStories.includes(s)); if (!avail.length) avail = STORIES.filter(s => !sy.recent.includes(s));
-  const s = rnd(avail.length ? avail : STORIES); sy.recent.push(s); sy.s = s; sy.firstTry = true; sy.stage = 'lines';
+  const pool = storyPool();
+  let avail = pool.filter(s => !sy.recent.includes(s) && !recentStories.includes(s)); if (!avail.length) avail = pool.filter(s => !sy.recent.includes(s));
+  const s = rnd(avail.length ? avail : pool); sy.recent.push(s); sy.s = s; sy.firstTry = true; sy.stage = 'lines';
   recentStories.push(s); if (recentStories.length > STORIES.length / 2) recentStories.shift();
-  const g = syGuide(INS.story, insItem('story'));
-  const box = $('#syText'); box.className = 'story'; box.innerHTML = '';
+  const ik = s.talk ? 'talk' : 'story', g = syGuide(INS[ik], insItem(ik));
+  const box = $('#syText'); box.className = 'story' + (s.talk ? ' talk' : ''); box.innerHTML = '';
   $('#syPics').innerHTML = ''; $('#syNext').classList.add('hidden');
   const lines = s.lines.map((t, i) => {
     const b = el('button', 'sline' + (i === 0 ? ' cur' : ''), ''); b.textContent = storyFace(t);
@@ -2662,7 +2723,7 @@ function nextStory(first) {
     box.appendChild(b);
     return b;
   });
-  if (first) Sound.play([insItem('story')], g);
+  if (first) Sound.play([insItem(ik)], g);
 }
 function storyQuestion(s, box) {
   sy.stage = 'q';
@@ -2766,7 +2827,7 @@ function levelKeys(n) {
   if (n <= 5) return wordPool(n === 4 ? 'easy' : 'long').map(w => wordItem(w).key);
   if (n === 6) return sentencePool().map(x => sentItem(x).key);
   if (n === 7) return GAPS.map(gapKey);
-  if (n === 8) return STORIES.map(storyKey);
+  if (n === 8) return storyPool(null).map(storyKey);
   return [...WORDS.map(bareKey), ...SENTENCES.map(bareSentKey), ...GAPS.map(bareGapKey), ...STORIES.map(bareStoryKey)];
 }
 // share of the level's items read well: at least twice, at most a quarter wrong (a story or a gap counts once)
@@ -2856,13 +2917,15 @@ function dashboard(now) {
 // the activities of a level; the adults' look drops the cartoon pictures from the menu, keeping the letters
 // masculine or feminine: on the language track from the sentence levels on, in the menu and in the daily lesson
 const FORM_ACT = ['form', null, 'רוֹצֶה · רוֹצָה', 'הַצּוּרָה הַנְּכוֹנָה', 'קוֹרְאִים מִשְׁפָּט, וּבוֹחֲרִים אֶת הַצּוּרָה הַנְּכוֹנָה'];
+const HESHE_ACT = ['heshe', null, '👂 👨 · 👩', 'הוּא אוֹ הִיא?', 'שׁוֹמְעִים מָה עוֹשִׂים, וּבוֹחֲרִים עַל מִי מְדַבְּרִים'];
+const TALK_ACT = ['story', 'talk', '💬', 'שִׂיחָה קְצָרָה', 'שׁוֹמְעִים שִׂיחָה, וְעוֹנִים עַל שְׁאֵלָה'];
 const lessonOf = n => n >= 6 && track() === 'language' ? [...LEVELS[n - 1].lesson, ['form', 2]] : LEVELS[n - 1].lesson;
 const plainBig = big => { const x = big.replace(/\p{Extended_Pictographic}️?/gu, '').trim(); return x || big; };
 function actsFor(n) {
   const lv = LEVELS[n - 1], adult = look() === 'adult', acts = el('div', 'acts');
   const acts0 = n === 4 && track() === 'language'
     ? [...lv.acts, ['meaning', null, '👂 🖼️', 'מָה זֶה אוֹמֵר?', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה שֶׁלָּהּ']]
-    : n >= 6 && track() === 'language' ? [...lv.acts, FORM_ACT] : lv.acts;
+    : n >= 6 && track() === 'language' ? [...lv.acts, FORM_ACT, HESHE_ACT, TALK_ACT] : lv.acts;
   acts0.forEach(([id, v, big, title, what]) => {
     const b = el('button', 'act');
     b.appendChild(el('span', 'big', adult ? plainBig(big) : big));
@@ -2914,8 +2977,8 @@ const SKILL_PRACTICE = {
   long: [5, [['pick', 4, 'long'], ['read', 3, 'long'], ['build', 2, 'long']]],
   sentences: [6, [['sentence', 3], ['gap', 3, null, 7]]],
   plain: [9, [['pick', 3, 'plain'], ['sentence', 2, 'plain']]],
-  gender: [6, [['form', 4]], 'language'],
-  vocab: [4, [['meaning', 5]], 'language']
+  gender: [6, [['form', 4], ['heshe', 3]], 'language'],
+  vocab: [4, [['meaning', 5], ['story', 1, 'talk', 6]], 'language']
 };
 const dayNo = () => Math.floor(Date.now() / 864e5);
 const reached = (k, now = curLevel()) => { const p = SKILL_PRACTICE[k]; return !!p && p[0] <= now && (!p[2] || p[2] === track()); };
@@ -3318,6 +3381,7 @@ function readingItems() {
   const out = [];
   GAPS.forEach(x => { x.words.filter(wd => wd !== '_').forEach(wd => out.push(sentWordItem(wd))); [x.a, ...x.o].forEach(wd => out.push(sentWordItem(wd))); out.push(sentItem({ s: x.full })); });
   STORIES.forEach(st => { st.lines.forEach(t => out.push(lineItem(t))); out.push(questionItem(st.q)); });
+  HESHE.forEach(x => out.push(heshePhrase(x)));
   FORMS.forEach(x => { x.words.filter(wd => wd !== '_').forEach(wd => out.push(sentWordItem(wd))); [x.a, x.o].forEach(wd => out.push(sentWordItem(wd)));
     (x.k === 'me' ? [x.a, x.o] : [x.a]).forEach(f => out.push(sentItem({ s: x.s.replace('_', f) }))); });
   return out;

@@ -3,9 +3,9 @@ const { load, errors } = require('./harness.cjs');
   const w = await load();
   const E = s => w.eval(s);
   const acts = { listen: ['name', 'syl'], sound: ['letter', 'syl', 'plain'], rows: [null, 'plain'], read: ['easy', 'long'], build: ['easy', 'long'],
-    sentence: [null, 'plain'], pick: ['easy', 'long', null, 'plain'], gap: [null, 'plain'], story: [null, 'plain'], find: ['easy', 'long', 'mix', 'plain'], miss: ['easy', 'long'], meaning: [null] };
-  const next = { listen: 'nextListen', sound: 'nextSound', rows: 'nextRow', read: 'nextWord', build: 'nextBuild', sentence: 'nextSentence', pick: 'nextPick', gap: 'nextGap', story: 'nextStory', find: 'nextFind', miss: 'nextMiss', meaning: 'nextMeaning' };
-  const state = { listen: 'ls', sound: 'sd', rows: 'rw', read: 'rd', build: 'bd', sentence: 'st', pick: 'pk', gap: 'gp', story: 'sy', find: 'fd', miss: 'ms', meaning: 'mn' };
+    sentence: [null, 'plain'], pick: ['easy', 'long', null, 'plain'], gap: [null, 'plain'], story: [null, 'plain', 'talk'], find: ['easy', 'long', 'mix', 'plain'], miss: ['easy', 'long'], meaning: [null], heshe: [null] };
+  const next = { listen: 'nextListen', sound: 'nextSound', rows: 'nextRow', read: 'nextWord', build: 'nextBuild', sentence: 'nextSentence', pick: 'nextPick', gap: 'nextGap', story: 'nextStory', find: 'nextFind', miss: 'nextMiss', meaning: 'nextMeaning', heshe: 'nextHeshe' };
+  const state = { listen: 'ls', sound: 'sd', rows: 'rw', read: 'rd', build: 'bd', sentence: 'st', pick: 'pk', gap: 'gp', story: 'sy', find: 'fd', miss: 'ms', meaning: 'mn', heshe: 'hs' };
   const fails = {};
   const allL = JSON.parse(E('JSON.stringify(LETTERS.map(l=>l.id))')), allV = JSON.parse(E('JSON.stringify(ALL_VOWELS)'));
   const pickN = (arr, n) => arr.slice().sort(() => Math.random() - .5).slice(0, n);
