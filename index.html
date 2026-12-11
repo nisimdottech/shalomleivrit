@@ -1002,7 +1002,7 @@ const phon = text => text.replace(/[א-ת][֑-ׇא-ת]*/g, t => t.split(MAQAF).m
 /* Natural voices are built for ordinary Hebrew without nikud and follow nikud only partly (a ב without its
    marks becomes "b"). For whole words and sentences they get full spelling (כתיב מלא) instead:
    לִבְדֹּק → לבדוק, דֹּב → דוב, בַּרְוָז → ברווז, עַגְבָנִיָּה → עגבנייה. */
-const MALE_FIX = { 'אִמָּא': 'אמא', 'עִם': 'עם', 'אֵיפֹה': 'איפה', 'מִמָּה': 'ממה', 'לִוְיָתָן': 'לווייתן' };
+const MALE_FIX = { 'אִמָּא': 'אמא', 'עִם': 'עם', 'אֵיפֹה': 'איפה', 'מִמָּה': 'ממה', 'לִוְיָתָן': 'לווייתן', 'בִּנְיָן': 'בניין' };
 const maleWord = w => MALE_FIX[w] || malePieces(w).join('');
 // the full spelling, one piece per letter of the pointed word (כִּסֵּא → כי·ס·א), so the opening vowel letter can be found
 function malePieces(w) {
@@ -2331,13 +2331,42 @@ function nextPick(first) {
 // tests what a word means apart from reading it: nothing is written, so a learner who cannot read yet still shows the words they know
 let mn = {};
 const meanKey = w => 'mean-' + plain(w.w);
+// the words are taught in themed units (THEMES, in the look's THEME_ORDER). The current unit is the first one
+// where fewer than PASS of its words are known; two questions in three come from it, the third reviews an earlier unit,
+// words answered wrongly first. Placement and re-tests sample every unit.
+const lookWords = () => WORDS.filter(w => !w.k || w.k === look());
+const wordKnown = w => { const s = stats[meanKey(w)]; return !!s && s.n - s.w > s.w; };
+function vocabUnit() {
+  const ws = lookWords();
+  for (const t of THEME_ORDER[look()]) {
+    const u = ws.filter(w => w.t === t);
+    if (u.length && u.filter(wordKnown).length / u.length < PASS) return t;
+  }
+  return null;
+}
+const partnerOf = w => w.of ? WORDS.find(x => x.w === w.of) : WORDS.find(x => x.of === w.w);
+function meaningPool(q) {
+  const all = lookWords();
+  if (lesson && (lesson.mode === 'place' || lesson.mode === 'retest')) return all;
+  const t = vocabUnit(), order = THEME_ORDER[look()];
+  if (!t) return all;
+  const unit = all.filter(w => w.t === t), before = all.filter(w => order.indexOf(w.t) < order.indexOf(t));
+  if (q % 3 === 2 && before.length) {
+    const missed = before.filter(w => { const s = stats[meanKey(w)]; return s && s.w > 0 && !wordKnown(w); });
+    return missed.length ? missed : before;
+  }
+  const open = unit.filter(w => !wordKnown(w));
+  return open.length >= 2 ? open : unit;
+}
 ENTER.meaning = () => { mn = { q: 0, total: takeN(6), results: [], recent: [] }; nextMeaning(true); };
 function nextMeaning(first) {
   if (mn.q >= mn.total) return finish(mn.results);
   dots($('#mnDots'), mn.total, mn.q);
-  const w = fresh('meaning', WORDS, mn.recent); mn.w = w; mn.firstTry = true; mn.locked = false;
-  const seen = new Set([w.e]), others = [];
-  shuffle(WORDS).forEach(x => { if (others.length < 3 && !seen.has(x.e)) { seen.add(x.e); others.push(x); } });
+  const w = fresh('meaning', meaningPool(mn.q), mn.recent); mn.w = w; mn.firstTry = true; mn.locked = false;
+  // the other form first when it has its own picture (👨‍⚕️ / 👩‍⚕️), then words from the same unit, then any
+  const seen = new Set([w.e]), others = [], pair = partnerOf(w), all = lookWords();
+  [...(pair ? [pair] : []), ...shuffle(all.filter(x => x.t === w.t)), ...shuffle(all)]
+    .forEach(x => { if (others.length < 3 && !seen.has(x.e)) { seen.add(x.e); others.push(x); } });
   const play = $('#mnPlay'); play.onclick = () => Sound.play([wordItem(w)], play);
   const box = $('#mnChoices'); box.innerHTML = '';
   shuffle([w, ...others]).forEach(o => {

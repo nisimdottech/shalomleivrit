@@ -114,7 +114,7 @@ try { before = execSync('git show phase-2-adult-look:index.html', { cwd: REPO, m
     const now = await load(legacy), old = await load(legacy, before);
     now.eval("go('parent')"); old.eval("go('parent')");
     ok(!now.document.querySelector('#parent .en'), 'kids: no help lines in Settings');
-    const vis = d => [...d.querySelectorAll('#parent :is(h3,b,p,button)')].filter(n => !n.closest('.adultOnly') && !n.closest('#pAddrBox')).map(n => n.textContent.trim()).join('|');
+    const vis = d => [...d.querySelectorAll('#parent :is(h3,b,p,button)')].filter(n => !n.closest('.adultOnly') && !n.closest('#pAddrBox')).map(n => n.textContent.trim().replace(/^\d+ מילים/, 'N מילים')).join('|');   // the word count grows with the word bank (phase 6)
     ok(vis(now.document) === vis(old.document), 'kids: Settings texts same as before');
     ok(now.eval("getComputedStyle(document.querySelector('#pAddrBox')).display") === 'none', 'kids without a learner: no address box');
   }
