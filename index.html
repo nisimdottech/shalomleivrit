@@ -1091,15 +1091,33 @@ function combineStats() {
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
 const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say'];
-const syncedPart = () => JSON.stringify(SYNC_KEYS.map(k => settings[k]));
-let settingsT = lsGet('shalom-settings-t', 0), lastSynced = syncedPart();
+// every synced setting carries the time it was last changed, so two devices that change different settings both keep their change
+// (older versions kept one time for all settings: it becomes the starting time of each one)
+let settingsKT = lsGet('shalom-settings-kt', null);
+if (!settingsKT) { const t0 = lsGet('shalom-settings-t', 0); settingsKT = Object.fromEntries(SYNC_KEYS.map(k => [k, t0])); lsSet('shalom-settings-kt', settingsKT); }
+const keySnap = Object.fromEntries(SYNC_KEYS.map(k => [k, JSON.stringify(settings[k])]));
 const saveSettings = () => {
   lsSet('shalom-settings', settings);
-  const now = syncedPart();
-  if (now !== lastSynced) { lastSynced = now; settingsT = Date.now(); lsSet('shalom-settings-t', settingsT); cloudDirty(); }
+  let changed = false;
+  SYNC_KEYS.forEach(k => { const v = JSON.stringify(settings[k]); if (v !== keySnap[k]) { keySnap[k] = v; settingsKT[k] = Date.now(); changed = true; } });
+  if (changed) { lsSet('shalom-settings-kt', settingsKT); cloudDirty(); }
 };
-const saveStats = () => { lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); combineStats(); cloudDirty(); };
-function record(key, label, ok) { const s = myStats[key] || (myStats[key] = { n: 0, w: 0, label }); s.n++; if (!ok) s.w++; s.label = label; saveStats(); }
+// recent answers with their time: when a reset made on another device arrives late, answers given after it are kept
+const STATS_LOG_MAX = 2000;
+let statsLog = lsGet('shalom-stats-log', []);
+const saveStats = () => { lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); lsSet('shalom-stats-log', statsLog); combineStats(); cloudDirty(); };
+function record(key, label, ok) {
+  const s = myStats[key] || (myStats[key] = { n: 0, w: 0, label }); s.n++; if (!ok) s.w++; s.label = label;
+  statsLog.push([key, ok ? 1 : 0, Date.now()]); if (statsLog.length > STATS_LOG_MAX) statsLog.splice(0, statsLog.length - STATS_LOG_MAX);
+  saveStats();
+}
+// a reset at time t: keep only this device's answers given after it
+function resetMyStatsAt(t) {
+  const labels = Object.fromEntries(Object.entries(myStats).map(([k, x]) => [k, x.label]));
+  myStats = {}; statsSince = t;
+  statsLog = statsLog.filter(e => e[2] > t);
+  statsLog.forEach(([k, ok]) => { const x = myStats[k] || (myStats[k] = { n: 0, w: 0, label: labels[k] || '' }); x.n++; if (!ok) x.w++; });
+}
 
 // the placement check uses every letter and nikud, whatever the parent has chosen so far
 let placing = false;
@@ -1194,13 +1212,18 @@ function vpSrc(key) {
 // keep the whole pack on the device, so it also works offline (once per pack version)
 async function cacheVoicePack() {
   if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
-  const ver = VP.voice + ':' + Object.keys(VP.items).length;
+  // ':2': check once more on devices where an older version marked the pack saved with files missing
+  const ver = VP.voice + ':' + Object.keys(VP.items).length + ':2';
   if (lsGet('shalom-vp-cached', '') === ver) return;
   const urls = [...new Set(Object.values(VP.items).flatMap(fs => fs.map(x => vpUrl(x.f))))];
   const c = await caches.open('shalom-v1');
+  // offline, the service worker answers with the app page: that is not a sound file
+  const good = r => !!r && r.ok && !/text\/html/i.test(r.headers.get('content-type') || '');
+  let ok = true;
   for (let i = 0; i < urls.length; i += 6)
-    await Promise.all(urls.slice(i, i + 6).map(u => c.match(u).then(hit => hit || fetch(u).then(r => r.ok && c.put(u, r))).catch(() => {})));
-  lsSet('shalom-vp-cached', ver);
+    await Promise.all(urls.slice(i, i + 6).map(u => c.match(u).then(hit => good(hit) || fetch(u).then(r => { if (!good(r)) throw new Error('miss'); return c.put(u, r); })).catch(() => { ok = false; })));
+  // marked done only when every file is stored; otherwise the next start fetches what is still missing
+  if (ok) lsSet('shalom-vp-cached', ver);
 }
 const hasRecording = k => Rec.known.has(k) || packed.has(k);
 const hasAudio = k => hasRecording(k) || !!vpSrc(k);
@@ -1713,6 +1736,14 @@ function bareOpening(w) {
   if (mater) chunk += pc[1];
   return chunk === L0 + BARE_CLASS[w.fc.v.g] ? { L: L0, g: w.fc.v.g } : null;
 }
+// words whose opening shows without nikud; widened like soundPool when the chosen letters and nikud give too few
+function barePool() {
+  const ex = soundPool().filter(bareOpening);
+  if (ex.length >= 3) return ex;
+  const kl = new Set(learnedLetters()), all = WORDS.filter(bareOpening);
+  const byLetter = all.filter(w => kl.has(w.fc.id));
+  return byLetter.length >= 3 ? byLetter : all;
+}
 function bareSoundOptions(w) {
   const o = bareOpening(w), id = w.fc.id;
   const mk = g => ({ disp: o.L + BARE_CLASS[g], item: sylItem(id, g) });
@@ -1730,7 +1761,7 @@ function nextSound(first) {
   if (sd.q >= sd.total) return finish(sd.results);
   dots($('#sdDots'), sd.total, sd.q);
   const letterMode = sd.mode === 'letter', bare = sd.mode === 'plain';
-  const pool = letterMode ? letterPool() : bare ? soundPool().filter(bareOpening) : soundPool();
+  const pool = letterMode ? letterPool() : bare ? barePool() : soundPool();
   const w = fresh(sd.mode, pool, sd.recent); sd.w = w; sd.firstTry = true; sd.locked = false;
   const { target, options } = letterMode
     ? letterOptions(w.fc.id, learnedLetters().filter(id => !L[id].base))
@@ -2904,7 +2935,7 @@ $('#recImport').onchange = async e => {
     $('#recMsg').textContent = `יובאו ${n} הקלטות.`;
   } catch (err) { $('#recMsg').textContent = 'הקובץ לא תקין.'; }
 };
-$('#resetStats').onclick = () => { myStats = {}; otherStats = {}; statsSince = Date.now(); saveStats(); ENTER.parent(); };
+$('#resetStats').onclick = () => { myStats = {}; otherStats = {}; statsSince = Date.now(); statsLog = []; saveStats(); ENTER.parent(); };
 
 /* ================= CLOUD SYNC (the parent's own Google Drive, hidden app folder) ================= */
 // OAuth client ID from Google Cloud Console (Web application). Empty = sync is not offered.
@@ -2977,31 +3008,50 @@ const Cloud = (() => {
   // the metadata part must hold `parents` before it is serialised
   function uploadNew(meta, body, type) { meta.parents = ['appDataFolder']; return upload(null, meta, body, type); }
 
+  // each device writes only its own file (state-<device>.json), so two devices never overwrite each other;
+  // the shared state.json of older versions is still read, so nothing saved there is lost
+  const MINE = 'state-' + device + '.json';
   async function syncState(files) {
-    const f = files.find(x => x.name === 'state.json');
-    const remote = f ? await (await api(`${API}/${f.id}?alt=media`)).json() : {};
-    let changed = false;
-    // settings: the most recent edit wins
-    if ((remote.settingsT || 0) > settingsT) {
-      SYNC_KEYS.forEach(k => { if (k in (remote.settings || {})) settings[k] = remote.settings[k]; });
-      settingsT = remote.settingsT; lastSynced = syncedPart(); lsSet('shalom-settings', settings); lsSet('shalom-settings-t', settingsT); changed = true;
+    const read = async f => (await api(`${API}/${f.id}?alt=media`)).json();
+    const srcs = {};   // device -> { settings, kt, resetAt, since, stats }
+    let legacyReset = 0;
+    const old = files.find(x => x.name === 'state.json');
+    if (old) {
+      const r = await read(old) || {};
+      legacyReset = r.resetAt || 0;
+      const kt = Object.fromEntries(SYNC_KEYS.map(k => [k, r.settingsT || 0]));
+      srcs[''] = { settings: r.settings || {}, kt, resetAt: 0 };
+      Object.entries(r.stats || {}).forEach(([d, e]) => { if (e) srcs[d] = { settings: {}, kt: {}, resetAt: 0, since: e.since || 0, stats: e.s || {} }; });
     }
+    for (const f of files.filter(x => /^state-.+\.json$/.test(x.name) && x.name !== MINE)) {
+      const r = await read(f) || {};
+      const d = r.device || f.name.slice(6, -5);
+      if (d === device) continue;
+      srcs[d] = { settings: r.settings || {}, kt: r.settingsKT || {}, resetAt: r.resetAt || 0, since: r.since || 0, stats: r.stats || {} };
+    }
+    let changed = false;
+    // settings: for each setting, the most recent change on any device wins
+    SYNC_KEYS.forEach(k => {
+      let best = settingsKT[k] || 0, val, found = false;
+      Object.values(srcs).forEach(x => { if (k in x.settings && (x.kt[k] || 0) > best) { best = x.kt[k]; val = x.settings[k]; found = true; } });
+      if (found) { settings[k] = val; settingsKT[k] = best; keySnap[k] = JSON.stringify(val); changed = true; }
+    });
+    if (changed) { lsSet('shalom-settings', settings); lsSet('shalom-settings-kt', settingsKT); }
     // stats: every device keeps its own counts; a reset anywhere clears counts made before it
-    const resetAt = Math.max(remote.resetAt || 0, statsSince);
-    if (resetAt > statsSince) { myStats = {}; statsSince = resetAt; changed = true; }
-    const devs = remote.stats || {};
+    const resetAt = Math.max(statsSince, legacyReset, ...Object.values(srcs).map(x => x.resetAt || 0));
+    if (resetAt > statsSince) { resetMyStatsAt(resetAt); changed = true; }
     const others = {};
-    Object.entries(devs).forEach(([d, e]) => { if (d !== device && e && (e.since || 0) >= resetAt) others[d] = e.s || {}; });
+    Object.entries(srcs).forEach(([d, x]) => { if (d && d !== device && x.stats && (x.since || 0) >= resetAt) others[d] = x.stats; });
     if (JSON.stringify(others) !== JSON.stringify(otherStats)) { otherStats = others; changed = true; }
-    lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); combineStats();
+    lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); lsSet('shalom-stats-log', statsLog); combineStats();
     const out = {
-      app: 'shalom-le-ivrit', v: 1, resetAt,
-      settingsT: Math.max(settingsT, remote.settingsT || 0),
-      settings: Object.fromEntries(SYNC_KEYS.map(k => [k, settings[k]])),
-      stats: Object.assign({}, Object.fromEntries(Object.entries(devs).filter(([d, e]) => d !== device && (e.since || 0) >= resetAt)), { [device]: { since: statsSince, t: Date.now(), s: myStats } })
+      app: 'shalom-le-ivrit', v: 2, device, t: Date.now(), resetAt, since: statsSince,
+      settings: Object.fromEntries(SYNC_KEYS.map(k => [k, settings[k]])), settingsKT,
+      stats: myStats
     };
-    if (f) await upload(f.id, {}, JSON.stringify(out), 'application/json');
-    else await uploadNew({ name: 'state.json' }, JSON.stringify(out), 'application/json');
+    const own = files.find(x => x.name === MINE);
+    if (own) await upload(own.id, {}, JSON.stringify(out), 'application/json');
+    else await uploadNew({ name: MINE }, JSON.stringify(out), 'application/json');
     return changed;
   }
   async function syncRecordings(files) {
