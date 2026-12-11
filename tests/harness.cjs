@@ -6,8 +6,9 @@ const errors = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) errors.push('jsdomError: ' + e.message); });
 vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
-async function load(storage = {}) {
-  const dom = new JSDOM(html, { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
+// src: the page to load (another version of index.html, to compare against)
+async function load(storage = {}, src = html) {
+  const dom = new JSDOM(src, { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
       for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, JSON.stringify(v));
       w.fetch = async u => {
@@ -25,4 +26,4 @@ async function load(storage = {}) {
   await new Promise(r => setTimeout(r, 300));
   return dom.window;
 }
-module.exports = { load, errors };
+module.exports = { load, errors, REPO };

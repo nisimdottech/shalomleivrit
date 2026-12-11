@@ -317,6 +317,61 @@
     font-family: var(--read); font-weight: var(--readW); }
   .top .title, .lvlName b, .act .txt b, .endText { font-family: var(--read); font-weight: 700; }
   .brandText h1 { font-family: var(--book); font-weight: 700; }
+  /* ===== adults' look: the same app, calmer and plainer. Everything here is scoped, so the kids' look stays as it was ===== */
+  html[data-look="adult"] {
+    --bg: #f4f5f7; --paper: #fff; --ink: #1d2330; --soft: #687083; --line: #dfe3ea;
+    --accent: #16706a; --accent-soft: #e3f1ef; --warm: #c7772f; --warm-soft: #fbeedd;
+    --good: #2f8a57; --good-soft: #e2f2e8; --bad: #c2453b; --bad-soft: #f9e3e1;
+    --white: #fff; --tint: transparent; --onAccent: #fff; --text2: #3d4455; --mid: #fff4cf; --warnInk: #9a4f16;
+  }
+  html[data-look="adult"][data-theme="dark"] {
+    --bg: #16191f; --paper: #1f232b; --ink: #e7e9ee; --soft: #9aa1b0; --line: #313744;
+    --accent: #5fb8ae; --accent-soft: #1f3936; --warm: #e0a066; --warm-soft: #3f2e1f;
+    --good: #6cc08a; --good-soft: #1f3529; --bad: #e58a80; --bad-soft: #3e2422;
+    --white: #262b34; --tint: transparent; --onAccent: #0e1f1d; --text2: #c3c8d2; --mid: #3d3820; --warnInk: #eab07a;
+  }
+  html[data-look="adult"] .top .title, html[data-look="adult"] .lvlName b, html[data-look="adult"] .act .txt b,
+  html[data-look="adult"] .partHead b, html[data-look="adult"] .guide, html[data-look="adult"] .endText, html[data-look="adult"] .brandText h1 {
+    font-family: var(--he); font-weight: 700; }
+  html[data-look="adult"] .guide { font-weight: 500; border-width: 1px; border-radius: 12px; font-size: clamp(17px, 3.8vw, 21px); }
+  html[data-look="adult"] .round { width: 44px; height: 44px; border-radius: 10px; border-width: 1px; font-size: 20px; }
+  html[data-look="adult"] #parentBtn, html[data-look="adult"] .cloudPill { border-radius: 10px; font-size: 16px; padding: 0 14px; }
+  html[data-look="adult"] #parentBtn { color: var(--text2); }
+  html[data-look="adult"] .top .title { font-size: 22px; }
+  html[data-look="adult"] .brandMark { transform: none; box-shadow: none; border-radius: 12px; width: 46px; height: 46px; font-size: 28px; border-width: 1px; padding-bottom: 2px; }
+  html[data-look="adult"] .brandMark i, html[data-look="adult"] .brandText h1 .b2::after { display: none; }
+  html[data-look="adult"] .brandText h1 { font-size: clamp(22px, 5vw, 28px); }
+  html[data-look="adult"] .lvl { border-width: 1px; border-radius: 14px; background: var(--paper); }
+  html[data-look="adult"] .lvl.now { background: var(--paper); }
+  html[data-look="adult"] .lvlNum { width: 36px; height: 36px; font-size: 18px; border-width: 1px; }
+  html[data-look="adult"] .partHead::after { display: none; }
+  html[data-look="adult"] .act { border-width: 1px; border-radius: 12px; min-height: 64px; }
+  html[data-look="adult"] .act .big { font-size: clamp(22px, 4.6vw, 28px); min-width: 72px; }
+  html[data-look="adult"] .act .txt b { font-size: clamp(17px, 3.8vw, 20px); }
+  html[data-look="adult"] .act .txt small { font-size: clamp(14px, 3.2vw, 16px); }
+  html[data-look="adult"] .lessonBtn, html[data-look="adult"] .testBtn { border-radius: 12px; }
+  html[data-look="adult"] .softBtn { border-radius: 12px; border-width: 1px; font-size: 21px; }
+  html[data-look="adult"] :is(.opt, .picBig, .combo, .focus, .sline, .ltile, .vbtn, .lbtn, .slot, .word.joined, .sentence.joined, .startLink) { border-radius: 14px; }
+  html[data-look="adult"] .opt { border-width: 2px; }
+  html[data-look="adult"] .endMark { font-size: 72px; }
+  html[data-look="adult"] .endText { font-size: clamp(24px, 5.4vw, 32px); }
+  html[data-look="adult"] .kidsOnly, html[data-look="adult"] .ptab[data-tab="rec"] { display: none !important; }
+  /* a line of English help under Hebrew, only for grown-up learners who asked for it */
+  .en { display: block; unicode-bidi: isolate; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-weight: 400; font-size: .68em; color: var(--soft); line-height: 1.3; }
+  /* adults' home: where I am, how each skill is doing, and one button to go on */
+  .dash { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; font-family: var(--he); }
+  .dashTop { display: flex; align-items: center; gap: 14px; }
+  .dashName { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .dashName small { color: var(--soft); font-size: 15px; font-weight: 600; }
+  .dashName b { font-size: clamp(22px, 5vw, 28px); }
+  .dashPct { font-size: 22px; font-weight: 700; color: var(--accent); direction: ltr; }
+  .dash .bar { width: 100%; height: 8px; }
+  .dashH { font-size: 15px; font-weight: 700; color: var(--soft); margin: 0; }
+  .dash .skills { max-width: none; gap: 8px; }
+  .dash .skill { font-size: 16px; grid-template-columns: minmax(110px, 1fr) 2fr 48px; }
+  .dash .lvlBtns { margin-top: 0; }
+  .pracH { font-size: 18px; font-weight: 700; margin: 4px 4px 0; font-family: var(--he); }
 </style>
 </head>
 <body>
@@ -650,6 +705,15 @@
       <h3>צלילי תשובה</h3>
       <div class="row" id="pCues"></div>
       <p class="note">"דינג-דינג" עדין לתשובה נכונה, "המממ" רך כשעוד לא.</p>
+
+      <h3>מַרְאֶה</h3>
+      <div class="row" id="pLook"></div>
+      <p class="note">ילדים: צבעוני, עם הוראות בקול. מבוגרים: נקי ופשוט. ההתקדמות נשמרת.</p>
+      <div id="pHelpBox">
+        <h3>עֶזְרָה בַּשָּׁפָה שֶׁלִּי</h3>
+        <div class="row" id="pHelp"></div>
+        <p class="note">שורה קצרה בשפת האם, רק מתחת לכפתורים ולהגדרות. השיעורים נשארים בעברית בלבד.</p>
+      </div>
     </div>
 
     <div class="ppane" data-pane="voice">
@@ -658,20 +722,22 @@
         <div class="chips" id="pPackVoice"></div>
         <p class="note">לחיצה משמיעה את הקול ובוחרת בו. אותו צליל בכל מכשיר, גם בלי אינטרנט.</p>
 
-        <h3>בדיקת כל הצלילים</h3>
-        <div class="card">
+        <h3 class="kidsOnly">בדיקת כל הצלילים</h3>
+        <div class="card kidsOnly">
           <p id="auditAllNote"></p>
           <div class="row"><button class="tog small on" id="auditAll">🔊 להמשיך לבדוק</button><button class="tog small" id="auditAgain">לבדוק הכל מההתחלה</button></div>
           <p class="note">כל צליל מושמע לבד. 👍 נכון · 🔄 נוסח אחר · 👎 לא נכון. בסוף תופיע רשימת מה שסומן 👎: שלחו אותה, והצלילים יתוקנו.</p>
         </div>
       </div>
 
+      <div class="kidsOnly">
       <h3>בדיקה לפי סוג</h3>
       <div class="row">
         <button class="tog small" id="auditSyl">🔊 הברות</button>
         <button class="tog small" id="auditNames">שמות אותיות</button>
       </div>
       <p class="note">מקשיבים: 👍 נכון · 🔄 נוסח אחר · 👎 צריך הקלטה. הילד ישמע רק מה שאושר או הוקלט.</p>
+      </div>
 
       <h3>קול ממוחשב (גיבוי)</h3>
       <div class="card">
@@ -1123,7 +1189,9 @@ function partItem(p) {
 const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: '', theme: 'light', size: 1, guided: false,
   voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {}, passed: [],
   // who is learning: { age: 'child'|'teen'|'adult', native: 'he'|'en'|'ru'|…, ui: 'he'|'en' }; skills: placement scores by skill
-  learner: null, skills: null };
+  learner: null, skills: null,
+  // the look can be set by hand in Settings: 'auto' (by age), 'kids' or 'adult'
+  lookPref: 'auto' };
 let settings = Object.assign({}, DEF);
 try { Object.assign(settings, JSON.parse(localStorage.getItem('shalom-settings') || '{}')); } catch (e) {}
 if (!settings.levelSet) settings.level = 1;
@@ -1132,27 +1200,68 @@ if (!Array.isArray(settings.passed)) settings.passed = [];
 // 'language' for speakers of another language learning Hebrew (meaning and vocabulary first);
 // and two looks: 'kids' and 'adult'. No answer yet (and every device from before this) = a Hebrew-speaking child, as the app always was.
 const track = () => settings.learner && settings.learner.native && settings.learner.native !== 'he' ? 'language' : 'reading';
-const look = () => settings.learner && settings.learner.age && settings.learner.age !== 'child' ? 'adult' : 'kids';
-const uiLang = () => look() === 'adult' && settings.learner.ui === 'en' ? 'en' : 'he';
-// interface words for the screens that already speak the learner's language (the rest of the app follows in a later step)
+const look = () => settings.lookPref === 'kids' || settings.lookPref === 'adult' ? settings.lookPref
+  : settings.learner && settings.learner.age && settings.learner.age !== 'child' ? 'adult' : 'kids';
+// the app speaks Hebrew. A grown-up learner can ask for one short line in their own language under the app's own controls
+// (setup, results, Settings, the main buttons); the lessons stay in Hebrew only, with no translation. Children never see it.
+// learner.ui: 'he' (Hebrew only) or 'help' ('en' on devices set up before this meant the same)
+const HELP_LANGS = ['en', 'fr', 'es', 'ru', 'ar'];
+const langFor = native => HELP_LANGS.includes(native) ? native : 'en';
+const helpOn = () => look() === 'adult' && !!settings.learner && (settings.learner.ui === 'help' || settings.learner.ui === 'en');
+const helpLang = () => helpOn() ? langFor(settings.learner.native) : null;
+const uiLang = () => helpLang() || 'he';
+// words for the new screens: Hebrew always, English only as the help line
 const TX = {
   he: { plTitle: 'הַתּוֹצָאוֹת שֶׁלָּנוּ', level: 'מַתְחִילִים בְּשָׁלָב', go: '▶ מַתְחִילִים', notTested: 'עוד לא נבדק',
-    note: 'הבדיקה עוצרת בכישור הראשון שעוד לא מוכר. מה שלא נבדק ייבדק בהמשך הדרך.', settings: 'הגדרות', startLink: '🧭 מֵאֵיפֹה מַתְחִילִים?',
-    skills: { letters: 'אותיות', nikud: 'ניקוד', words: 'מילים קצרות', long: 'מילים ארוכות', sentences: 'הבנת משפטים', plain: 'קריאה בלי ניקוד', vocab: 'אוצר מילים' } },
-  en: { plTitle: 'Your results', level: 'You start at level', go: 'Start learning', notTested: 'not tested yet',
+    note: 'הבדיקה עוצרת בכישור הראשון שעוד לא מוכר. מה שלא נבדק ייבדק בהמשך הדרך.', settings: 'הַגְדָּרוֹת', startLink: '🧭 מֵאֵיפֹה מַתְחִילִים?',
+    noteAdult: 'נִבְדֹּק שׁוּב בַּדֶּרֶךְ.', brand: 'עִבְרִית, צַעַד צַעַד', of: 'שָׁלָב', cont: '▶ מַמְשִׁיכִים', test: '✓ מִבְחָן',
+    skillsH: 'הַבְּדִיקָה', practice: 'תִּרְגּוּל', here: 'אֲנִי כָּאן', passed: '✓ עָבַרְתִּי', home: 'בַּיִת',
+    skills: { letters: 'אוֹתִיּוֹת', nikud: 'נִקּוּד', words: 'מִלִּים קְצָרוֹת', long: 'מִלִּים אֲרֻכּוֹת', sentences: 'מִשְׁפָּטִים', plain: 'בְּלִי נִקּוּד', vocab: 'מָה זֶה אוֹמֵר' } },
+  en: { plTitle: 'Your results', level: 'You start at level', go: 'Start', notTested: 'not tested yet',
     note: 'The test stops at the first reading skill that is new to you. Anything not tested yet is checked as you go.', settings: 'Settings', startLink: 'Where should I start?',
-    skills: { letters: 'Letters', nikud: 'Vowel marks (nikud)', words: 'Short words', long: 'Long words', sentences: 'Understanding sentences', plain: 'Reading without nikud', vocab: 'Vocabulary' } }
+    brand: 'Hebrew, step by step', cont: 'Continue', test: 'Level test', skillsH: 'Placement results', only: 'Hebrew only', withHelp: 'Hebrew with help in English',
+    skills: { letters: 'Letters', nikud: 'Vowel marks (nikud)', words: 'Short words', long: 'Long words', sentences: 'Sentences', plain: 'Without nikud', vocab: 'Word meanings' } },
+  fr: { plTitle: 'Vos résultats', level: 'Vous commencez au niveau', go: 'Commencer', notTested: 'pas encore testé',
+    note: "Le test s'arrête à la première compétence de lecture qui est nouvelle pour vous. Le reste sera vérifié en chemin.", settings: 'Paramètres', startLink: 'Par où commencer ?',
+    brand: "L'hébreu, pas à pas", cont: 'Continuer', test: 'Test de niveau', skillsH: 'Résultats du test', only: 'Hébreu seulement', withHelp: 'Hébreu avec aide en français',
+    skills: { letters: 'Lettres', nikud: 'Voyelles (nikoud)', words: 'Mots courts', long: 'Mots longs', sentences: 'Phrases', plain: 'Sans nikoud', vocab: 'Sens des mots' } },
+  es: { plTitle: 'Tus resultados', level: 'Empiezas en el nivel', go: 'Empezar', notTested: 'aún sin evaluar',
+    note: 'La prueba se detiene en la primera habilidad de lectura que es nueva para ti. El resto se revisa sobre la marcha.', settings: 'Ajustes', startLink: '¿Por dónde empiezo?',
+    brand: 'Hebreo, paso a paso', cont: 'Continuar', test: 'Prueba de nivel', skillsH: 'Resultados de la prueba', only: 'Solo hebreo', withHelp: 'Hebreo con ayuda en español',
+    skills: { letters: 'Letras', nikud: 'Vocales (nikud)', words: 'Palabras cortas', long: 'Palabras largas', sentences: 'Frases', plain: 'Sin nikud', vocab: 'Significado de palabras' } },
+  ru: { plTitle: 'Ваши результаты', level: 'Вы начинаете с уровня', go: 'Начать', notTested: 'ещё не проверено',
+    note: 'Тест останавливается на первом навыке чтения, который для вас новый. Остальное проверим по ходу.', settings: 'Настройки', startLink: 'С чего начать?',
+    brand: 'Иврит, шаг за шагом', cont: 'Продолжить', test: 'Тест уровня', skillsH: 'Результаты теста', only: 'Только иврит', withHelp: 'Иврит с помощью на русском',
+    skills: { letters: 'Буквы', nikud: 'Огласовки (никуд)', words: 'Короткие слова', long: 'Длинные слова', sentences: 'Предложения', plain: 'Без никуда', vocab: 'Значение слов' } },
+  ar: { plTitle: 'نتائجك', level: 'تبدأ من المستوى', go: 'ابدأ', notTested: 'لم يُختبر بعد',
+    note: 'يتوقف الاختبار عند أول مهارة قراءة جديدة عليك. الباقي نفحصه لاحقًا.', settings: 'الإعدادات', startLink: 'من أين أبدأ؟',
+    brand: 'العبرية خطوة بخطوة', cont: 'متابعة', test: 'اختبار المستوى', skillsH: 'نتائج الاختبار', only: 'العبرية فقط', withHelp: 'العبرية مع مساعدة بالعربية',
+    skills: { letters: 'الحروف', nikud: 'الحركات (نيكود)', words: 'كلمات قصيرة', long: 'كلمات طويلة', sentences: 'جمل', plain: 'بدون نيكود', vocab: 'معاني الكلمات' } }
 };
-const LEVEL_EN = ['Letters', 'Letters with nikud', 'Syllables', 'Short words', 'Long words', 'Sentences', 'Understanding what you read', 'Stories', 'Without nikud'];
-const T = k => (TX[uiLang()] || TX.he)[k];
+const T = k => TX.he[k];
+const E = k => helpOn() ? TX[helpLang()][k] : '';
+// a Hebrew line with the learner's own language under it, only for finding your way (setup, results, settings, the main buttons):
+// the lessons themselves stay in Hebrew only, with no translation, the way a language is learned from a teacher who speaks only that language
+function bi(node, he, en) {
+  node.textContent = he;
+  if (helpOn() && en) node.appendChild(helpLine(en));
+  return node;
+}
+function helpLine(text, lang = helpLang() || 'en') {
+  const s = el('small', 'en', text); s.lang = lang; s.dir = lang === 'ar' ? 'rtl' : 'ltr'; return s;
+}
 /* ================= LOOK: kids or adults ================= */
 function applyLook() {
-  const h = document.documentElement;
+  const h = document.documentElement, adult = look() === 'adult';
   h.dataset.look = look(); h.dataset.track = track();
-  const b = $('#parentBtn'), adult = look() === 'adult';
+  const b = $('#parentBtn');
   b.innerHTML = adult ? `<span>⚙</span>${T('settings')}` : '<span>⚙</span>הוֹרִים';
-  b.setAttribute('aria-label', adult ? T('settings') : 'הורים');
-  $('#parent .top .title').textContent = adult ? T('settings') : 'הגדרות להורים';
+  b.setAttribute('aria-label', adult ? 'הגדרות' : 'הורים');
+  const pt = $('#parent .top .title');
+  if (adult) bi(pt, T('settings'), E('settings')); else pt.textContent = 'הגדרות להורים';
+  $$('.round.home').forEach(x => { x.textContent = adult ? '→' : '🏠'; });
+  const eh = $('#end .softBtn.home'); if (eh) eh.textContent = adult ? T('home') : '🏠';
+  const bs = $('.brandSub'); if (adult) bi(bs, T('brand'), E('brand')); else bs.textContent = 'קוֹרְאִים צַעַד אַחַר צַעַד';
 }
 function applyFont() {
   const r = document.documentElement;
@@ -1174,7 +1283,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref'];
 // every synced setting carries the time it was last changed, so two devices that change different settings both keep their change
 // (older versions kept one time for all settings: it becomes the starting time of each one)
 let settingsKT = lsGet('shalom-settings-kt', null);
@@ -2476,11 +2585,20 @@ function setLevel(n) {
 }
 function renderLevels() {
   const box = $('#freeMenu'); box.innerHTML = '';
-  const now = curLevel();
+  const now = curLevel(), adult = look() === 'adult';
+  if (adult) box.appendChild(dashboard(now));
   if (!settings.guided) {
-    const sl = el('button', 'startLink', T('startLink'));
+    const sl = bi(el('button', 'startLink'), T('startLink'), E('startLink'));
     sl.onclick = () => go('start');
     box.appendChild(sl);
+  }
+  // a grown-up on the guided path: the dashboard holds the way on, and this level's activities are there to practise
+  if (adult && settings.guided) {
+    const pr = el('div', 'part');
+    pr.appendChild(el('h3', 'pracH', T('practice')));
+    pr.appendChild(actsFor(now));
+    box.appendChild(pr);
+    return;
   }
   PARTS.forEach(pt => {
     if (settings.guided && (now < pt.from || now > pt.to)) return;
@@ -2496,28 +2614,67 @@ function renderLevels() {
     box.appendChild(part);
   });
 }
-function levelCard(n, now) {
-  const lv = LEVELS[n - 1], p = levelProgress(n);
-  const sec = el('div', 'lvl' + (n === now ? ' now' : n > now ? ' later' : ''));
-  const head = el('div', 'lvlHead');
-  head.appendChild(el('span', 'lvlNum', String(n)));
-  const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
-  if (n === now) head.appendChild(el('span', 'here', 'אֲנַחְנוּ כָּאן'));
-  if (settings.passed.includes(n)) head.appendChild(el('span', 'passed', '✓ עָבַרְנוּ'));
-  if (p != null && n <= now) { const bar = el('span', 'bar'); const f = el('i'); f.style.width = Math.round(p * 100) + '%'; bar.appendChild(f); head.appendChild(bar); }
-  sec.appendChild(head);
-  const acts = el('div', 'acts');
+// skill rows: name, bar, share right. Skills not tested yet show a dash, not zero
+const SKILL_ORDER = ['letters', 'nikud', 'words', 'long', 'sentences', 'plain', 'vocab'];
+function skillRows(box, sk) {
+  box.innerHTML = '';
+  SKILL_ORDER.filter(k => k !== 'vocab' || track() === 'language' || sk.vocab != null).forEach(k => {
+    const v = sk[k], row = el('div', 'skill' + (v != null && v < PASS ? ' low' : ''));
+    row.appendChild(bi(el('span', 'sname'), TX.he.skills[k], helpOn() ? TX[helpLang()].skills[k] : ''));
+    const bar = el('span', 'sbar'), f = el('i'); f.style.width = Math.round((v || 0) * 100) + '%'; bar.appendChild(f); row.appendChild(bar);
+    row.appendChild(el('span', 'sval', v == null ? '–' : Math.round(v * 100) + '%'));
+    if (v == null) row.title = T('notTested');
+    box.appendChild(row);
+  });
+  return box;
+}
+function dashboard(now) {
+  const lv = LEVELS[now - 1], p = levelProgress(now), d = el('div', 'dash');
+  const top = el('div', 'dashTop'), nm = el('div', 'dashName');
+  nm.appendChild(el('small', '', `${T('of')} ${now} / ${LEVELS.length}`));
+  nm.appendChild(el('b', '', lv.name));
+  top.appendChild(nm);
+  if (p != null) top.appendChild(el('span', 'dashPct', Math.round(p * 100) + '%'));
+  d.appendChild(top);
+  if (p != null) { const bar = el('span', 'bar'), f = el('i'); f.style.width = Math.round(p * 100) + '%'; bar.appendChild(f); d.appendChild(bar); }
+  if (settings.skills) {
+    d.appendChild(bi(el('p', 'dashH'), T('skillsH'), E('skillsH')));
+    d.appendChild(skillRows(el('div', 'skills'), settings.skills));
+  }
+  const row = el('div', 'lvlBtns');
+  const c = bi(el('button', 'lessonBtn'), T('cont'), E('cont')); c.id = 'dashGo'; c.onclick = startLesson; row.appendChild(c);
+  const t = bi(el('button', 'testBtn'), T('test'), E('test')); t.id = 'dashTest'; t.onclick = () => startTest(now); row.appendChild(t);
+  d.appendChild(row);
+  return d;
+}
+// the activities of a level; the adults' look drops the cartoon pictures from the menu, keeping the letters
+const plainBig = big => { const x = big.replace(/\p{Extended_Pictographic}️?/gu, '').trim(); return x || big; };
+function actsFor(n) {
+  const lv = LEVELS[n - 1], adult = look() === 'adult', acts = el('div', 'acts');
   const acts0 = n === 4 && track() === 'language'
     ? [...lv.acts, ['meaning', null, '👂 🖼️', 'מָה זֶה אוֹמֵר?', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה שֶׁלָּהּ']] : lv.acts;
   acts0.forEach(([id, v, big, title, what]) => {
     const b = el('button', 'act');
-    b.appendChild(el('span', 'big', big));
+    b.appendChild(el('span', 'big', adult ? plainBig(big) : big));
     const t = el('span', 'txt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', what)); b.appendChild(t);
     b.onclick = () => { roundV = v; go(id); };
     acts.appendChild(b);
   });
-  if (!settings.guided) sec.appendChild(acts);
-  if (n === now) {
+  return acts;
+}
+function levelCard(n, now) {
+  const lv = LEVELS[n - 1], p = levelProgress(n), adult = look() === 'adult';
+  const sec = el('div', 'lvl' + (n === now ? ' now' : n > now ? ' later' : ''));
+  const head = el('div', 'lvlHead');
+  head.appendChild(el('span', 'lvlNum', String(n)));
+  const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
+  if (n === now) head.appendChild(el('span', 'here', adult ? T('here') : 'אֲנַחְנוּ כָּאן'));
+  if (settings.passed.includes(n)) head.appendChild(el('span', 'passed', adult ? T('passed') : '✓ עָבַרְנוּ'));
+  if (p != null && n <= now) { const bar = el('span', 'bar'); const f = el('i'); f.style.width = Math.round(p * 100) + '%'; bar.appendChild(f); head.appendChild(bar); }
+  sec.appendChild(head);
+  if (!settings.guided) sec.appendChild(actsFor(n));
+  // the adults' dashboard already has these two buttons
+  if (n === now && !adult) {
     const row = el('div', 'lvlBtns');
     const go1 = el('button', 'lessonBtn', '▶ מַתְחִילִים'); go1.onclick = startLesson; row.appendChild(go1);
     const t = el('button', 'testBtn', '✓ בְּדִיקַת שָׁלָב'); t.onclick = () => startTest(n); row.appendChild(t);
@@ -2639,7 +2796,8 @@ ENTER.start = () => {
 const NATIVE = [['he', 'עברית', 'Hebrew'], ['en', 'English', 'אנגלית'], ['ru', 'Русский', 'Russian'], ['fr', 'Français', 'French'],
   ['es', 'Español', 'Spanish'], ['am', 'አማርኛ', 'Amharic'], ['ar', 'العربية', 'Arabic'], ['other', 'אחרת', 'Other']];
 const AGES = [['child', 'ילד/ה', 'Child (up to 12)'], ['teen', 'נער/ה', 'Teen (13–17)'], ['adult', 'מבוגר/ת', 'Adult (18+)']];
-const UIS = [['he', 'עברית', 'Hebrew'], ['en', 'English', 'אנגלית']];
+// the app is in Hebrew; grown-ups may add a short help line in their own language under the controls
+const UIS = native => [['he', 'עִבְרִית בִּלְבַד', TX[langFor(native)].only], ['help', 'עִבְרִית + עֶזְרָה', TX[langFor(native)].withHelp]];
 let who = {};
 ENTER.who = () => {
   const l = settings.learner || {};
@@ -2647,7 +2805,7 @@ ENTER.who = () => {
   $('#whoTitle').textContent = 'מי לומד? · Who is learning?';
   $('#whoNativeQ').textContent = 'שפת אם · Native language';
   $('#whoAgeQ').textContent = 'גיל · Age';
-  $('#whoUiQ').textContent = 'שפת האפליקציה · App language';
+  $('#whoUiQ').textContent = 'עזרה בשפה שלי? · Help in my language?';
   renderWho();
 };
 function renderWho() {
@@ -2665,8 +2823,9 @@ function renderWho() {
   // the app's own language only matters in the adults' look; children keep the spoken Hebrew app
   const grown = who.age && who.age !== 'child';
   $('#whoUiBox').style.display = grown ? '' : 'none';
-  if (grown && !who.ui) who.ui = who.native === 'he' ? 'he' : 'en';
-  if (grown) chips($('#whoUi'), UIS, 'ui');
+  if (grown && !who.ui) who.ui = who.native === 'he' ? 'he' : 'help';
+  if (who.ui === 'en') who.ui = 'help';
+  if (grown) chips($('#whoUi'), UIS(who.native), 'ui');
   const btn = $('#whoGo');
   btn.textContent = 'לבדיקה קצרה ← · Start a short test';
   btn.disabled = !(who.native && who.age);
@@ -2683,25 +2842,16 @@ $('#whoGo').onclick = () => {
 
 /* ================= PLACEMENT RESULT ================= */
 ENTER.placed = () => {
-  const en = uiLang() === 'en', sk = settings.skills || {}, n = curLevel();
-  $('#placed').dir = en ? 'ltr' : 'rtl';
-  $('#plTitle').textContent = T('plTitle');
+  const sk = settings.skills || {}, n = curLevel(), adult = look() === 'adult';
+  $('#placed').dir = 'rtl';
+  bi($('#plTitle'), T('plTitle'), E('plTitle'));
   const lv = $('#plLevel'); lv.innerHTML = '';
   lv.appendChild(document.createTextNode(`${T('level')} ${n}`));
-  lv.appendChild(el('small', '', en ? LEVEL_EN[n - 1] : LEVELS[n - 1].name));
-  const box = $('#plSkills'); box.innerHTML = '';
-  const names = T('skills');
-  const shown = ['letters', 'nikud', 'words', 'long', 'sentences', 'plain', ...(track() === 'language' || sk.vocab != null ? ['vocab'] : [])];
-  shown.forEach(k => {
-    const v = sk[k], row = el('div', 'skill' + (v != null && v < PASS ? ' low' : ''));
-    row.appendChild(el('span', 'sname', names[k]));
-    const bar = el('span', 'sbar'), f = el('i'); f.style.width = Math.round((v || 0) * 100) + '%'; bar.appendChild(f); row.appendChild(bar);
-    row.appendChild(el('span', 'sval', v == null ? '–' : Math.round(v * 100) + '%'));
-    if (v == null) row.title = T('notTested');
-    box.appendChild(row);
-  });
-  $('#plNote').textContent = T('note');
-  $('#plGo').textContent = T('go');
+  lv.appendChild(el('small', '', LEVELS[n - 1].name));
+  if (helpOn()) lv.appendChild(helpLine(`${TX[helpLang()].level} ${n}`));
+  skillRows($('#plSkills'), sk);
+  bi($('#plNote'), adult ? T('noteAdult') : T('note'), E('note'));
+  bi($('#plGo'), T('go'), E('go'));
   $('#plGo').onclick = startLesson;
   Sound.play([insItem('placeDone')]);
 };
@@ -2789,6 +2939,12 @@ ENTER.parent = () => {
     await loadVoicePack(n); ENTER.parent();
     Sound.play([insItem('board')]);
   }, 'small');
+  // the look: by age (as set at the start), or chosen by hand; progress is the same either way
+  togGroup($('#pLook'), [['auto', 'לְפִי גִּיל'], ['kids', 'יְלָדִים'], ['adult', 'מְבֻגָּרִים']], v => (settings.lookPref || 'auto') === v,
+    v => { settings.lookPref = v; rerender(); }, 'small');
+  $('#pHelpBox').style.display = look() === 'adult' && settings.learner ? '' : 'none';
+  if (settings.learner) togGroup($('#pHelp'), UIS(settings.learner.native).map(([id, he, own]) => [id, `${he} · ${own}`]),
+    v => (settings.learner.ui === 'he' ? 'he' : 'help') === v, v => { settings.learner = Object.assign({}, settings.learner, { ui: v }); rerender(); }, 'small');
   togGroup($('#pCues'), [[true, '🔔 פועל'], [false, 'כבוי']], v => (settings.cues !== false) === v,
     v => { settings.cues = v; rerender(); if (v) Cue.good(); }, 'small');
   togGroup($('#pFont'), [['book', 'אַבָּא קוֹרֵא סֵפֶר · ספר'], ['pc', 'אַבָּא קוֹרֵא סֵפֶר · מחשב']],
