@@ -1,0 +1,28 @@
+const fs = require('fs'), path = require('path');
+const { JSDOM, VirtualConsole } = require('jsdom');
+const REPO = process.argv[2];
+const html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
+const errors = [];
+const vc = new VirtualConsole();
+vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) errors.push('jsdomError: ' + e.message); });
+vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
+async function load(storage = {}) {
+  const dom = new JSDOM(html, { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
+    beforeParse(w) {
+      for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, JSON.stringify(v));
+      w.fetch = async u => {
+        const p = path.join(REPO, String(u).replace(/^https:\/\/example\.test\//, ''));
+        if (/^https?:/.test(String(u)) && !String(u).startsWith('https://example.test/')) return { ok: false, status: 404 };
+        if (!fs.existsSync(p)) return { ok: false, status: 404, json: async () => null };
+        const b = fs.readFileSync(p);
+        return { ok: true, status: 200, json: async () => JSON.parse(b.toString('utf8')), text: async () => b.toString('utf8') };
+      };
+      w.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+      w.HTMLMediaElement.prototype.pause = function () {};
+      w.URL.createObjectURL = () => 'blob:x'; w.URL.revokeObjectURL = () => {};
+      w.scrollTo = () => {};
+    } });
+  await new Promise(r => setTimeout(r, 300));
+  return dom.window;
+}
+module.exports = { load, errors };

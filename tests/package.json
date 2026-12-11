@@ -1,0 +1,9 @@
+{
+  "name": "shalomleivrit-tests",
+  "private": true,
+  "description": "Runs index.html in a simulated browser (jsdom) and checks the app's behaviour",
+  "scripts": {
+    "test": "node phase1.cjs .. && node fuzz.cjs .. && node plainrun.cjs .. && node synctest.cjs .. && node vptest.cjs .."
+  },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}

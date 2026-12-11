@@ -213,6 +213,27 @@
   .startOpts { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 640px; }
   .startOpts .act { min-height: 96px; }
   .startOpts .act.check { border-style: dashed; border-color: var(--accent); }
+  /* who is learning */
+  .whoStage { justify-content: flex-start; gap: 18px; }
+  .whoQ { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 10px; }
+  .whoQ h2 { margin: 0; font-size: clamp(20px, 4.6vw, 26px); font-family: var(--he); }
+  .whoChips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .whoChips button { background: var(--paper); border: 2px solid var(--line); border-radius: 16px; padding: 10px 16px; font-size: clamp(17px, 3.8vw, 20px);
+    font-weight: 700; font-family: var(--he); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 110px; }
+  .whoChips button small { font-weight: 400; color: var(--soft); font-size: .8em; }
+  .whoChips button.on { border-color: var(--accent); background: var(--accent-soft); }
+  #whoGo:disabled { opacity: .4; }
+  /* placement result */
+  .plLevel { font-size: clamp(24px, 5.4vw, 32px); font-weight: 700; text-align: center; font-family: var(--he); }
+  .plLevel small { display: block; font-size: .6em; color: var(--soft); font-weight: 600; }
+  .skills { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 560px; }
+  .skill { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 52px; align-items: center; gap: 12px; font-size: 18px; font-family: var(--he); }
+  .skill .sbar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+  .skill .sbar i { display: block; height: 100%; background: var(--good); }
+  .skill.low .sbar i { background: var(--warm); }
+  .skill .sval { font-weight: 700; color: var(--soft); text-align: center; }
+  .plNote { font-size: 16px; color: var(--soft); text-align: center; max-width: 560px; margin: 0; font-family: var(--he); }
+  [dir="ltr"] .skill, [dir="ltr"] .whoQ { text-align: left; }
 
   /* find the word / missing word */
   .choices.words { gap: 14px; }
@@ -470,6 +491,38 @@
   </div>
 </section>
 
+<!-- ============ WHO IS LEARNING (first run) ============ -->
+<section id="who" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title" id="whoTitle"></div></div>
+  <div class="stage whoStage">
+    <div class="whoQ"><h2 id="whoNativeQ"></h2><div class="whoChips" id="whoNative"></div></div>
+    <div class="whoQ"><h2 id="whoAgeQ"></h2><div class="whoChips" id="whoAge"></div></div>
+    <div class="whoQ" id="whoUiBox"><h2 id="whoUiQ"></h2><div class="whoChips" id="whoUi"></div></div>
+    <button class="softBtn main" id="whoGo"></button>
+  </div>
+</section>
+
+<!-- ============ WHAT DOES IT MEAN (hear a word, choose its picture) ============ -->
+<section id="meaning" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="mnDots"></div></div>
+  <button class="guide" data-ins="meaning"></button>
+  <div class="stage">
+    <button class="playBig" id="mnPlay" aria-label="שוב">🔊</button>
+    <div class="choices" id="mnChoices"></div>
+  </div>
+</section>
+
+<!-- ============ PLACEMENT RESULT: what is known, skill by skill ============ -->
+<section id="placed" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title" id="plTitle"></div></div>
+  <div class="stage">
+    <div class="plLevel" id="plLevel"></div>
+    <div class="skills" id="plSkills"></div>
+    <p class="plNote" id="plNote"></p>
+    <button class="softBtn main" id="plGo"></button>
+  </div>
+</section>
+
 <!-- ============ END OF ROUND ============ -->
 <section id="end" class="screen">
   <div class="stage">
@@ -548,6 +601,8 @@
     </div>
 
     <div class="ppane on" data-pane="progress">
+      <h3>מי לומד</h3>
+      <div class="row"><p class="note" id="pWho"></p><button class="tog small" id="pWhoBtn">שינוי ובדיקה מחדש</button></div>
       <h3>השלב עכשיו</h3>
       <div class="chips" id="pLevel"></div>
       <p class="note" id="pLevelNote"></p>
@@ -794,14 +849,15 @@ const INS = {
   placeDone: 'מָצָאנוּ אֶת הַשָּׁלָב שֶׁלָּנוּ!',
   find: 'פּוֹתְחִים מִלָּה, קוֹרְאִים, וּמוֹצְאִים אֶת הַתְּמוּנָה',
   findFirst: 'קֹדֶם פּוֹתְחִים מִלָּה',
-  miss: 'שׁוֹמְעִים אֶת הַמִּלָּה, וּמוֹצְאִים אֶת הָאוֹת הַחֲסֵרָה'
+  miss: 'שׁוֹמְעִים אֶת הַמִּלָּה, וּמוֹצְאִים אֶת הָאוֹת הַחֲסֵרָה',
+  meaning: 'מַקְשִׁיבִים לַמִּלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה'
 };
 const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
   end: 'סיום', lessonEnd: 'סיום רצף השלב', soundLetter: 'אות ראשונה', pick: 'מוצאים מילה', gap: 'המילה החסרה', story: 'סיפור',
   storyQ: 'שאלה על הסיפור', start: 'מאיפה מתחילים', partA: 'חלק א', partB: 'חלק ב', partC: 'חלק ג', testPass: 'עברנו בדיקה',
   testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה',
-  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה' };
+  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר' };
 
 // short sentences; e = the picture that matches
 const SENTENCES = [
@@ -1065,11 +1121,39 @@ function partItem(p) {
 
 /* ================= SAVE ================= */
 const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: '', theme: 'light', size: 1, guided: false,
-  voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {}, passed: [] };
+  voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {}, passed: [],
+  // who is learning: { age: 'child'|'teen'|'adult', native: 'he'|'en'|'ru'|…, ui: 'he'|'en' }; skills: placement scores by skill
+  learner: null, skills: null };
 let settings = Object.assign({}, DEF);
 try { Object.assign(settings, JSON.parse(localStorage.getItem('shalom-settings') || '{}')); } catch (e) {}
 if (!settings.levelSet) settings.level = 1;
 if (!Array.isArray(settings.passed)) settings.passed = [];
+// two teaching approaches: 'reading' for Hebrew speakers learning to read (no translation needed),
+// 'language' for speakers of another language learning Hebrew (meaning and vocabulary first);
+// and two looks: 'kids' and 'adult'. No answer yet (and every device from before this) = a Hebrew-speaking child, as the app always was.
+const track = () => settings.learner && settings.learner.native && settings.learner.native !== 'he' ? 'language' : 'reading';
+const look = () => settings.learner && settings.learner.age && settings.learner.age !== 'child' ? 'adult' : 'kids';
+const uiLang = () => look() === 'adult' && settings.learner.ui === 'en' ? 'en' : 'he';
+// interface words for the screens that already speak the learner's language (the rest of the app follows in a later step)
+const TX = {
+  he: { plTitle: 'הַתּוֹצָאוֹת שֶׁלָּנוּ', level: 'מַתְחִילִים בְּשָׁלָב', go: '▶ מַתְחִילִים', notTested: 'עוד לא נבדק',
+    note: 'הבדיקה עוצרת בכישור הראשון שעוד לא מוכר. מה שלא נבדק ייבדק בהמשך הדרך.', settings: 'הגדרות', startLink: '🧭 מֵאֵיפֹה מַתְחִילִים?',
+    skills: { letters: 'אותיות', nikud: 'ניקוד', words: 'מילים קצרות', long: 'מילים ארוכות', sentences: 'הבנת משפטים', plain: 'קריאה בלי ניקוד', vocab: 'אוצר מילים' } },
+  en: { plTitle: 'Your results', level: 'You start at level', go: 'Start learning', notTested: 'not tested yet',
+    note: 'The test stops at the first reading skill that is new to you. Anything not tested yet is checked as you go.', settings: 'Settings', startLink: 'Where should I start?',
+    skills: { letters: 'Letters', nikud: 'Vowel marks (nikud)', words: 'Short words', long: 'Long words', sentences: 'Understanding sentences', plain: 'Reading without nikud', vocab: 'Vocabulary' } }
+};
+const LEVEL_EN = ['Letters', 'Letters with nikud', 'Syllables', 'Short words', 'Long words', 'Sentences', 'Understanding what you read', 'Stories', 'Without nikud'];
+const T = k => (TX[uiLang()] || TX.he)[k];
+/* ================= LOOK: kids or adults ================= */
+function applyLook() {
+  const h = document.documentElement;
+  h.dataset.look = look(); h.dataset.track = track();
+  const b = $('#parentBtn'), adult = look() === 'adult';
+  b.innerHTML = adult ? `<span>⚙</span>${T('settings')}` : '<span>⚙</span>הוֹרִים';
+  b.setAttribute('aria-label', adult ? T('settings') : 'הורים');
+  $('#parent .top .title').textContent = adult ? T('settings') : 'הגדרות להורים';
+}
 function applyFont() {
   const r = document.documentElement;
   r.dataset.font = settings.font; r.dataset.theme = settings.theme;
@@ -1090,7 +1174,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills'];
 // every synced setting carries the time it was last changed, so two devices that change different settings both keep their change
 // (older versions kept one time for all settings: it becomes the starting time of each one)
 let settingsKT = lsGet('shalom-settings-kt', null);
@@ -1390,7 +1474,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Sound
 /* ================= NAVIGATION ================= */
 let current = 'home', lastRound = null, lastV = null, roundN = null, roundV = null, lesson = null;
 const ENTER = {};
-const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss'];
+const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss', 'meaning'];
 const takeN = d => { const n = roundN || d; roundN = null; return n; };
 // variant of an activity: 'name'/'syl' for listening, 'easy'/'long' for words
 const takeV = d => { const v = roundV || d; roundV = null; return v; };
@@ -1430,7 +1514,12 @@ function dots(node, total, q, results) {
 (function () {
   const b = $('#parentBtn'); let t = null, tip = null;
   const end = () => { clearTimeout(t); t = null; b.classList.remove('holding'); };
-  b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('holding'); t = setTimeout(() => { t = null; end(); go('parent'); }, 1400); });
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    // the hold keeps a child out; a grown-up learner's own settings open with a tap
+    if (look() === 'adult') return go('parent');
+    b.classList.add('holding'); t = setTimeout(() => { t = null; end(); go('parent'); }, 1400);
+  });
   // a short tap only explains how to get in (the hold keeps the child out)
   b.addEventListener('pointerup', () => {
     if (t && !tip) { tip = el('div', 'holdTip', 'להגדרות: לוחצים ומחזיקים 2 שניות'); const r = b.getBoundingClientRect(); tip.style.left = r.left + 'px'; tip.style.top = (r.bottom + 6) + 'px'; $('#home').appendChild(tip); setTimeout(() => { tip.remove(); tip = null; }, 2500); }
@@ -2016,6 +2105,41 @@ function nextPick(first) {
   Sound.play(first ? [insItem('pick'), wordItem(w)] : [wordItem(w)], play);
 }
 
+/* ================= WHAT DOES IT MEAN (hear a word, choose its picture) ================= */
+// tests what a word means apart from reading it: nothing is written, so a learner who cannot read yet still shows the words they know
+let mn = {};
+const meanKey = w => 'mean-' + plain(w.w);
+ENTER.meaning = () => { mn = { q: 0, total: takeN(6), results: [], recent: [] }; nextMeaning(true); };
+function nextMeaning(first) {
+  if (mn.q >= mn.total) return finish(mn.results);
+  dots($('#mnDots'), mn.total, mn.q);
+  const w = fresh('meaning', WORDS, mn.recent); mn.w = w; mn.firstTry = true; mn.locked = false;
+  const seen = new Set([w.e]), others = [];
+  shuffle(WORDS).forEach(x => { if (others.length < 3 && !seen.has(x.e)) { seen.add(x.e); others.push(x); } });
+  const play = $('#mnPlay'); play.onclick = () => Sound.play([wordItem(w)], play);
+  const box = $('#mnChoices'); box.innerHTML = '';
+  shuffle([w, ...others]).forEach(o => {
+    const b = el('button', 'opt pic', picHTML(o.e));
+    b.onclick = async () => {
+      if (mn.locked || b.classList.contains('no')) return;
+      if (o === w) {
+        mn.locked = true; b.classList.add('right'); await Cue.good();
+        record(meanKey(w), w.w, mn.firstTry); mn.results.push(mn.firstTry);
+        await Sound.play([wordItem(w)], b);
+        if (mn.w !== w || current !== 'meaning') return;
+        await wait(CALM);
+        if (mn.w !== w || current !== 'meaning') return;
+        mn.q++; nextMeaning();
+      } else {
+        mn.firstTry = false; b.classList.add('no'); await Cue.bad();
+        Sound.play([wordItem(o)], b);
+      }
+    };
+    box.appendChild(b);
+  });
+  Sound.play(first ? [insItem('meaning'), wordItem(w)] : [wordItem(w)], play);
+}
+
 /* ================= READ AND FIND (open a word card, read it alone, find its picture) ================= */
 // variants: 'easy' / 'long' (with nikud), 'mix' (some words without nikud), 'plain' (no nikud at all)
 // the cards on one board look alike (same letters, same start), so the picture can be found only by reading the whole word
@@ -2354,7 +2478,7 @@ function renderLevels() {
   const box = $('#freeMenu'); box.innerHTML = '';
   const now = curLevel();
   if (!settings.guided) {
-    const sl = el('button', 'startLink', '🧭 מֵאֵיפֹה מַתְחִילִים?');
+    const sl = el('button', 'startLink', T('startLink'));
     sl.onclick = () => go('start');
     box.appendChild(sl);
   }
@@ -2383,7 +2507,9 @@ function levelCard(n, now) {
   if (p != null && n <= now) { const bar = el('span', 'bar'); const f = el('i'); f.style.width = Math.round(p * 100) + '%'; bar.appendChild(f); head.appendChild(bar); }
   sec.appendChild(head);
   const acts = el('div', 'acts');
-  lv.acts.forEach(([id, v, big, title, what]) => {
+  const acts0 = n === 4 && track() === 'language'
+    ? [...lv.acts, ['meaning', null, '👂 🖼️', 'מָה זֶה אוֹמֵר?', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה שֶׁלָּהּ']] : lv.acts;
+  acts0.forEach(([id, v, big, title, what]) => {
     const b = el('button', 'act');
     b.appendChild(el('span', 'big', big));
     const t = el('span', 'txt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', what)); b.appendChild(t);
@@ -2412,13 +2538,19 @@ function runSteps(mode, steps, extra) {
 }
 const startLesson = () => runSteps('lesson', LEVELS[curLevel() - 1].lesson);
 const startTest = n => runSteps('test', LEVELS[n - 1].test, { level: n });
-// placement: each step checks one skill; the first skill that is not there yet decides the level
-// passing every step lands on the stories; reading without nikud is chosen on purpose, not by a short check
+// placement: each step checks one skill and keeps its own score; the first reading skill that is not there yet decides the level,
+// and the reading skills above it are not tested. Passing every step lands on the stories: reading without nikud is
+// scored, but chosen on purpose, not by a short check. On the language track, vocabulary is always tested (last),
+// because someone new to Hebrew may read well and know few words, or the other way round.
 const PLACE_TOP = 8;
-const PLACE = [[['listen', 4, 'name'], 1], [['listen', 4, 'syl'], 2], [['pick', 4, 'easy'], 4], [['pick', 4, 'long'], 5], [['gap', 3], 6]];
+// [skill, step, level when the skill is not there yet (null: scored only)]
+const PLACE = [['letters', ['listen', 4, 'name'], 1], ['nikud', ['listen', 4, 'syl'], 2], ['words', ['pick', 4, 'easy'], 4],
+  ['long', ['pick', 4, 'long'], 5], ['sentences', ['gap', 3], 6], ['plain', ['pick', 3, 'plain'], null]];
+const VOCAB_PROBE = ['vocab', ['meaning', 6], null];
 function startPlacement() {
   placing = true;
-  runSteps('place', PLACE.map(p => p[0]), { fail: PLACE.map(p => p[1]) });
+  const probes = track() === 'language' ? [...PLACE, VOCAB_PROBE] : PLACE;
+  runSteps('place', probes.map(([skill, st, fail]) => Object.assign(st.slice(), { skill, fail })), { scores: {}, level: null });
 }
 function runStep() {
   if (lesson.i >= lesson.steps.length) return lessonDone();
@@ -2430,13 +2562,23 @@ const passed = r => r.length > 0 && r.filter(Boolean).length / r.length >= PASS;
 function finish(results) {
   if (!lesson) return endRound(results);
   lesson.results.push(...results);
-  if (lesson.mode === 'place' && !passed(results)) return placeDone(lesson.fail[lesson.i], lesson.results);
+  if (lesson.mode === 'place') {
+    const st = lesson.steps[lesson.i];
+    lesson.scores[st.skill] = results.length ? results.filter(Boolean).length / results.length : 0;
+    if (!passed(results) && st.fail != null && lesson.level == null) {
+      lesson.level = st.fail;
+      // reading stops here; vocabulary is still tested
+      const v = lesson.steps.findIndex(x => x.skill === 'vocab');
+      lesson.i = v > lesson.i ? v : lesson.steps.length;
+      return runStep();
+    }
+  }
   lesson.i++;
   runStep();
 }
 function lessonDone() {
   const l = lesson; lesson = null;
-  if (l.mode === 'place') return placeDone(PLACE_TOP, l.results);
+  if (l.mode === 'place') return placeDone(l.level == null ? PLACE_TOP : l.level, l.scores);
   if (l.mode === 'lesson') return endRound(l.results, { ins: 'lessonEnd' });
   if (!passed(l.results)) return endRound(l.results, { ins: 'testMore', mark: '🌱', again: ['▶ מְתַרְגְּלִים', startLesson] });
   if (!settings.passed.includes(l.level)) settings.passed.push(l.level);
@@ -2445,12 +2587,15 @@ function lessonDone() {
   endRound(l.results, { ins: up ? 'testPass' : 'testDone', sub: up ? `שָׁלָב ${curLevel()}: ${LEVELS[curLevel() - 1].name}` : '',
     again: ['▶ מַתְחִילִים', startLesson] });
 }
-function placeDone(n, results) {
+function placeDone(n, scores) {
   lesson = null; placing = false;
+  // skills not reached are left out: unknown, not zero
+  settings.skills = Object.assign({ at: Date.now(), level: n }, scores);
   setLevel(n);
-  endRound(results, { ins: 'placeDone', sub: `שָׁלָב ${n}: ${LEVELS[n - 1].name}`, again: ['▶ מַתְחִילִים', startLesson] });
+  go('placed');
 }
 ENTER.home = () => {
+  applyLook();
   renderLevels();
   const gs = [...new Set(learnedVowels().map(id => V[id].g))];
   const missing = learnedLetters().flatMap(id => gs.map(g => sylItem(id, g))).filter(needsRecording).length;
@@ -2461,6 +2606,7 @@ ENTER.home = () => {
       ? 'אין כאן קול טבעי בעברית, ולכן שמות האותיות והמילים לא יושמעו עד שתקליטו אותם.'
       : 'בדפדפן הזה יש רק קול רובוטי, ולכן שמות האותיות והמילים לא יושמעו. פתחו את האפליקציה ב-Microsoft Edge (יש בו קול עברי טבעי), או הקליטו בקולכם.');
   if (missing) msgs.push(`ל-${missing} הברות (בָּ, מִ…) אין עדיין צליל: צריך להקליט אותן, או לפתוח בדפדפן עם קול טבעי.`);
+  hint.style.display = look() === 'adult' ? 'none' : '';
   hint.innerHTML = msgs.length
     ? `<span class="warn">להורים: ${msgs.join(' ')}</span> להקלטה: לחיצה ארוכה על ⚙ ← "הקלטה רציפה".`
     : 'להורים: לחיצה ארוכה על ⚙ פותחת הגדרות: אילו אותיות ותנועות נלמדו, והקלטות.';
@@ -2486,6 +2632,80 @@ ENTER.start = () => {
   });
   Sound.play([insItem('start')], $('#start .guide'));
 };
+
+/* ================= WHO IS LEARNING (first run) ================= */
+// the first two questions set the direction: native language picks the teaching approach (track), age picks the look;
+// the placement test that follows fine-tunes where to start. Shown in Hebrew and English together, since the language is not known yet.
+const NATIVE = [['he', 'עברית', 'Hebrew'], ['en', 'English', 'אנגלית'], ['ru', 'Русский', 'Russian'], ['fr', 'Français', 'French'],
+  ['es', 'Español', 'Spanish'], ['am', 'አማርኛ', 'Amharic'], ['ar', 'العربية', 'Arabic'], ['other', 'אחרת', 'Other']];
+const AGES = [['child', 'ילד/ה', 'Child (up to 12)'], ['teen', 'נער/ה', 'Teen (13–17)'], ['adult', 'מבוגר/ת', 'Adult (18+)']];
+const UIS = [['he', 'עברית', 'Hebrew'], ['en', 'English', 'אנגלית']];
+let who = {};
+ENTER.who = () => {
+  const l = settings.learner || {};
+  who = { native: l.native || null, age: l.age || null, ui: l.ui || null };
+  $('#whoTitle').textContent = 'מי לומד? · Who is learning?';
+  $('#whoNativeQ').textContent = 'שפת אם · Native language';
+  $('#whoAgeQ').textContent = 'גיל · Age';
+  $('#whoUiQ').textContent = 'שפת האפליקציה · App language';
+  renderWho();
+};
+function renderWho() {
+  const chips = (box, list, key) => {
+    box.innerHTML = '';
+    list.forEach(([id, a, b]) => {
+      const c = el('button', who[key] === id ? 'on' : ''); c.dataset.id = id;
+      c.appendChild(el('span', '', a)); c.appendChild(el('small', '', b));
+      c.onclick = () => { who[key] = id; renderWho(); };
+      box.appendChild(c);
+    });
+  };
+  chips($('#whoNative'), NATIVE, 'native');
+  chips($('#whoAge'), AGES, 'age');
+  // the app's own language only matters in the adults' look; children keep the spoken Hebrew app
+  const grown = who.age && who.age !== 'child';
+  $('#whoUiBox').style.display = grown ? '' : 'none';
+  if (grown && !who.ui) who.ui = who.native === 'he' ? 'he' : 'en';
+  if (grown) chips($('#whoUi'), UIS, 'ui');
+  const btn = $('#whoGo');
+  btn.textContent = 'לבדיקה קצרה ← · Start a short test';
+  btn.disabled = !(who.native && who.age);
+}
+$('#whoGo').onclick = () => {
+  if (!who.native || !who.age) return;
+  const fresh = !settings.learner;
+  settings.learner = { native: who.native, age: who.age, ui: who.age === 'child' ? 'he' : (who.ui || 'he') };
+  // someone new gets the app's path, not a menu of every activity
+  if (fresh && !settings.levelSet) settings.guided = true;
+  saveSettings(); applyLook();
+  startPlacement();
+};
+
+/* ================= PLACEMENT RESULT ================= */
+ENTER.placed = () => {
+  const en = uiLang() === 'en', sk = settings.skills || {}, n = curLevel();
+  $('#placed').dir = en ? 'ltr' : 'rtl';
+  $('#plTitle').textContent = T('plTitle');
+  const lv = $('#plLevel'); lv.innerHTML = '';
+  lv.appendChild(document.createTextNode(`${T('level')} ${n}`));
+  lv.appendChild(el('small', '', en ? LEVEL_EN[n - 1] : LEVELS[n - 1].name));
+  const box = $('#plSkills'); box.innerHTML = '';
+  const names = T('skills');
+  const shown = ['letters', 'nikud', 'words', 'long', 'sentences', 'plain', ...(track() === 'language' || sk.vocab != null ? ['vocab'] : [])];
+  shown.forEach(k => {
+    const v = sk[k], row = el('div', 'skill' + (v != null && v < PASS ? ' low' : ''));
+    row.appendChild(el('span', 'sname', names[k]));
+    const bar = el('span', 'sbar'), f = el('i'); f.style.width = Math.round((v || 0) * 100) + '%'; bar.appendChild(f); row.appendChild(bar);
+    row.appendChild(el('span', 'sval', v == null ? '–' : Math.round(v * 100) + '%'));
+    if (v == null) row.title = T('notTested');
+    box.appendChild(row);
+  });
+  $('#plNote').textContent = T('note');
+  $('#plGo').textContent = T('go');
+  $('#plGo').onclick = startLesson;
+  Sound.play([insItem('placeDone')]);
+};
+
 
 /* ================= END ================= */
 let againFn = null;
@@ -2537,6 +2757,12 @@ $$('#pTabs .ptab').forEach(b => b.onclick = () => {
   const t = $('#pTabs'); if (t.getBoundingClientRect().top <= 0) t.scrollIntoView();
 });
 ENTER.parent = () => {
+  applyLook();
+  const l = settings.learner, nm = (list, id) => (list.find(x => x[0] === id) || [, id])[1];
+  $('#pWho').textContent = l
+    ? `שפת אם: ${nm(NATIVE, l.native)} · גיל: ${nm(AGES, l.age)} · ${track() === 'language' ? 'לומדים עברית כשפה חדשה' : 'לומדים לקרוא עברית'} · מראה ${look() === 'adult' ? 'למבוגרים' : 'לילדים'}`
+    : 'עוד לא נבחר (האפליקציה עובדת כמו תמיד: ילד שמדבר עברית ולומד לקרוא).';
+  $('#pWhoBtn').onclick = () => go('who');
   renderVoiceStatus();
   Cloud.ui(); Cloud.preload();
   if (VP.voice) renderAuditAll();
@@ -3142,8 +3368,9 @@ Cloud.start();
 
 /* ================= START ================= */
 if (HTTP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-// first visit: ask where to begin (a parent can always come back here from home)
-if (!settings.levelSet && !Object.keys(myStats).length) go('start');
+applyLook();
+// first visit: ask who is learning, then a short placement test; a device used before this keeps going as it was
+if (!settings.learner && !settings.levelSet && !Object.keys(myStats).length) go('who');
 </script>
 </body>
 </html>
