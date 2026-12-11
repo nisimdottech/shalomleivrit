@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const REPO = process.argv[2];
-const html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8').replace('<script src="content.js"></script>', () => '<script>' + fs.readFileSync(path.join(REPO, 'content.js'), 'utf8') + '</script>');
 const errors = [];
 let drive = {}, nextId = 1, calls = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));

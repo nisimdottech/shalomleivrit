@@ -1,13 +1,16 @@
 const fs = require('fs'), path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const REPO = process.argv[2];
-const html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
+// the app loads its content from content.js; jsdom here loads no outside files, so the script is put inline
+const inline = src => src.replace('<script src="content.js"></script>', () => '<script>' + fs.readFileSync(path.join(REPO, 'content.js'), 'utf8') + '</script>');
+const html = inline(fs.readFileSync(path.join(REPO, 'index.html'), 'utf8'));
 const errors = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) errors.push('jsdomError: ' + e.message); });
 vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
 // src: the page to load (another version of index.html, to compare against)
 async function load(storage = {}, src = html) {
+  src = inline(src);
   const dom = new JSDOM(src, { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
       for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, JSON.stringify(v));
@@ -26,4 +29,4 @@ async function load(storage = {}, src = html) {
   await new Promise(r => setTimeout(r, 300));
   return dom.window;
 }
-module.exports = { load, errors, REPO };
+module.exports = { load, errors, REPO, inline };
