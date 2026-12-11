@@ -372,6 +372,10 @@
   .dash .skill { font-size: 16px; grid-template-columns: minmax(110px, 1fr) 2fr 48px; }
   .dash .lvlBtns { margin-top: 0; }
   .pracH { font-size: 18px; font-weight: 700; margin: 4px 4px 0; font-family: var(--he); }
+  .adultOnly { display: none; }
+  html[data-look="adult"] .adultOnly { display: block; }
+  #who .whoQ h2 .en, #who .softBtn .en { display: block; font-size: 15px; font-weight: 400; }
+  #fmPic { font-size: clamp(64px, 16vw, 110px); }
 </style>
 </head>
 <body>
@@ -504,6 +508,18 @@
   </div>
 </section>
 
+<!-- ============ THE RIGHT FORM (masculine or feminine) ============ -->
+<section id="form" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="fmDots"></div></div>
+  <button class="guide" data-ins="form"></button>
+  <div class="stage">
+    <div class="picBig" id="fmPic"></div>
+    <div class="sentence" id="fmText"></div>
+    <div class="choices words" id="fmChoices"></div>
+    <button class="softBtn main hidden" id="fmNext">הַבָּא ←</button>
+  </div>
+</section>
+
 <!-- ============ READ AND FIND (open a word, read it, find its picture) ============ -->
 <section id="find" class="screen">
   <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="dots" id="fdDots"></div></div>
@@ -552,6 +568,7 @@
   <div class="stage whoStage">
     <div class="whoQ"><h2 id="whoNativeQ"></h2><div class="whoChips" id="whoNative"></div></div>
     <div class="whoQ"><h2 id="whoAgeQ"></h2><div class="whoChips" id="whoAge"></div></div>
+    <div class="whoQ"><h2 id="whoGQ"></h2><div class="whoChips" id="whoG"></div></div>
     <div class="whoQ" id="whoUiBox"><h2 id="whoUiQ"></h2><div class="whoChips" id="whoUi"></div></div>
     <button class="softBtn main" id="whoGo"></button>
   </div>
@@ -658,6 +675,11 @@
     <div class="ppane on" data-pane="progress">
       <h3>מי לומד</h3>
       <div class="row"><p class="note" id="pWho"></p><button class="tog small" id="pWhoBtn">שינוי ובדיקה מחדש</button></div>
+      <div id="pAddrBox">
+        <h3>אֵיךְ לִפְנוֹת</h3>
+        <div class="row" id="pAddr"></div>
+        <p class="note">מִשְׁפְּטֵי "אֲנִי" בַּתִּרְגּוּל יִהְיוּ בַּצּוּרָה הַזֹּאת.</p>
+      </div>
       <h3>השלב עכשיו</h3>
       <div class="chips" id="pLevel"></div>
       <p class="note" id="pLevelNote"></p>
@@ -774,7 +796,8 @@
 
     <div class="ppane" data-pane="help">
       <h3>איך להשתמש</h3>
-      <div class="card">
+      <div class="card adultOnly" id="pUseAdult"></div>
+      <div class="card kidsOnly">
         <p>• עשר דקות ביום, עם מבוגר לידו.</p>
         <p>• "מתחילים" מריץ כ-5 דקות של השלב המסומן, עם חזרה קצרה על השלב הקודם.</p>
         <p>• קודם קוראים בקול, ורק אז לוחצים לבדוק.</p>
@@ -916,14 +939,15 @@ const INS = {
   find: 'פּוֹתְחִים מִלָּה, קוֹרְאִים, וּמוֹצְאִים אֶת הַתְּמוּנָה',
   findFirst: 'קֹדֶם פּוֹתְחִים מִלָּה',
   miss: 'שׁוֹמְעִים אֶת הַמִּלָּה, וּמוֹצְאִים אֶת הָאוֹת הַחֲסֵרָה',
-  meaning: 'מַקְשִׁיבִים לַמִּלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה'
+  meaning: 'מַקְשִׁיבִים לַמִּלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה',
+  form: 'קוֹרְאִים, וּבוֹחֲרִים אֶת הַצּוּרָה הַנְּכוֹנָה'
 };
 const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
   end: 'סיום', lessonEnd: 'סיום רצף השלב', soundLetter: 'אות ראשונה', pick: 'מוצאים מילה', gap: 'המילה החסרה', story: 'סיפור',
   storyQ: 'שאלה על הסיפור', start: 'מאיפה מתחילים', partA: 'חלק א', partB: 'חלק ב', partC: 'חלק ג', testPass: 'עברנו בדיקה',
   testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה',
-  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר' };
+  find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה' };
 
 // short sentences; e = the picture that matches
 const SENTENCES = [
@@ -983,6 +1007,27 @@ const SAMESOUND = [['alef', 'ayin'], ['vet', 'vav'], ['het', 'khaf'], ['tet', 't
 /* ================= HELPERS ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
+// the right form, masculine or feminine: learners often know the word and still pick the other form.
+// k: 'subj' the verb or adjective agrees with the subject; 'obj' the adjective agrees with the object;
+// 'me' the learner speaks about themselves: [masculine, feminine], chosen by how they asked to be addressed.
+// e = the picture that shows who or what the sentence is about; a = the form that fits, o = the same word in the other form
+const FORMS = [
+  ['subj', 'הַיַּלְדָּה _ תַּפּוּחַ', '👧🍎', 'אוֹכֶלֶת', 'אוֹכֵל'], ['subj', 'הַיֶּלֶד _ מַיִם', '👦💧', 'שׁוֹתֶה', 'שׁוֹתָה'],
+  ['subj', 'הָאִשָּׁה _ סֵפֶר', '👩📖', 'קוֹרֵאת', 'קוֹרֵא'], ['subj', 'הָאִישׁ _ בַּבַּיִת', '👨🏠', 'יוֹשֵׁב', 'יוֹשֶׁבֶת'],
+  ['subj', 'אִמָּא _ מָרָק', '👩🍲', 'מְבַשֶּׁלֶת', 'מְבַשֵּׁל'], ['subj', 'אַבָּא _ בַּמְּכוֹנִית', '👨🚗', 'נוֹהֵג', 'נוֹהֶגֶת'],
+  ['subj', 'הַיַּלְדָּה _', '👧😊', 'שְׂמֵחָה', 'שָׂמֵחַ'], ['subj', 'הַיֶּלֶד _', '👦😴', 'עָיֵף', 'עֲיֵפָה'],
+  ['subj', 'הַמּוֹרָה _ עַל הַלּוּחַ', '👩‍🏫', 'כּוֹתֶבֶת', 'כּוֹתֵב'], ['subj', 'הָרוֹפֵא _ לַיֶּלֶד', '👨‍⚕️', 'עוֹזֵר', 'עוֹזֶרֶת'],
+  ['subj', 'הַבָּנוֹת _ בַּגַּן', '👧👧⚽', 'מְשַׂחֲקוֹת', 'מְשַׂחֲקִים'], ['subj', 'הַיְּלָדִים _ לְבֵית הַסֵּפֶר', '👦👦🏫', 'הוֹלְכִים', 'הוֹלְכוֹת'],
+  ['obj', 'יֵשׁ לָנוּ כַּלְבָּה _', '🐶', 'קְטַנָּה', 'קָטָן'], ['obj', 'יֵשׁ לָנוּ בַּיִת _', '🏠', 'גָּדוֹל', 'גְּדוֹלָה'],
+  ['obj', 'אַבָּא קוֹנֶה מְכוֹנִית _', '🚗', 'חֲדָשָׁה', 'חָדָשׁ'], ['obj', 'אִמָּא שׁוֹתָה קָפֶה _', '☕', 'חַם', 'חַמָּה'],
+  ['obj', 'הַיֶּלֶד אוֹכֵל עוּגָה _', '🍰', 'מְתוּקָה', 'מָתוֹק'], ['obj', 'הַיַּלְדָּה לוֹבֶשֶׁת כּוֹבַע _', '🎩', 'יָפֶה', 'יָפָה'],
+  ['obj', 'אַבָּא קוֹרֵא עִתּוֹן _', '📰', 'חָדָשׁ', 'חֲדָשָׁה'], ['obj', 'הַיֶּלֶד שׁוֹתֶה מַיִם _', '💧', 'קָרִים', 'קָרוֹת'],
+  ['me', 'אֲנִי _ מַיִם', '💧', 'שׁוֹתֶה', 'שׁוֹתָה'], ['me', 'אֲנִי _ עִבְרִית', '📖', 'לוֹמֵד', 'לוֹמֶדֶת'],
+  ['me', 'אֲנִי _ קָפֶה', '☕', 'רוֹצֶה', 'רוֹצָה'], ['me', 'אֲנִי _ בַּבַּיִת', '🏠', 'גָּר', 'גָּרָה'],
+  ['me', 'אֲנִי _ הַיּוֹם', '😴', 'עָיֵף', 'עֲיֵפָה'], ['me', 'אֲנִי _ לָעֲבוֹדָה', '🚶', 'הוֹלֵךְ', 'הוֹלֶכֶת'],
+  ['me', 'אֲנִי _ מְאוֹד', '😊', 'שָׂמֵחַ', 'שְׂמֵחָה'], ['me', 'אֲנִי _ סֵפֶר', '📖', 'קוֹרֵא', 'קוֹרֵאת']
+].map(([k, s, e, a, o]) => ({ k, s, e, a, o, words: s.split(' ') }));
+
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const CALM = 1000;   // quiet after the word, before the next question
@@ -1216,27 +1261,27 @@ const TX = {
     note: 'הבדיקה עוצרת בכישור הראשון שעוד לא מוכר. מה שלא נבדק ייבדק בהמשך הדרך.', settings: 'הַגְדָּרוֹת', startLink: '🧭 מֵאֵיפֹה מַתְחִילִים?',
     noteAdult: 'נִבְדֹּק שׁוּב בַּדֶּרֶךְ.', brand: 'עִבְרִית, צַעַד צַעַד', of: 'שָׁלָב', cont: '▶ מַמְשִׁיכִים', test: '✓ מִבְחָן',
     skillsH: 'הַבְּדִיקָה', practice: 'תִּרְגּוּל', here: 'אֲנִי כָּאן', passed: '✓ עָבַרְתִּי', home: 'בַּיִת',
-    skills: { letters: 'אוֹתִיּוֹת', nikud: 'נִקּוּד', words: 'מִלִּים קְצָרוֹת', long: 'מִלִּים אֲרֻכּוֹת', sentences: 'מִשְׁפָּטִים', plain: 'בְּלִי נִקּוּד', vocab: 'מָה זֶה אוֹמֵר' } },
+    skills: { letters: 'אוֹתִיּוֹת', nikud: 'נִקּוּד', words: 'מִלִּים קְצָרוֹת', long: 'מִלִּים אֲרֻכּוֹת', sentences: 'מִשְׁפָּטִים', plain: 'בְּלִי נִקּוּד', vocab: 'מָה זֶה אוֹמֵר', gender: 'זָכָר וּנְקֵבָה' } },
   en: { plTitle: 'Your results', level: 'You start at level', go: 'Start', notTested: 'not tested yet',
     note: 'The test stops at the first reading skill that is new to you. Anything not tested yet is checked as you go.', settings: 'Settings', startLink: 'Where should I start?',
     brand: 'Hebrew, step by step', cont: 'Continue', test: 'Level test', skillsH: 'Placement results', only: 'Hebrew only', withHelp: 'Hebrew with help in English',
-    skills: { letters: 'Letters', nikud: 'Vowel marks (nikud)', words: 'Short words', long: 'Long words', sentences: 'Sentences', plain: 'Without nikud', vocab: 'Word meanings' } },
+    skills: { letters: 'Letters', nikud: 'Vowel marks (nikud)', words: 'Short words', long: 'Long words', sentences: 'Sentences', plain: 'Without nikud', vocab: 'Word meanings', gender: 'Masculine and feminine' } },
   fr: { plTitle: 'Vos résultats', level: 'Vous commencez au niveau', go: 'Commencer', notTested: 'pas encore testé',
     note: "Le test s'arrête à la première compétence de lecture qui est nouvelle pour vous. Le reste sera vérifié en chemin.", settings: 'Paramètres', startLink: 'Par où commencer ?',
     brand: "L'hébreu, pas à pas", cont: 'Continuer', test: 'Test de niveau', skillsH: 'Résultats du test', only: 'Hébreu seulement', withHelp: 'Hébreu avec aide en français',
-    skills: { letters: 'Lettres', nikud: 'Voyelles (nikoud)', words: 'Mots courts', long: 'Mots longs', sentences: 'Phrases', plain: 'Sans nikoud', vocab: 'Sens des mots' } },
+    skills: { letters: 'Lettres', nikud: 'Voyelles (nikoud)', words: 'Mots courts', long: 'Mots longs', sentences: 'Phrases', plain: 'Sans nikoud', vocab: 'Sens des mots', gender: 'Masculin et féminin' } },
   es: { plTitle: 'Tus resultados', level: 'Empiezas en el nivel', go: 'Empezar', notTested: 'aún sin evaluar',
     note: 'La prueba se detiene en la primera habilidad de lectura que es nueva para ti. El resto se revisa sobre la marcha.', settings: 'Ajustes', startLink: '¿Por dónde empiezo?',
     brand: 'Hebreo, paso a paso', cont: 'Continuar', test: 'Prueba de nivel', skillsH: 'Resultados de la prueba', only: 'Solo hebreo', withHelp: 'Hebreo con ayuda en español',
-    skills: { letters: 'Letras', nikud: 'Vocales (nikud)', words: 'Palabras cortas', long: 'Palabras largas', sentences: 'Frases', plain: 'Sin nikud', vocab: 'Significado de palabras' } },
+    skills: { letters: 'Letras', nikud: 'Vocales (nikud)', words: 'Palabras cortas', long: 'Palabras largas', sentences: 'Frases', plain: 'Sin nikud', vocab: 'Significado de palabras', gender: 'Masculino y femenino' } },
   ru: { plTitle: 'Ваши результаты', level: 'Вы начинаете с уровня', go: 'Начать', notTested: 'ещё не проверено',
     note: 'Тест останавливается на первом навыке чтения, который для вас новый. Остальное проверим по ходу.', settings: 'Настройки', startLink: 'С чего начать?',
     brand: 'Иврит, шаг за шагом', cont: 'Продолжить', test: 'Тест уровня', skillsH: 'Результаты теста', only: 'Только иврит', withHelp: 'Иврит с помощью на русском',
-    skills: { letters: 'Буквы', nikud: 'Огласовки (никуд)', words: 'Короткие слова', long: 'Длинные слова', sentences: 'Предложения', plain: 'Без никуда', vocab: 'Значение слов' } },
+    skills: { letters: 'Буквы', nikud: 'Огласовки (никуд)', words: 'Короткие слова', long: 'Длинные слова', sentences: 'Предложения', plain: 'Без никуда', vocab: 'Значение слов', gender: 'Мужской и женский род' } },
   ar: { plTitle: 'نتائجك', level: 'تبدأ من المستوى', go: 'ابدأ', notTested: 'لم يُختبر بعد',
     note: 'يتوقف الاختبار عند أول مهارة قراءة جديدة عليك. الباقي نفحصه لاحقًا.', settings: 'الإعدادات', startLink: 'من أين أبدأ؟',
     brand: 'العبرية خطوة بخطوة', cont: 'متابعة', test: 'اختبار المستوى', skillsH: 'نتائج الاختبار', only: 'العبرية فقط', withHelp: 'العبرية مع مساعدة بالعربية',
-    skills: { letters: 'الحروف', nikud: 'الحركات (نيكود)', words: 'كلمات قصيرة', long: 'كلمات طويلة', sentences: 'جمل', plain: 'بدون نيكود', vocab: 'معاني الكلمات' } }
+    skills: { letters: 'الحروف', nikud: 'الحركات (نيكود)', words: 'كلمات قصيرة', long: 'كلمات طويلة', sentences: 'جمل', plain: 'بدون نيكود', vocab: 'معاني الكلمات', gender: 'المذكر والمؤنث' } }
 };
 const T = k => TX.he[k];
 const E = k => helpOn() ? TX[helpLang()][k] : '';
@@ -1250,6 +1295,159 @@ function bi(node, he, en) {
 function helpLine(text, lang = helpLang() || 'en') {
   const s = el('small', 'en', text); s.lang = lang; s.dir = lang === 'ar' ? 'rtl' : 'ltr'; return s;
 }
+// Settings in the learner's own language: the Hebrew text on the screen -> the help line in each language; ha = plainer Hebrew for the adults' look
+const STR = {
+  '📈 התקדמות': { en: 'Progress', fr: 'Progrès', es: 'Progreso', ru: 'Прогресс', ar: 'التقدّم' },
+  '📚 מה מתרגלים': { en: 'What to practise', fr: 'Quoi pratiquer', es: 'Qué practicar', ru: 'Что тренировать', ar: 'ماذا نتدرّب' },
+  '🎨 מראה': { en: 'Look', fr: 'Apparence', es: 'Apariencia', ru: 'Вид', ar: 'المظهر' },
+  '🔊 קול': { en: 'Sound', fr: 'Son', es: 'Sonido', ru: 'Звук', ar: 'الصوت' },
+  '❓ עזרה': { en: 'Help', fr: 'Aide', es: 'Ayuda', ru: 'Помощь', ar: 'مساعدة' },
+  'סנכרון בין מכשירים': { en: 'Sync between devices', fr: 'Synchroniser entre appareils', es: 'Sincronizar entre dispositivos', ru: 'Синхронизация между устройствами', ar: 'المزامنة بين الأجهزة' },
+  'התחברות עם Google': { en: 'Sign in with Google', fr: 'Se connecter avec Google', es: 'Iniciar sesión con Google', ru: 'Войти через Google', ar: 'تسجيل الدخول عبر Google' },
+  '☁ סנכרון עכשיו': { en: 'Sync now', fr: 'Synchroniser', es: 'Sincronizar ahora', ru: 'Синхронизировать', ar: 'زامن الآن' },
+  'התנתקות': { en: 'Sign out', fr: 'Se déconnecter', es: 'Cerrar sesión', ru: 'Выйти', ar: 'تسجيل الخروج' },
+  'לא מחובר. ההתקדמות וההקלטות נשמרות רק במכשיר הזה.': { en: 'Not signed in. Progress and recordings are saved on this device only.',
+    fr: 'Non connecté. La progression et les enregistrements restent sur cet appareil.', es: 'Sin conectar. El progreso y las grabaciones se guardan solo en este dispositivo.',
+    ru: 'Вход не выполнен. Прогресс и записи хранятся только на этом устройстве.', ar: 'غير متصل. يُحفظ التقدم والتسجيلات على هذا الجهاز فقط.' },
+  'מי לומד': { en: 'Who is learning', fr: 'Qui apprend', es: 'Quién aprende', ru: 'Кто учится', ar: 'من يتعلّم' },
+  'שינוי ובדיקה מחדש': { en: 'Change and test again', fr: 'Modifier et refaire le test', es: 'Cambiar y volver a evaluar', ru: 'Изменить и пройти тест снова', ar: 'تغيير وإعادة الاختبار' },
+  'אֵיךְ לִפְנוֹת': { en: 'How should we address you?', fr: 'Comment s’adresser à vous ?', es: '¿Cómo dirigirnos a ti?', ru: 'Как к вам обращаться?', ar: 'كيف نخاطبك؟' },
+  'אַתָּה': { en: 'Masculine', fr: 'Masculin', es: 'Masculino', ru: 'Мужской род', ar: 'المذكر' },
+  'אַתְּ': { en: 'Feminine', fr: 'Féminin', es: 'Femenino', ru: 'Женский род', ar: 'المؤنث' },
+  'מִשְׁפְּטֵי "אֲנִי" בַּתִּרְגּוּל יִהְיוּ בַּצּוּרָה הַזֹּאת.': { en: '"I" sentences in practice use this form.', fr: 'Les phrases avec « je » utilisent cette forme.',
+    es: 'Las frases con "yo" usan esta forma.', ru: 'Фразы с «я» в упражнениях будут в этой форме.', ar: 'جمل «أنا» في التمارين تكون بهذه الصيغة.' },
+  'השלב עכשיו': { en: 'Current level', fr: 'Niveau actuel', es: 'Nivel actual', ru: 'Текущий уровень', ar: 'المستوى الحالي' },
+  'קובע מה ירוץ ב"מתחילים". הפס הירוק = כמה מהשלב כבר נקרא טוב. "בדיקת שלב" (75% נכון בניסיון ראשון) מעלה שלב לבד. שלבים 1–3: מתחילים, 4–5: קוראים מילים, 6–8: מעמיקים (משפט חסר, סיפורים). "מאיפה מתחילים?" בדף הבית כולל בדיקה קצרה שמוצאת את השלב.': {
+    ha: 'קוֹבֵעַ מָה יִהְיֶה בַּשִּׁעוּר. הַפַּס הַיָּרֹק: כַּמָּה מֵהַשָּׁלָב כְּבָר טוֹב. 75% נָכוֹן בַּמִּבְחָן מַעֲלֶה שָׁלָב.',
+    en: 'Sets what the lesson covers. The green bar shows how much of the level is already good. 75% right on the level test moves you up a level.',
+    fr: 'Détermine le contenu de la leçon. La barre verte montre la part du niveau déjà acquise. 75 % de bonnes réponses au test de niveau font monter d’un niveau.',
+    es: 'Define qué cubre la lección. La barra verde muestra cuánto del nivel ya va bien. Con 75 % de aciertos en la prueba de nivel subes de nivel.',
+    ru: 'Определяет, что будет в уроке. Зелёная полоса показывает, какая часть уровня уже освоена. 75% верных ответов в тесте уровня поднимают на следующий уровень.',
+    ar: 'يحدّد محتوى الدرس. يُظهر الشريط الأخضر ما أتقنته من المستوى. 75٪ إجابات صحيحة في اختبار المستوى تنقلك إلى المستوى التالي.' },
+  'מה כדאי לחזק': { en: 'What to work on', fr: 'À renforcer', es: 'Qué reforzar', ru: 'Что подтянуть', ar: 'ما يجب تقويته' },
+  'מפת הברות': { en: 'Syllable map', fr: 'Carte des syllabes', es: 'Mapa de sílabas', ru: 'Карта слогов', ar: 'خريطة المقاطع' },
+  'ירוק = זוהה נכון · צהוב = בדרך · כתום = עדיין קשה · לבן = עוד לא תורגל': { en: 'Green = right · yellow = getting there · orange = still hard · white = not practised yet',
+    fr: 'Vert = juste · jaune = en progrès · orange = encore difficile · blanc = pas encore pratiqué', es: 'Verde = bien · amarillo = en camino · naranja = aún difícil · blanco = sin practicar',
+    ru: 'Зелёный = верно · жёлтый = в процессе · оранжевый = пока трудно · белый = ещё не тренировали', ar: 'أخضر = صحيح · أصفر = في الطريق · برتقالي = ما زال صعبًا · أبيض = لم يُتدرَّب عليه بعد' },
+  'איפוס': { en: 'Reset', fr: 'Réinitialiser', es: 'Restablecer', ru: 'Сброс', ar: 'إعادة الضبط' },
+  'איפוס נתוני התרגול': { en: 'Reset practice data', fr: 'Effacer les données d’entraînement', es: 'Borrar los datos de práctica', ru: 'Сбросить данные тренировок', ar: 'مسح بيانات التدريب' },
+  'אותיות שכבר נלמדו': { en: 'Letters learned so far', fr: 'Lettres déjà apprises', es: 'Letras ya aprendidas', ru: 'Уже изученные буквы', ar: 'الحروف التي تعلّمتها' },
+  'התרגולים משתמשים רק במה שמסומן. מוסיפים בהדרגה, בקצב של הכיתה.': { ha: 'הַתִּרְגּוּל מִשְׁתַּמֵּשׁ רַק בְּמָה שֶׁמְּסֻמָּן. מוֹסִיפִים לְאַט לְאַט.',
+    en: 'Practice uses only what is marked. Add more little by little.', fr: 'Les exercices utilisent seulement ce qui est coché. Ajoutez peu à peu.',
+    es: 'La práctica usa solo lo marcado. Añade poco a poco.', ru: 'Упражнения используют только отмеченное. Добавляйте понемногу.', ar: 'التمارين تستخدم فقط ما هو محدد. أضف شيئًا فشيئًا.' },
+  'הכל': { en: 'All', fr: 'Tout', es: 'Todo', ru: 'Все', ar: 'الكل' },
+  'נקה': { en: 'Clear', fr: 'Effacer', es: 'Borrar', ru: 'Очистить', ar: 'مسح' },
+  'תנועות (ניקוד) שכבר נלמדו': { en: 'Vowel marks learned so far', fr: 'Voyelles (nikoud) déjà apprises', es: 'Vocales (nikud) ya aprendidas', ru: 'Уже изученные огласовки', ar: 'الحركات التي تعلّمتها' },
+  'אורך סבב': { en: 'Round length', fr: 'Longueur d’une série', es: 'Duración de la ronda', ru: 'Длина раунда', ar: 'طول الجولة' },
+  'שומעים ובוחרים:': { en: 'Listen and choose', fr: 'Écouter et choisir', es: 'Escuchar y elegir', ru: 'Слушать и выбирать', ar: 'استمع واختر' },
+  'קוראים לאט:': { en: 'Slow reading', fr: 'Lecture lente', es: 'Lectura lenta', ru: 'Медленное чтение', ar: 'القراءة البطيئة' },
+  'מסך הבית': { en: 'Home screen', fr: 'Écran d’accueil', es: 'Pantalla de inicio', ru: 'Главный экран', ar: 'الشاشة الرئيسية' },
+  'כל השלבים והפעילויות': { en: 'All levels and activities', fr: 'Tous les niveaux et activités', es: 'Todos los niveles y actividades', ru: 'Все уровни и занятия', ar: 'كل المستويات والأنشطة' },
+  'רק השלב שלו וכפתור "מתחילים" (פחות בחירות, פחות הסחות)': { ha: 'רַק הַשָּׁלָב שֶׁלִּי וְכַפְתּוֹר אֶחָד',
+    en: 'Only my level and one button', fr: 'Seulement mon niveau et un bouton', es: 'Solo mi nivel y un botón', ru: 'Только мой уровень и одна кнопка', ar: 'مستواي فقط وزر واحد' },
+  'צבעים וגודל': { en: 'Colours and size', fr: 'Couleurs et taille', es: 'Colores y tamaño', ru: 'Цвета и размер', ar: 'الألوان والحجم' },
+  'צבעים:': { en: 'Colours', fr: 'Couleurs', es: 'Colores', ru: 'Цвета', ar: 'الألوان' },
+  'גודל:': { en: 'Size', fr: 'Taille', es: 'Tamaño', ru: 'Размер', ar: 'الحجم' },
+  '☀️ בהיר': { en: 'Light', fr: 'Clair', es: 'Claro', ru: 'Светлая', ar: 'فاتح' },
+  '🌙 כהה': { en: 'Dark', fr: 'Sombre', es: 'Oscuro', ru: 'Тёмная', ar: 'داكن' },
+  'קטן': { en: 'Small', fr: 'Petit', es: 'Pequeño', ru: 'Мелкий', ar: 'صغير' },
+  'רגיל': { en: 'Normal', fr: 'Normal', es: 'Normal', ru: 'Обычный', ar: 'عادي' },
+  'גדול': { en: 'Large', fr: 'Grand', es: 'Grande', ru: 'Крупный', ar: 'كبير' },
+  'גדול מאוד': { en: 'Extra large', fr: 'Très grand', es: 'Muy grande', ru: 'Очень крупный', ar: 'كبير جدًا' },
+  'גופן לקריאה': { en: 'Reading font', fr: 'Police de lecture', es: 'Fuente de lectura', ru: 'Шрифт для чтения', ar: 'خط القراءة' },
+  'אַבָּא קוֹרֵא סֵפֶר · ספר': { en: 'book style', fr: 'style livre', es: 'estilo libro', ru: 'книжный', ar: 'نمط الكتب' },
+  'אַבָּא קוֹרֵא סֵפֶר · מחשב': { en: 'screen style', fr: 'style écran', es: 'estilo pantalla', ru: 'экранный', ar: 'نمط الشاشة' },
+  'כדאי לבחור את מה שדומה לחוברות בכיתה.': { ha: 'כְּדַאי לִבְחֹר אֶת מָה שֶׁנּוֹחַ לִקְרֹא.', en: 'Pick the one that is easiest to read.',
+    fr: 'Choisissez celle qui se lit le plus facilement.', es: 'Elige la que se lea más fácil.', ru: 'Выберите тот, что легче читать.', ar: 'اختر الخط الأسهل للقراءة.' },
+  'צלילי תשובה': { en: 'Answer sounds', fr: 'Sons de réponse', es: 'Sonidos de respuesta', ru: 'Звуки ответа', ar: 'أصوات الإجابة' },
+  '"דינג-דינג" עדין לתשובה נכונה, "המממ" רך כשעוד לא.': { en: 'A soft "ding-ding" for a right answer, a gentle "hmm" when not yet.',
+    fr: 'Un doux « ding-ding » pour une bonne réponse, un léger « hmm » sinon.', es: 'Un suave "ding-ding" si aciertas, un "hmm" suave si aún no.',
+    ru: 'Мягкое «динь-динь» за верный ответ, тихое «хмм», если пока нет.', ar: '«دينغ-دينغ» لطيف للإجابة الصحيحة، و«هممم» هادئ إن لم تكن بعد.' },
+  '🔔 פועל': { en: 'On', fr: 'Activés', es: 'Activado', ru: 'Вкл.', ar: 'مُفعّل' },
+  'כבוי': { en: 'Off', fr: 'Désactivés', es: 'Desactivado', ru: 'Выкл.', ar: 'مُطفأ' },
+  'מַרְאֶה': { en: 'Look: kids or adults', fr: 'Apparence : enfants ou adultes', es: 'Apariencia: niños o adultos', ru: 'Вид: детский или взрослый', ar: 'المظهر: للأطفال أو للكبار' },
+  'לְפִי גִּיל': { en: 'By age', fr: 'Selon l’âge', es: 'Según la edad', ru: 'По возрасту', ar: 'حسب العمر' },
+  'יְלָדִים': { en: 'Kids', fr: 'Enfants', es: 'Niños', ru: 'Детский', ar: 'أطفال' },
+  'מְבֻגָּרִים': { en: 'Adults', fr: 'Adultes', es: 'Adultos', ru: 'Взрослый', ar: 'كبار' },
+  'ילדים: צבעוני, עם הוראות בקול. מבוגרים: נקי ופשוט. ההתקדמות נשמרת.': { en: 'Kids: colourful, with spoken instructions. Adults: clean and simple. Progress is kept.',
+    fr: 'Enfants : coloré, avec consignes orales. Adultes : sobre et simple. La progression est conservée.', es: 'Niños: colorido, con instrucciones habladas. Adultos: limpio y sencillo. El progreso se guarda.',
+    ru: 'Детский: яркий, с устными инструкциями. Взрослый: простой и чистый. Прогресс сохраняется.', ar: 'للأطفال: ملوّن مع تعليمات صوتية. للكبار: بسيط وواضح. يبقى تقدّمك محفوظًا.' },
+  'עֶזְרָה בַּשָּׁפָה שֶׁלִּי': { en: 'Help in my language', fr: 'Aide dans ma langue', es: 'Ayuda en mi idioma', ru: 'Помощь на моём языке', ar: 'مساعدة بلغتي' },
+  'שורה קצרה בשפת האם, רק מתחת לכפתורים ולהגדרות. השיעורים נשארים בעברית בלבד.': { en: 'A short line in your language, only under buttons and settings. Lessons stay in Hebrew only.',
+    fr: 'Une courte ligne dans votre langue, seulement sous les boutons et les réglages. Les leçons restent en hébreu.', es: 'Una línea corta en tu idioma, solo bajo los botones y ajustes. Las lecciones siguen solo en hebreo.',
+    ru: 'Короткая строка на вашем языке, только под кнопками и настройками. Уроки остаются только на иврите.', ar: 'سطر قصير بلغتك، تحت الأزرار والإعدادات فقط. تبقى الدروس بالعبرية فقط.' },
+  'הקול של האפליקציה': { en: 'The app’s voice', fr: 'La voix de l’appli', es: 'La voz de la app', ru: 'Голос приложения', ar: 'صوت التطبيق' },
+  'לחיצה משמיעה את הקול ובוחרת בו. אותו צליל בכל מכשיר, גם בלי אינטרנט.': { en: 'Tap to hear a voice and choose it. The same sound on every device, even offline.',
+    fr: 'Touchez pour écouter une voix et la choisir. Le même son sur tous les appareils, même hors ligne.', es: 'Toca para oír una voz y elegirla. El mismo sonido en todos los dispositivos, incluso sin internet.',
+    ru: 'Нажмите, чтобы прослушать голос и выбрать его. Одинаковый звук на всех устройствах, даже без интернета.', ar: 'اضغط لسماع الصوت واختياره. الصوت نفسه على كل جهاز، حتى دون إنترنت.' },
+  'קול ממוחשב (גיבוי)': { en: 'Computer voice (backup)', fr: 'Voix de synthèse (secours)', es: 'Voz sintética (respaldo)', ru: 'Синтезированный голос (запасной)', ar: 'صوت حاسوبي (احتياطي)' },
+  'הברות:': { en: 'Syllables', fr: 'Syllabes', es: 'Sílabas', ru: 'Слоги', ar: 'المقاطع' },
+  'מילים והנחיות:': { en: 'Words and instructions', fr: 'Mots et consignes', es: 'Palabras e instrucciones', ru: 'Слова и инструкции', ar: 'الكلمات والتعليمات' },
+  'הקלטה, ואם אין – קול טבעי (בלי מה שסומן 👎)': { en: 'Recording, or else a natural voice (not what was marked 👎)', fr: 'Enregistrement, sinon une voix naturelle (sauf ce qui est marqué 👎)',
+    es: 'Grabación o, si no hay, una voz natural (excepto lo marcado 👎)', ru: 'Запись, а если её нет, естественный голос (кроме отмеченного 👎)', ar: 'تسجيل، وإن لم يوجد فصوت طبيعي (عدا ما عُلِّم 👎)' },
+  'רק מהקלטה': { en: 'Recordings only', fr: 'Enregistrements seulement', es: 'Solo grabaciones', ru: 'Только записи', ar: 'التسجيلات فقط' },
+  'הקלטה, ואם אין – רק קול טבעי (מומלץ)': { en: 'Recording, or else only a natural voice (recommended)', fr: 'Enregistrement, sinon seulement une voix naturelle (conseillé)',
+    es: 'Grabación o, si no hay, solo una voz natural (recomendado)', ru: 'Запись, а если её нет, только естественный голос (рекомендуется)', ar: 'تسجيل، وإن لم يوجد فصوت طبيعي فقط (مُستحسن)' },
+  'גם קול רובוטי': { en: 'Robotic voice too', fr: 'Voix robotique aussi', es: 'También voz robótica', ru: 'И роботизированный голос', ar: 'الصوت الآلي أيضًا' },
+  '▶ בדיקה': { en: 'Test', fr: 'Tester', es: 'Probar', ru: 'Проверить', ar: 'تجربة' },
+  'סדר: הקלטה שלכם ← קול האפליקציה ← קול ממוחשב טבעי ← שקט (🔇). קול רובוטי לא יגיע לילד.': {
+    ha: 'סֵדֶר: הַקְלָטָה שֶׁלָּכֶם ← קוֹל הָאַפְּלִיקַצְיָה ← קוֹל מְמֻחְשָׁב טִבְעִי ← שֶׁקֶט (🔇).',
+    en: 'Order: your own recording, then the app’s voice, then a natural computer voice, then silence (🔇).', fr: 'Ordre : votre enregistrement, puis la voix de l’appli, puis une voix de synthèse naturelle, puis le silence (🔇).',
+    es: 'Orden: tu grabación, luego la voz de la app, luego una voz sintética natural y, por último, silencio (🔇).', ru: 'Порядок: ваша запись, затем голос приложения, затем естественный синтезированный голос, затем тишина (🔇).',
+    ar: 'الترتيب: تسجيلك، ثم صوت التطبيق، ثم صوت حاسوبي طبيعي، ثم الصمت (🔇).' },
+  'איך להשתמש': { en: 'How to use it', fr: 'Mode d’emploi', es: 'Cómo usarla', ru: 'Как пользоваться', ar: 'طريقة الاستخدام' },
+  'סנכרון': { en: 'Sync', fr: 'Synchronisation', es: 'Sincronización', ru: 'Синхронизация', ar: 'المزامنة' },
+  'ההגדרות, השלב, ההתקדמות וההקלטות נשמרים בתיקייה מוסתרת בגוגל דרייב שלכם. האפליקציה לא רואה שום קובץ אחר. בלי התחברות הכל עובד, רק על המכשיר הזה.': {
+    en: 'Settings, level, progress and recordings are kept in a hidden folder in your Google Drive. The app sees no other file. Without signing in, everything works on this device only.',
+    fr: 'Les réglages, le niveau, la progression et les enregistrements sont gardés dans un dossier caché de votre Google Drive. L’appli ne voit aucun autre fichier. Sans connexion, tout fonctionne sur cet appareil seulement.',
+    es: 'Los ajustes, el nivel, el progreso y las grabaciones se guardan en una carpeta oculta de tu Google Drive. La app no ve ningún otro archivo. Sin iniciar sesión, todo funciona solo en este dispositivo.',
+    ru: 'Настройки, уровень, прогресс и записи хранятся в скрытой папке вашего Google Диска. Приложение не видит других файлов. Без входа всё работает только на этом устройстве.',
+    ar: 'تُحفظ الإعدادات والمستوى والتقدم والتسجيلات في مجلد مخفي في Google Drive الخاص بك. لا يرى التطبيق أي ملف آخر. دون تسجيل الدخول يعمل كل شيء على هذا الجهاز فقط.' },
+  'Google מאשרת חיבור לשעה. אחר כך מופיע במסך הבית "☁ סנכרון": לחיצה אחת מחברת מחדש.': {
+    en: 'Google allows a connection for one hour. After that, "☁ סנכרון" appears on the home screen, and one tap reconnects.',
+    fr: 'Google autorise la connexion pendant une heure. Ensuite, « ☁ סנכרון » apparaît sur l’écran d’accueil : un seul toucher reconnecte.',
+    es: 'Google permite la conexión durante una hora. Después aparece "☁ סנכרון" en la pantalla de inicio: un toque vuelve a conectar.',
+    ru: 'Google разрешает подключение на один час. Потом на главном экране появится «☁ סנכרון»: одно нажатие подключит снова.',
+    ar: 'يسمح Google بالاتصال لمدة ساعة. بعدها يظهر «☁ סנכרון» في الشاشة الرئيسية، وضغطة واحدة تعيد الاتصال.' }
+};
+// how to use the app, for grown-ups learning for themselves: plain Hebrew, with the help line
+const USE_ADULT = [
+  ['• עֶשֶׂר דַּקּוֹת בְּיוֹם.', { en: 'Ten minutes a day.', fr: 'Dix minutes par jour.', es: 'Diez minutos al día.', ru: 'Десять минут в день.', ar: 'عشر دقائق يوميًا.' }],
+  ['• "מַמְשִׁיכִים" פּוֹתֵחַ אֶת הַשִּׁעוּר שֶׁל הַיּוֹם.', { en: '"Continue" opens today’s lesson.', fr: '« Continuer » ouvre la leçon du jour.', es: '"Continuar" abre la lección de hoy.', ru: '«Продолжить» открывает урок на сегодня.', ar: '«متابعة» يفتح درس اليوم.' }],
+  ['• קוֹרְאִים בְּקוֹל, וְרַק אָז לוֹחֲצִים לִבְדֹּק.', { en: 'Read aloud first, then tap to check.', fr: 'Lisez à voix haute, puis touchez pour vérifier.', es: 'Lee en voz alta y luego toca para comprobar.', ru: 'Сначала прочитайте вслух, потом нажмите, чтобы проверить.', ar: 'اقرأ بصوت عالٍ أولًا، ثم اضغط للتحقق.' }],
+  ['• "מִבְחָן" בּוֹדֵק אֶת הַשָּׁלָב. 75% נָכוֹן, וְעוֹלִים שָׁלָב.', { en: '"Level test" checks the level. With 75% right you move up.', fr: '« Test de niveau » vérifie le niveau. Avec 75 % de bonnes réponses, vous montez.', es: '"Prueba de nivel" revisa el nivel. Con 75 % de aciertos subes.', ru: '«Тест уровня» проверяет уровень. 75% верных ответов, и вы переходите дальше.', ar: '«اختبار المستوى» يفحص المستوى. مع 75٪ إجابات صحيحة تنتقل للمستوى التالي.' }],
+  ['• הַשִּׁעוּרִים בְּעִבְרִית בִּלְבַד: מְבִינִים מֵהַתְּמוּנָה וּמֵהַקּוֹל.', { en: 'Lessons are in Hebrew only: the pictures and the voice show the meaning.', fr: 'Les leçons sont uniquement en hébreu : les images et la voix donnent le sens.', es: 'Las lecciones son solo en hebreo: las imágenes y la voz muestran el significado.', ru: 'Уроки только на иврите: смысл понятен из картинок и голоса.', ar: 'الدروس بالعبرية فقط: الصور والصوت يوضّحان المعنى.' }]
+];
+// the first-run questions, with a help line in the language chosen first (English until one is chosen)
+const SETUP = {
+  en: { title: 'Who is learning?', nat: 'Native language', age: 'Age', addr: 'Address me in Hebrew as masculine or feminine?', ui: 'Help in my language?', go: 'Start a short test',
+    ages: { child: 'Child (up to 12)', teen: 'Teen (13–17)', adult: 'Adult (18+)' }, tl: 'learning Hebrew as a new language', tr: 'learning to read Hebrew' },
+  fr: { title: 'Qui apprend ?', nat: 'Langue maternelle', age: 'Âge', addr: 'En hébreu, vous parler au masculin ou au féminin ?', ui: 'Aide dans ma langue ?', go: 'Commencer un court test',
+    ages: { child: 'Enfant (jusqu’à 12 ans)', teen: 'Ado (13–17 ans)', adult: 'Adulte (18 ans et plus)' }, tl: 'apprend l’hébreu comme nouvelle langue', tr: 'apprend à lire l’hébreu' },
+  es: { title: '¿Quién aprende?', nat: 'Lengua materna', age: 'Edad', addr: 'En hebreo, ¿hablarte en masculino o en femenino?', ui: '¿Ayuda en mi idioma?', go: 'Empezar una prueba corta',
+    ages: { child: 'Niño o niña (hasta 12)', teen: 'Adolescente (13–17)', adult: 'Adulto (18+)' }, tl: 'aprende hebreo como idioma nuevo', tr: 'aprende a leer hebreo' },
+  ru: { title: 'Кто учится?', nat: 'Родной язык', age: 'Возраст', addr: 'На иврите обращаться к вам в мужском или женском роде?', ui: 'Помощь на моём языке?', go: 'Пройти короткий тест',
+    ages: { child: 'Ребёнок (до 12)', teen: 'Подросток (13–17)', adult: 'Взрослый (18+)' }, tl: 'учит иврит как новый язык', tr: 'учится читать на иврите' },
+  ar: { title: 'من يتعلّم؟', nat: 'اللغة الأم', age: 'العمر', addr: 'بالعبرية، نخاطبك بصيغة المذكر أم المؤنث؟', ui: 'مساعدة بلغتي؟', go: 'ابدأ اختبارًا قصيرًا',
+    ages: { child: 'طفل (حتى 12)', teen: 'مراهق (13–17)', adult: 'بالغ (18+)' }, tl: 'يتعلّم العبرية كلغة جديدة', tr: 'يتعلّم قراءة العبرية' }
+};
+const ADDR = [['m', 'אַתָּה'], ['f', 'אַתְּ']];
+const helpOf = (he, lang = helpLang()) => { const s = STR[he]; return s && lang ? s[lang] || '' : ''; };
+function addHelp(node, he) { const h = helpOf(he); if (h) node.appendChild(helpLine(h)); return node; }
+// Settings: in the adults' look, plainer Hebrew where a text speaks of a child or a class, and the help line under each heading and control.
+// The kids' look is left exactly as it was.
+function settingsLang() {
+  const adult = look() === 'adult';
+  $$('#parent :is(h3, b, p, button)').forEach(n => {
+    if (n.dataset.he0 == null) { if (!adult || n.children.length || !STR[n.textContent.trim()]) return; n.dataset.he0 = n.textContent.trim(); }
+    const he = n.dataset.he0, s = STR[he];
+    n.textContent = adult && s.ha ? s.ha : he;
+    if (adult) addHelp(n, he);
+  });
+  const use = $('#pUseAdult'); use.innerHTML = '';
+  USE_ADULT.forEach(([he, h]) => { const p = el('p'); p.textContent = he; if (helpOn()) p.appendChild(helpLine(h[helpLang()])); use.appendChild(p); });
+}
+
 /* ================= LOOK: kids or adults ================= */
 function applyLook() {
   const h = document.documentElement, adult = look() === 'adult';
@@ -1583,7 +1781,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Sound
 /* ================= NAVIGATION ================= */
 let current = 'home', lastRound = null, lastV = null, roundN = null, roundV = null, lesson = null;
 const ENTER = {};
-const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss', 'meaning'];
+const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss', 'meaning', 'form'];
 const takeN = d => { const n = roundN || d; roundN = null; return n; };
 // variant of an activity: 'name'/'syl' for listening, 'easy'/'long' for words
 const takeV = d => { const v = roundV || d; roundV = null; return v; };
@@ -2430,6 +2628,62 @@ function nextGap(first) {
 }
 $('#gpNext').onclick = () => { gp.q++; nextGap(); };
 
+/* ================= THE RIGHT FORM (masculine or feminine: read a sentence, choose the form that agrees) ================= */
+// how the learner asked to be addressed: 'm' (אַתָּה) or 'f' (אַתְּ); null when not asked yet (then the "I" sentences are left out)
+const addr = () => settings.learner && (settings.learner.g === 'm' || settings.learner.g === 'f') ? settings.learner.g : null;
+const formPool = () => FORMS.filter(x => x.k !== 'me' || addr());
+function formParts(x) {
+  if (x.k !== 'me') return { a: x.a, o: x.o, e: x.e };
+  const f = addr() === 'f';
+  return { a: f ? x.o : x.a, o: f ? x.a : x.o, e: (f ? '🙋‍♀️' : '🙋‍♂️') + x.e };
+}
+const formKey = x => 'form-' + plain(x.s) + (x.k === 'me' ? '-' + addr() : '');
+let fm = {}, recentForms = [];
+ENTER.form = () => { fm = { q: 0, total: takeN(6), results: [], recent: [] }; nextForm(true); };
+function nextForm(first) {
+  if (fm.q >= fm.total) return finish(fm.results);
+  dots($('#fmDots'), fm.total, fm.q);
+  const pool = formPool();
+  let avail = pool.filter(x => !fm.recent.includes(x) && !recentForms.includes(x)); if (!avail.length) avail = pool.filter(x => !fm.recent.includes(x));
+  const x = rnd(avail.length ? avail : pool), p = formParts(x), full = x.s.replace('_', p.a);
+  fm.recent.push(x); fm.x = x; fm.firstTry = true; fm.locked = false;
+  recentForms.push(x); if (recentForms.length > pool.length / 2) recentForms.shift();
+  $('#fmPic').textContent = p.e;
+  const box = $('#fmText'); box.className = 'sentence'; box.innerHTML = '';
+  $('#fmNext').classList.add('hidden');
+  let slot = null;
+  x.words.forEach(wd => {
+    if (wd === '_') { slot = el('span', 'chip gapSlot', '＿＿'); box.appendChild(slot); return; }
+    const c = el('span', 'chip', ''); c.textContent = wd;
+    c.onclick = () => { if (!fm.locked) Sound.play([sentWordItem(wd)], c); };
+    box.appendChild(c);
+  });
+  const ch = $('#fmChoices'); ch.innerHTML = '';
+  shuffle([p.a, p.o]).forEach(o => {
+    const b = el('button', 'opt wd', ''); b.textContent = o;
+    b.onclick = async () => {
+      if (fm.locked || b.classList.contains('no')) return;
+      if (o === p.a) {
+        fm.locked = true; b.classList.add('right');
+        slot.textContent = o; slot.classList.add('filled');
+        await Cue.good();
+        record(formKey(x), full, fm.firstTry);
+        fm.results.push(fm.firstTry);
+        box.classList.add('joined');
+        $('#fmNext').classList.remove('hidden');
+        Sound.play([sentItem({ s: full })], box);
+      } else {
+        fm.firstTry = false; b.classList.add('no'); await Cue.bad();
+        Sound.play([sentWordItem(o)], b);
+      }
+    };
+    ch.appendChild(b);
+  });
+  if (first) Sound.play([insItem('form')], $('#form .guide'));
+}
+$('#fmNext').onclick = () => { fm.q++; nextForm(); };
+
+
 /* ================= SHORT STORY (read line by line, then answer with a picture) ================= */
 let sy = {}, recentStories = [];
 const lineItem = t => ({ key: 'line-' + plain(t), cat: 'word', text: t, label: t, small: true });
@@ -2615,10 +2869,10 @@ function renderLevels() {
   });
 }
 // skill rows: name, bar, share right. Skills not tested yet show a dash, not zero
-const SKILL_ORDER = ['letters', 'nikud', 'words', 'long', 'sentences', 'plain', 'vocab'];
+const SKILL_ORDER = ['letters', 'nikud', 'words', 'long', 'sentences', 'plain', 'gender', 'vocab'];
 function skillRows(box, sk) {
   box.innerHTML = '';
-  SKILL_ORDER.filter(k => k !== 'vocab' || track() === 'language' || sk.vocab != null).forEach(k => {
+  SKILL_ORDER.filter(k => (k !== 'vocab' && k !== 'gender') || track() === 'language' || sk[k] != null).forEach(k => {
     const v = sk[k], row = el('div', 'skill' + (v != null && v < PASS ? ' low' : ''));
     row.appendChild(bi(el('span', 'sname'), TX.he.skills[k], helpOn() ? TX[helpLang()].skills[k] : ''));
     const bar = el('span', 'sbar'), f = el('i'); f.style.width = Math.round((v || 0) * 100) + '%'; bar.appendChild(f); row.appendChild(bar);
@@ -2648,11 +2902,15 @@ function dashboard(now) {
   return d;
 }
 // the activities of a level; the adults' look drops the cartoon pictures from the menu, keeping the letters
+// masculine or feminine: on the language track from the sentence levels on, in the menu and in the daily lesson
+const FORM_ACT = ['form', null, 'רוֹצֶה · רוֹצָה', 'הַצּוּרָה הַנְּכוֹנָה', 'קוֹרְאִים מִשְׁפָּט, וּבוֹחֲרִים אֶת הַצּוּרָה הַנְּכוֹנָה'];
+const lessonOf = n => n >= 6 && track() === 'language' ? [...LEVELS[n - 1].lesson, ['form', 2]] : LEVELS[n - 1].lesson;
 const plainBig = big => { const x = big.replace(/\p{Extended_Pictographic}️?/gu, '').trim(); return x || big; };
 function actsFor(n) {
   const lv = LEVELS[n - 1], adult = look() === 'adult', acts = el('div', 'acts');
   const acts0 = n === 4 && track() === 'language'
-    ? [...lv.acts, ['meaning', null, '👂 🖼️', 'מָה זֶה אוֹמֵר?', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה שֶׁלָּהּ']] : lv.acts;
+    ? [...lv.acts, ['meaning', null, '👂 🖼️', 'מָה זֶה אוֹמֵר?', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֶת הַתְּמוּנָה שֶׁלָּהּ']]
+    : n >= 6 && track() === 'language' ? [...lv.acts, FORM_ACT] : lv.acts;
   acts0.forEach(([id, v, big, title, what]) => {
     const b = el('button', 'act');
     b.appendChild(el('span', 'big', adult ? plainBig(big) : big));
@@ -2693,7 +2951,7 @@ function runSteps(mode, steps, extra) {
   lastRound = mode === 'lesson' ? 'lesson' : mode;
   runStep();
 }
-const startLesson = () => runSteps('lesson', LEVELS[curLevel() - 1].lesson);
+const startLesson = () => runSteps('lesson', lessonOf(curLevel()));
 const startTest = n => runSteps('test', LEVELS[n - 1].test, { level: n });
 // placement: each step checks one skill and keeps its own score; the first reading skill that is not there yet decides the level,
 // and the reading skills above it are not tested. Passing every step lands on the stories: reading without nikud is
@@ -2704,9 +2962,11 @@ const PLACE_TOP = 8;
 const PLACE = [['letters', ['listen', 4, 'name'], 1], ['nikud', ['listen', 4, 'syl'], 2], ['words', ['pick', 4, 'easy'], 4],
   ['long', ['pick', 4, 'long'], 5], ['sentences', ['gap', 3], 6], ['plain', ['pick', 3, 'plain'], null]];
 const VOCAB_PROBE = ['vocab', ['meaning', 6], null];
+// tested only when sentence reading passed: a reading stop jumps straight to vocabulary, past it
+const GENDER_PROBE = ['gender', ['form', 6], null];
 function startPlacement() {
   placing = true;
-  const probes = track() === 'language' ? [...PLACE, VOCAB_PROBE] : PLACE;
+  const probes = track() === 'language' ? [...PLACE, GENDER_PROBE, VOCAB_PROBE] : PLACE;
   runSteps('place', probes.map(([skill, st, fail]) => Object.assign(st.slice(), { skill, fail })), { scores: {}, level: null });
 }
 function runStep() {
@@ -2801,25 +3061,35 @@ const UIS = native => [['he', 'עִבְרִית בִּלְבַד', TX[langFor(na
 let who = {};
 ENTER.who = () => {
   const l = settings.learner || {};
-  who = { native: l.native || null, age: l.age || null, ui: l.ui || null };
-  $('#whoTitle').textContent = 'מי לומד? · Who is learning?';
-  $('#whoNativeQ').textContent = 'שפת אם · Native language';
-  $('#whoAgeQ').textContent = 'גיל · Age';
-  $('#whoUiQ').textContent = 'עזרה בשפה שלי? · Help in my language?';
+  who = { native: l.native || null, age: l.age || null, ui: l.ui || null, g: l.g || null };
   renderWho();
 };
+// the language of the help lines on this screen: English until a native language is picked, none for Hebrew speakers
+const whoLang = () => !who.native ? 'en' : who.native === 'he' ? null : langFor(who.native);
+function whoHead(node, he, k) {
+  const L = whoLang(); node.textContent = he;
+  if (L) node.appendChild(helpLine(SETUP[L][k], L));
+}
 function renderWho() {
   const chips = (box, list, key) => {
     box.innerHTML = '';
     list.forEach(([id, a, b]) => {
       const c = el('button', who[key] === id ? 'on' : ''); c.dataset.id = id;
-      c.appendChild(el('span', '', a)); c.appendChild(el('small', '', b));
+      c.appendChild(el('span', '', a)); if (b) { const sm = el('small'); sm.textContent = b; sm.dir = 'auto'; c.appendChild(sm); }
       c.onclick = () => { who[key] = id; renderWho(); };
       box.appendChild(c);
     });
   };
+  const L = whoLang();
+  whoHead($('#whoTitle'), 'מִי לוֹמֵד?', 'title');
+  whoHead($('#whoNativeQ'), 'שְׂפַת אֵם', 'nat');
+  whoHead($('#whoAgeQ'), 'גִּיל', 'age');
+  whoHead($('#whoGQ'), 'אֵיךְ לִפְנוֹת?', 'addr');
+  whoHead($('#whoUiQ'), 'עֶזְרָה בַּשָּׁפָה שֶׁלִּי?', 'ui');
   chips($('#whoNative'), NATIVE, 'native');
-  chips($('#whoAge'), AGES, 'age');
+  chips($('#whoAge'), AGES.map(([id, he]) => [id, he, L ? SETUP[L].ages[id] : '']), 'age');
+  // how to address the learner: the two Hebrew forms, never a question about gender or sex
+  chips($('#whoG'), ADDR.map(([id, he]) => [id, he, L ? helpOf(he, L) : '']), 'g');
   // the app's own language only matters in the adults' look; children keep the spoken Hebrew app
   const grown = who.age && who.age !== 'child';
   $('#whoUiBox').style.display = grown ? '' : 'none';
@@ -2827,13 +3097,13 @@ function renderWho() {
   if (who.ui === 'en') who.ui = 'help';
   if (grown) chips($('#whoUi'), UIS(who.native), 'ui');
   const btn = $('#whoGo');
-  btn.textContent = 'לבדיקה קצרה ← · Start a short test';
-  btn.disabled = !(who.native && who.age);
+  whoHead(btn, 'לִבְדִיקָה קְצָרָה ←', 'go');
+  btn.disabled = !(who.native && who.age && who.g);
 }
 $('#whoGo').onclick = () => {
-  if (!who.native || !who.age) return;
+  if (!who.native || !who.age || !who.g) return;
   const fresh = !settings.learner;
-  settings.learner = { native: who.native, age: who.age, ui: who.age === 'child' ? 'he' : (who.ui || 'he') };
+  settings.learner = { native: who.native, age: who.age, ui: who.age === 'child' ? 'he' : (who.ui || 'he'), g: who.g };
   // someone new gets the app's path, not a menu of every activity
   if (fresh && !settings.levelSet) settings.guided = true;
   saveSettings(); applyLook();
@@ -2912,6 +3182,12 @@ ENTER.parent = () => {
   $('#pWho').textContent = l
     ? `שפת אם: ${nm(NATIVE, l.native)} · גיל: ${nm(AGES, l.age)} · ${track() === 'language' ? 'לומדים עברית כשפה חדשה' : 'לומדים לקרוא עברית'} · מראה ${look() === 'adult' ? 'למבוגרים' : 'לילדים'}`
     : 'עוד לא נבחר (האפליקציה עובדת כמו תמיד: ילד שמדבר עברית ולומד לקרוא).';
+  if (l && helpOn()) {
+    const S = SETUP[helpLang()];
+    $('#pWho').appendChild(helpLine(`${S.nat}: ${nm(NATIVE, l.native)} · ${S.ages[l.age] || ''} · ${track() === 'language' ? S.tl : S.tr}`));
+  }
+  $('#pAddrBox').style.display = l ? '' : 'none';
+  if (l) togGroup($('#pAddr'), ADDR, g => l.g === g, g => { settings.learner = Object.assign({}, settings.learner, { g }); saveSettings(); ENTER.parent(); }, 'small');
   $('#pWhoBtn').onclick = () => go('who');
   renderVoiceStatus();
   Cloud.ui(); Cloud.preload();
@@ -2978,6 +3254,7 @@ ENTER.parent = () => {
   togGroup($('#recTabs'), [['syl', 'הברות'], ['name', 'שמות אותיות'], ['vowel', 'שמות תנועות'], ['word', 'מילים'], ['sent', 'משפטים'], ['ins', 'הנחיות']],
     t => recTab === t, t => { recTab = t; ENTER.parent(); }, 'small');
   renderRecList();
+  settingsLang();
 };
 function renderMap() {
   const m = $('#pMap'); m.innerHTML = '';
@@ -3002,6 +3279,8 @@ function readingItems() {
   const out = [];
   GAPS.forEach(x => { x.words.filter(wd => wd !== '_').forEach(wd => out.push(sentWordItem(wd))); [x.a, ...x.o].forEach(wd => out.push(sentWordItem(wd))); out.push(sentItem({ s: x.full })); });
   STORIES.forEach(st => { st.lines.forEach(t => out.push(lineItem(t))); out.push(questionItem(st.q)); });
+  FORMS.forEach(x => { x.words.filter(wd => wd !== '_').forEach(wd => out.push(sentWordItem(wd))); [x.a, x.o].forEach(wd => out.push(sentWordItem(wd)));
+    (x.k === 'me' ? [x.a, x.o] : [x.a]).forEach(f => out.push(sentItem({ s: x.s.replace('_', f) }))); });
   return out;
 }
 function allVoiceItems() {
@@ -3497,10 +3776,10 @@ const Cloud = (() => {
     const sec = $('#cloudSection'); if (sec) sec.style.display = GOOGLE_CLIENT_ID ? '' : 'none';
     const box = $('#cloudBtns'), st = $('#cloudStatus'); if (!box || !st) return;
     box.innerHTML = '';
-    const btn = (t, fn, main) => { const b = el('button', 'tog small' + (main ? ' on' : ''), ''); b.textContent = t; b.onclick = fn; box.appendChild(b); };
+    const btn = (t, fn, main) => { const b = el('button', 'tog small' + (main ? ' on' : ''), ''); b.textContent = t; if (look() === 'adult') { b.dataset.he0 = t; addHelp(b, t); } b.onclick = fn; box.appendChild(b); };
     if (!GOOGLE_CLIENT_ID) { st.textContent = 'הסנכרון עוד לא הוגדר באפליקציה הזו.'; return; }
     sec.classList.toggle('off', !acct || !valid());
-    if (!acct) { btn('התחברות עם Google', connect, true); st.textContent = msg || 'לא מחובר. ההתקדמות וההקלטות נשמרות רק במכשיר הזה.'; return; }
+    if (!acct) { btn('התחברות עם Google', connect, true); st.textContent = msg || 'לא מחובר. ההתקדמות וההקלטות נשמרות רק במכשיר הזה.'; if (look() === 'adult') addHelp(st, st.textContent); return; }
     btn('☁ סנכרון עכשיו', () => valid() ? sync() : connect(), true);
     btn('התנתקות', signOut);
     const last = acct.last ? new Date(acct.last).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'עוד לא';

@@ -23,6 +23,8 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
     ok(!now.document.querySelector('.dash') && !now.document.querySelector('.en'), `kids case ${i}: no dashboard, no English`);
     if (before) {
       const old = await load(st, before);
+      // phase 3 adds one activity (the right form) from level 6 on the language track; nothing else may differ
+      now.document.querySelectorAll('#freeMenu .act').forEach(b => { if (/הַצּוּרָה הַנְּכוֹנָה/.test(b.textContent)) b.remove(); });
       for (const sel of ['#freeMenu', '#home .top', '#end', '#listen .guide', '#pick .guide', '#placed']) {
         ok(now.document.querySelector(sel).innerHTML === old.document.querySelector(sel).innerHTML, `kids case ${i}: ${sel} same as before`);
       }
@@ -38,7 +40,7 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   const dash = w.document.querySelector('.dash');
   ok(!!dash, 'dashboard shown');
   ok(/שָׁלָב 4 \/ 9/.test(dash.textContent), 'dashboard shows level 4 of 9: ' + dash.querySelector('.dashName small').textContent);
-  ok(dash.querySelectorAll('.skill').length === 7, 'seven skill rows on the language track');
+  ok(dash.querySelectorAll('.skill').length === 8, 'eight skill rows on the language track');
   ok(dash.querySelector('.skill.low') && /50%/.test(dash.textContent) && /–/.test(dash.textContent), 'weak skill marked, untested shown as dash');
   ok(/Continue/.test(E("document.querySelector('#dashGo').textContent")) && /מַמְשִׁיכִים/.test(E("document.querySelector('#dashGo').textContent")), 'Continue button: Hebrew with English help');
   ok(!/Short words|Letters with/.test(E("document.querySelector('#freeMenu').textContent").replace(/[^]*?(תִּרְגּוּל)/, '')), 'level and activity names not translated');
@@ -98,12 +100,12 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   // 5. intake: Hebrew first; English help is the choice for a grown-up
   w = await load(); E = s => w.eval(s);
   const c = (box, id) => tap(w, `#${box} button[data-id="${id}"]`);
-  c('whoNative', 'ru'); c('whoAge', 'teen');
+  c('whoNative', 'ru'); c('whoAge', 'teen'); c('whoG', 'm');
   ok(/Только иврит/.test(E("document.querySelector('#whoUi').textContent")) && /на русском/.test(E("document.querySelector('#whoUi').textContent")), 'help choice offered in Russian');
   ok(E("document.querySelector('#whoUi button.on').dataset.id") === 'help', 'help on by default for a newcomer');
   tap(w, '#whoGo');
   ok(E('look()') === 'adult' && !w.document.querySelector('.guide .en'), 'teen: adults look, placement instructions in Hebrew only');
-  for (let i = 0; i < 7; i++) if (E('lesson')) E('finish([true,true,true,true])');
+  for (let i = 0; i < 8; i++) if (E('lesson')) E('finish([true,true,true,true])');
   ok(E('current') === 'placed' && E("document.querySelector('#placed').dir") === 'rtl', 'results right to left');
   ok(/Ваши результаты/.test(E("document.querySelector('#plTitle').textContent")) && /הַתּוֹצָאוֹת/.test(E("document.querySelector('#plTitle').textContent")), 'results Hebrew with Russian help');
   ok(/Короткие слова/.test(E("document.querySelector('#plSkills').textContent")), 'skill names in Russian');

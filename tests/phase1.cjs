@@ -10,14 +10,14 @@ const chip = (w, box, id) => tap(w, `#${box} button[data-id="${id}"]`);
   ok(E('current') === 'who', 'fresh device opens on who-is-learning, got ' + E('current'));
   ok(E("document.querySelector('#whoGo').disabled") === true, 'continue disabled before answers');
   ok(E("getComputedStyle(document.querySelector('#whoUiBox')).display") === 'none', 'app language hidden before age');
-  chip(w, 'whoNative', 'en'); chip(w, 'whoAge', 'adult');
+  chip(w, 'whoNative', 'en'); chip(w, 'whoAge', 'adult'); chip(w, 'whoG', 'f');
   ok(E("document.querySelector('#whoUiBox').style.display") === '', 'app language shown for adult');
   ok(E("document.querySelector('#whoUi button.on').dataset.id") === 'help', 'help in their language is on by default for an English speaker');
   tap(w, '#whoGo');
   ok(E('track()') === 'language' && E('look()') === 'adult' && E('uiLang()') === 'en', 'adult English speaker: language track, adult look, English');
   ok(E('settings.guided') === true, 'new learner starts guided');
   ok(E("lesson && lesson.mode") === 'place' && E('current') === 'listen', 'placement starts at letters');
-  ok(E("lesson.steps.map(s=>s.skill).join()") === 'letters,nikud,words,long,sentences,plain,vocab', 'language track probes include vocabulary');
+  ok(E("lesson.steps.map(s=>s.skill).join()") === 'letters,nikud,words,long,sentences,plain,gender,vocab', 'language track probes include agreement and vocabulary');
   E('finish([true,true,true,true])'); E('finish([true,true,true,true])');
   ok(E('current') === 'pick', 'short words next');
   E('finish([true,false,false,true])');   // 50%: reading stops, level 4
@@ -28,7 +28,7 @@ const chip = (w, box, id) => tap(w, `#${box} button[data-id="${id}"]`);
   ok(sk.letters === 1 && sk.nikud === 1 && sk.words === 0.5 && Math.abs(sk.vocab - 5 / 6) < 1e-9 && !('long' in sk) && !('plain' in sk) && sk.level === 4, 'skill scores stored: ' + JSON.stringify(sk));
   ok(E('settings.level') === 4 && E('settings.levelSet') === true, 'level 4 set');
   ok(E("document.querySelector('#placed').dir") === 'rtl', 'results stay Hebrew first, right to left');
-  ok(E("document.querySelectorAll('#plSkills .skill').length") === 7, 'seven skill rows incl. vocabulary');
+  ok(E("document.querySelectorAll('#plSkills .skill').length") === 8, 'eight skill rows incl. agreement and vocabulary');
   ok(/Short words/.test(E("document.querySelector('#plSkills').textContent")) && /not tested|–/.test(E("document.querySelector('#plSkills').textContent")), 'rows labelled, untested shown as dash');
   ok(/הַגְדָּרוֹת/.test(E("document.querySelector('#parentBtn').textContent")), 'settings button says Settings, in Hebrew');
   ok(E("document.documentElement.dataset.look") === 'adult', 'adult look attribute set');
@@ -46,7 +46,7 @@ const chip = (w, box, id) => tap(w, `#${box} button[data-id="${id}"]`);
 
   // 2. Hebrew-speaking child: reading track, kids look, no vocabulary probe, all passed -> level 8
   w = await load(); E = s => w.eval(s);
-  chip(w, 'whoNative', 'he'); chip(w, 'whoAge', 'child');
+  chip(w, 'whoNative', 'he'); chip(w, 'whoAge', 'child'); chip(w, 'whoG', 'm');
   ok(E("document.querySelector('#whoUiBox').style.display") === 'none', 'no app language for a child');
   tap(w, '#whoGo');
   ok(E('track()') === 'reading' && E('look()') === 'kids' && E('uiLang()') === 'he', 'Hebrew child: reading track, kids look');
@@ -63,7 +63,7 @@ const chip = (w, box, id) => tap(w, `#${box} button[data-id="${id}"]`);
 
   // 3. child from France: language track, kids look; letters fail -> level 1, vocabulary still tested
   w = await load(); E = s => w.eval(s);
-  chip(w, 'whoNative', 'fr'); chip(w, 'whoAge', 'child'); tap(w, '#whoGo');
+  chip(w, 'whoNative', 'fr'); chip(w, 'whoAge', 'child'); chip(w, 'whoG', 'f'); tap(w, '#whoGo');
   ok(E('track()') === 'language' && E('look()') === 'kids', 'French child: language track, kids look');
   E('finish([false,false,true,false])');
   ok(E('current') === 'meaning', 'letters failed: straight to vocabulary');
