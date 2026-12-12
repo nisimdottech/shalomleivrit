@@ -752,6 +752,7 @@
 
       <h3>איפוס</h3>
       <button class="tog small" id="resetStats">איפוס נתוני התרגול</button>
+      <div class="note" id="resetMsg"></div>
     </div>
 
     <div class="ppane" data-pane="practice">
@@ -1317,6 +1318,7 @@ const STR = {
     ru: 'Зелёный = верно · жёлтый = в процессе · оранжевый = пока трудно · белый = ещё не тренировали', ar: 'أخضر = صحيح · أصفر = في الطريق · برتقالي = ما زال صعبًا · أبيض = لم يُتدرَّب عليه بعد' },
   'איפוס': { en: 'Reset', fr: 'Réinitialiser', es: 'Restablecer', ru: 'Сброс', ar: 'إعادة الضبط' },
   'איפוס נתוני התרגול': { en: 'Reset practice data', fr: 'Effacer les données d’entraînement', es: 'Borrar los datos de práctica', ru: 'Сбросить данные тренировок', ar: 'مسح بيانات التدريب' },
+  'נתוני התרגול נמחקו.': { en: 'Practice data cleared.', fr: 'Données d’entraînement effacées.', es: 'Datos de práctica borrados.', ru: 'Данные тренировок удалены.', ar: 'تم مسح بيانات التدريب.' },
   'אותיות שכבר נלמדו': { en: 'Letters learned so far', fr: 'Lettres déjà apprises', es: 'Letras ya aprendidas', ru: 'Уже изученные буквы', ar: 'الحروف التي تعلّمتها' },
   'התרגולים משתמשים רק במה שמסומן. מוסיפים בהדרגה, בקצב של הכיתה.': { ha: 'הַתִּרְגּוּל מִשְׁתַּמֵּשׁ רַק בְּמָה שֶׁמְּסֻמָּן. מוֹסִיפִים לְאַט לְאַט.',
     en: 'Practice uses only what is marked. Add more little by little.', fr: 'Les exercices utilisent seulement ce qui est coché. Ajoutez peu à peu.',
@@ -1793,6 +1795,7 @@ function go(id) {
   current = id;
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   window.scrollTo(0, 0);
+  if (id === 'parent') $('#resetMsg').textContent = '';
   if (ENTER[id]) ENTER[id]();
 }
 $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
@@ -3862,7 +3865,11 @@ $('#recImport').onchange = async e => {
     $('#recMsg').textContent = `יובאו ${n} הקלטות.`;
   } catch (err) { $('#recMsg').textContent = 'הקובץ לא תקין.'; }
 };
-$('#resetStats').onclick = () => { myStats = {}; otherStats = {}; statsSince = Date.now(); statsLog = []; saveStats(); ENTER.parent(); };
+$('#resetStats').onclick = () => {
+  myStats = {}; otherStats = {}; statsSince = Date.now(); statsLog = []; saveStats(); ENTER.parent();
+  // what the reset clears is shown above the button, out of sight: say it happened
+  const m = $('#resetMsg'), t = 'נתוני התרגול נמחקו.'; m.textContent = t; if (look() === 'adult') addHelp(m, t);
+};
 
 /* ================= CLOUD SYNC (the parent's own Google Drive, hidden app folder) ================= */
 // OAuth client ID from Google Cloud Console (Web application). Empty = sync is not offered.
