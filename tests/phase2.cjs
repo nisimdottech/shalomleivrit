@@ -8,7 +8,10 @@ const tog = (w, box, text) => { const b = [...w.document.querySelectorAll(`#${bo
 const EMOJI = /\p{Extended_Pictographic}/u;
 // the version before this phase, to compare the kids' look against
 let before = null;
-try { before = execSync('git show phase-1-learner-placement:index.html', { cwd: REPO, maxBuffer: 1 << 26 }).toString(); } catch (e) {}
+// the kids' look as last changed on purpose (bc15443, level 10): move this when the kids' look changes on purpose.
+// A copy without that commit cannot compare: say so, so a skipped comparison is never silent.
+try { before = execSync('git show bc15443:index.html', { cwd: REPO, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); }
+catch (e) { console.log('SKIPPED: kids-look comparison (commit bc15443 not in this copy)'); }
 const legacy = { 'shalom-settings': { level: 5, levelSet: true, letters: ['alef', 'bet', 'gimel', 'dalet', 'he', 'mem'], passed: [4], whoAsked: true },
   'shalom-stats': { 'w-אבא': [3, 1] } };
 const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, learner: { native: 'en', age: 'adult', ui: 'en' },
@@ -23,8 +26,8 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
     ok(!now.document.querySelector('.dash') && !now.document.querySelector('.en'), `kids case ${i}: no dashboard, no English`);
     if (before) {
       const old = await load(st, before);
-      // phases 3 and 6 add the language track's own activities from level 6 (the right form, he or she, a short conversation); nothing else may differ
-      now.document.querySelectorAll('#freeMenu .act').forEach(b => { if (/הַצּוּרָה הַנְּכוֹנָה|הוּא אוֹ הִיא|שִׂיחָה קְצָרָה/.test(b.textContent)) b.remove(); });
+      // the language track's own activities from level 6 (the right form, he or she, a short conversation) are left out of the comparison
+      [now, old].forEach(d => d.document.querySelectorAll('#freeMenu .act').forEach(b => { if (/הַצּוּרָה הַנְּכוֹנָה|הוּא אוֹ הִיא|שִׂיחָה קְצָרָה/.test(b.textContent)) b.remove(); }));
       for (const sel of ['#freeMenu', '#home .top', '#end', '#listen .guide', '#pick .guide', '#placed']) {
         ok(now.document.querySelector(sel).innerHTML === old.document.querySelector(sel).innerHTML, `kids case ${i}: ${sel} same as before`);
       }

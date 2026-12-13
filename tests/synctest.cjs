@@ -123,6 +123,40 @@ const check = (label, ok, info = '') => { (ok ? pass++ : fail++); console.log((o
   await C.sync(); await A.sync(); await C.sync();
   check('6c a removal reaches the other device', A.E("'syl-a' in settings.sylFix['pack:v']") === false && A.E("settings.sylFix['pack:v']['syl-b']") === 2, fixes(A));
   check('6d a change made meanwhile on the other device is kept', C.E('settings.say.k2') === 'y' && A.E('settings.say.k2') === 'y' && C.E("'syl-a' in settings.sylFix['pack:v']") === false, fixes(C));
+  // 7. a sound reset reaches approvals the resetting device never saw (made on a device that was offline)
+  C.E("settings.sylFix['pack:v']['syl-off'] = 3; saveSettings()");   // C is offline: not synced yet
+  await sleep(5);
+  A.E("resetLeaves(['sylFix', 'say']); settings.sylFix = {}; settings.say = {}; saveSettings()"); await A.sync();
+  await sleep(5);
+  C.E("settings.say['k-new'] = 'z'; saveSettings()");   // made after the reset: kept
+  await C.sync(); await A.sync();
+  check('7a the offline approval made before the reset is gone everywhere', !Object.keys(C.E('settings.sylFix')).some(k => Object.keys(C.E(`settings.sylFix[${JSON.stringify(k)}]`)).length) && !A.E("settings.sylFix['pack:v'] && 'syl-off' in settings.sylFix['pack:v']"), fixes(C));
+  check('7b an approval made after the reset is kept', C.E("settings.say['k-new']") === 'z' && A.E("settings.say['k-new']") === 'z', fixes(A));
+
+  // 8. two devices pass different levels while apart: both are kept; a progress reset clears them everywhere
+  A.E("settings.passed = [1, 2, 4]; saveSettings()"); await sleep(5);
+  C.E("settings.passed = settings.passed.concat(5); saveSettings()");
+  await A.sync(); await C.sync(); await A.sync();
+  check('8a passed levels from both devices kept', A.E('JSON.stringify(settings.passed)') === '[1,2,4,5]' && C.E('JSON.stringify(settings.passed)') === '[1,2,4,5]', A.E('JSON.stringify(settings.passed)') + ' / ' + C.E('JSON.stringify(settings.passed)'));
+  C.E("settings.passed = settings.passed.concat(6); saveSettings()"); await sleep(5);   // C offline again
+  A.E("resetLeaves(LEAF_KEYS); settings.passed = []; saveSettings()"); await A.sync();
+  await C.sync(); await A.sync();
+  check('8b a progress reset clears levels passed offline before it', A.E('JSON.stringify(settings.passed)') === '[]' && C.E('JSON.stringify(settings.passed)') === '[]', A.E('JSON.stringify(settings.passed)') + ' / ' + C.E('JSON.stringify(settings.passed)'));
+
+  // 9. a recording made again while the older one downloads stays (recordings kept in memory: jsdom has no IndexedDB)
+  const memRec = X => X.E(`(() => { const m = new Map(); window.__rec = m;
+    Rec.write = async fn => { const ops = []; fn({ put: (b, k) => ops.push([k, b]), delete: k => ops.push([k, null]) }); ops.forEach(([k, b]) => b ? m.set(k, b) : m.delete(k)); };
+    Rec.tx = async (mode, fn) => { let r; fn({ get: k => (r = m.get(k), {}), getAllKeys: () => (r = [...m.keys()], {}) }); return r; }; })()`);
+  memRec(A); memRec(C);
+  await A.E("Rec.put('rec-1', new Blob(['old']))"); await A.sync();
+  const realFetch = C.w.fetch;
+  const recId = Object.keys(drive).find(id => drive[id].name === 'rec:rec-1');
+  C.w.fetch = async (u, opt) => { if (String(u).includes('/' + recId + '?alt=media')) { const r = await realFetch(u, opt); await C.E("Rec.put('rec-1', new Blob(['new']))"); return r; } return realFetch(u, opt); };
+  await C.sync(); C.w.fetch = realFetch;
+  const recText = X => X.E("new Promise(r => { const b = window.__rec.get('rec-1'); if (typeof b === 'string' || !b) return r(b); const f = new FileReader(); f.onload = () => r(f.result); f.readAsText(b); })");
+  check('9a the recording made during the download is kept', await recText(C) === 'new', await recText(C));
+  await C.sync(); await A.sync();
+  check('9b and it reaches the other device', await recText(A) === 'new', await recText(A));
   console.log(`${pass} passed, ${fail} failed; page errors: ${errors.length ? errors.slice(0, 5).join(' | ') : 'none'}`);
   process.exit(fail || errors.length ? 1 : 0);
 })().catch(e => { console.log('TEST ERROR', e.stack); process.exit(1); });

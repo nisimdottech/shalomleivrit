@@ -17,6 +17,8 @@ self.addEventListener('activate', e => {
 // partial (206) answers to range requests cannot be stored
 const store = (e, req, res) => { if (res.status === 200) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})); } return res; };
 
+const isSound = r => !!r && r.status === 200 && !/text\/html/i.test(r.headers.get('content-type') || '');
+
 // Safari's audio asks for byte ranges: answer them from the stored whole file
 async function ranged(req, res) {
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
@@ -35,7 +37,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (/\/audio\/voice\/[^/]+\/[^/]+\.mp3$/.test(url.pathname)) {
-    e.respondWith(caches.match(req).then(hit => hit ? ranged(req, hit) : fetch(req).then(res => store(e, req, res)).catch(() => Response.error())));
+    // a stored copy that is not a sound (older versions stored the app page when offline) is fetched again
+    e.respondWith(caches.match(req).then(hit => isSound(hit) ? ranged(req, hit)
+      : fetch(req).then(res => isSound(res) ? store(e, req, res) : res).catch(() => Response.error())));
     return;
   }
   e.respondWith(

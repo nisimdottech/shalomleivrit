@@ -1563,9 +1563,14 @@ const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'r
 let settingsKT = lsGet('shalom-settings-kt', null);
 if (!settingsKT) { const t0 = lsGet('shalom-settings-t', 0); settingsKT = Object.fromEntries(SYNC_KEYS.map(k => [k, t0])); lsSet('shalom-settings-kt', settingsKT); }
 const keySnap = Object.fromEntries(SYNC_KEYS.map(k => [k, JSON.stringify(settings[k])]));
-// sound approvals are merged entry by entry: two devices approving different sounds both keep theirs.
+// sound approvals and passed levels are merged entry by entry: two devices approving different sounds,
+// or passing different levels, both keep theirs.
 // Each entry (a path inside the object) carries its own change time; a time with no entry left means it was removed.
-const LEAF_KEYS = ['sylFix', 'say'];
+// A reset clears a key at a time: entries from before it are dropped on every device, even ones this device never saw.
+const LEAF_KEYS = ['sylFix', 'say', 'passed'];
+// passed levels are a list: merged as a set of levels
+const asTree = (k, v) => k === 'passed' ? Object.fromEntries((Array.isArray(v) ? v : []).map(x => [x, 1])) : v;
+const fromTree = (k, o) => k === 'passed' ? Object.keys(o).map(Number).sort((a, b) => a - b) : o;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const leaves = (o, pre = [], out = {}) => {
   if (isObj(o)) Object.entries(o).forEach(([k, v]) => isObj(v) ? leaves(v, pre.concat(k), out) : (out[JSON.stringify(pre.concat(k))] = JSON.stringify(v)));
@@ -1576,15 +1581,19 @@ const unleaves = m => {
   Object.entries(m).forEach(([p, v]) => { const ks = JSON.parse(p); let t = o; ks.slice(0, -1).forEach(k => t = isObj(t[k]) ? t[k] : (t[k] = {})); t[ks[ks.length - 1]] = JSON.parse(v); });
   return o;
 };
-let leafKT = lsGet('shalom-settings-lkt', null);
-if (!leafKT) { leafKT = Object.fromEntries(LEAF_KEYS.map(k => [k, Object.fromEntries(Object.keys(leaves(settings[k])).map(p => [p, settingsKT[k] || 0]))])); lsSet('shalom-settings-lkt', leafKT); }
-const leafSnap = Object.fromEntries(LEAF_KEYS.map(k => [k, leaves(settings[k])]));
+const leafOf = k => leaves(asTree(k, settings[k]));
+// entries from before this existed start with their setting's time
+const leafKT = lsGet('shalom-settings-lkt', {});
+LEAF_KEYS.forEach(k => { if (!leafKT[k]) { leafKT[k] = Object.fromEntries(Object.keys(leafOf(k)).map(p => [p, settingsKT[k] || 0])); lsSet('shalom-settings-lkt', leafKT); } });
+const leafReset = lsGet('shalom-settings-lreset', {});
+const resetLeaves = keys => { const t = Date.now(); keys.forEach(k => leafReset[k] = t); lsSet('shalom-settings-lreset', leafReset); };
+const leafSnap = Object.fromEntries(LEAF_KEYS.map(k => [k, leafOf(k)]));
 const saveSettings = () => {
   lsSet('shalom-settings', settings);
   let changed = false;
   const now = Date.now();
   LEAF_KEYS.forEach(k => {
-    const cur = leaves(settings[k]), was = leafSnap[k], kt = leafKT[k] || (leafKT[k] = {}); let ch = false;
+    const cur = leafOf(k), was = leafSnap[k], kt = leafKT[k] || (leafKT[k] = {}); let ch = false;
     for (const p in cur) if (cur[p] !== was[p]) { kt[p] = now; ch = true; }
     for (const p in was) if (!(p in cur)) { kt[p] = now; ch = true; }
     if (ch) { leafSnap[k] = cur; lsSet('shalom-settings-lkt', leafKT); }
@@ -1637,7 +1646,7 @@ const Rec = {
   async write(fn) {
     const db = await this.open(); if (!db) throw new Error('store');
     await new Promise((res, rej) => {
-      let t; try { t = db.transaction('rec', 'readwrite'); fn(t.objectStore('rec')); } catch (e) { return rej(new Error('store')); }
+      let t; try { t = db.transaction('rec', 'readwrite'); fn(t.objectStore('rec')); } catch (e) { try { if (t) t.abort(); } catch (e2) {} return rej(new Error('store')); }
       t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(new Error('store'));
     });
   },
@@ -1719,8 +1728,12 @@ async function cacheVoicePack() {
   const urls = [...new Set(Object.values(VP.items).flatMap(fs => fs.map(x => vpUrl(x.f))))];
   let h = 0; for (const ch of urls.slice().sort().join('|')) h = (h * 31 + ch.charCodeAt(0)) | 0;
   const ver = VP.voice + ':' + urls.length + ':' + (h >>> 0).toString(36);
-  if (lsGet('shalom-vp-cached', '') === ver) return;
   const c = await caches.open('shalom-v1');
+  // marked saved: still look that every file is there (the browser may have cleared the cache since)
+  if (lsGet('shalom-vp-cached', '') === ver) {
+    const have = new Set((await c.keys()).map(r => r.url));
+    if (urls.every(u => have.has(new URL(u, location.href).href))) return;
+  }
   // offline, the service worker answers with the app page: that is not a sound file
   const good = r => !!r && r.ok && !/text\/html/i.test(r.headers.get('content-type') || '');
   let ok = true;
@@ -1812,6 +1825,8 @@ function silentWav() {
   return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
 }
 // answer cues: a soft rising "ding-ding" for right, a soft low "hmm" for not yet. Quiet and short, never a buzzer.
+// counts screen changes: work started on one screen does not continue on the next
+let navGen = 0;
 const Cue = (() => {
   let ctx = null;
   const ac = () => {
@@ -1831,7 +1846,9 @@ const Cue = (() => {
     const c = ac(); if (!c) return Promise.resolve();
     const t = c.currentTime + 0.02;
     notes.forEach(([f, at, dur, type, vol]) => tone(c, f, t + at, dur, type, vol));
-    return wait(380);   // let the cue finish before the voice starts
+    // let the cue finish before the voice starts; if the child left meanwhile, the answer's follow-up (its word, the next question) never comes
+    const g = navGen;
+    return wait(380).then(() => g === navGen ? undefined : new Promise(() => {}));
   };
   return {
     unlock: ac,
@@ -1913,6 +1930,7 @@ function fresh(tag, pool, round) {
 }
 PRACTICE.forEach(id => $(`#${id} .top`).appendChild(el('span', 'step', '')));
 function go(id) {
+  navGen++;
   Sound.stop();
   if (id !== 'parent' && id !== 'recwiz') Mic.close();
   if (current === 'recwiz' && id !== 'recwiz') { wizHalt(); wiz = null; }
@@ -4122,6 +4140,8 @@ const PROGRESS_KEYS = ['learner', 'skills', 'level', 'levelSet', 'passed', 'sinc
 $('#resetOpen').onclick = () => { const b = $('#resetBox'); b.style.display = b.style.display === 'none' ? '' : 'none'; };
 $('#resetCancel').onclick = () => { $('#resetBox').style.display = 'none'; };
 async function resetApp(what) {
+  // what is cleared here is cleared on every device, also what reaches them later from a device that was offline
+  resetLeaves(what === 'sound' || what === 'settings' ? ['sylFix', 'say'] : LEAF_KEYS);
   if (what === 'sound') { settings.sylFix = {}; settings.say = {}; }
   else {
     const keep = what === 'settings' ? PROGRESS_KEYS : [];
@@ -4231,21 +4251,25 @@ const Cloud = (() => {
       const r = await read(f) || {};
       const d = r.device || f.name.slice(6, -5);
       if (d === device) continue;
-      srcs[d] = { settings: r.settings || {}, kt: r.settingsKT || {}, lkt: r.settingsLKT || null, resetAt: r.resetAt || 0, since: r.since || 0, stats: r.stats || {} };
+      srcs[d] = { settings: r.settings || {}, kt: r.settingsKT || {}, lkt: r.settingsLKT || null, lreset: r.settingsLReset || null, resetAt: r.resetAt || 0, since: r.since || 0, stats: r.stats || {} };
     }
     let changed = false;
-    // sound approvals: for each entry, the most recent change on any device wins
-    // (a device on an older version has one time for the whole object: it counts for each of its entries)
+    // sound approvals, passed levels: for each entry, the most recent change on any device wins, and the latest reset
+    // of the key on any device drops everything older (a device on an older version has one time for the whole
+    // object: it counts for each of its entries)
     LEAF_KEYS.forEach(k => {
-      const kt = leafKT[k] || (leafKT[k] = {}), cur = leaves(settings[k]); let ch = false, top = settingsKT[k] || 0;
+      const kt = leafKT[k] || (leafKT[k] = {}), cur = leafOf(k); let ch = false, top = settingsKT[k] || 0;
+      const ra = Math.max(leafReset[k] || 0, ...Object.values(srcs).map(x => x.lreset && x.lreset[k] || 0));
+      if (ra > (leafReset[k] || 0)) { leafReset[k] = ra; lsSet('shalom-settings-lreset', leafReset); }
+      for (const p in cur) if ((kt[p] || 0) <= ra) { delete cur[p]; ch = true; }
       Object.values(srcs).forEach(x => {
         if (!(k in x.settings)) return;
-        const rv = leaves(x.settings[k]), rkt = x.lkt && x.lkt[k] || Object.fromEntries(Object.keys(rv).map(p => [p, x.kt[k] || 0]));
-        for (const p in rkt) if (rkt[p] > (kt[p] || 0)) { kt[p] = rkt[p]; ch = true; if (p in rv) cur[p] = rv[p]; else delete cur[p]; }
+        const rv = leaves(asTree(k, x.settings[k])), rkt = x.lkt && x.lkt[k] || Object.fromEntries(Object.keys(rv).map(p => [p, x.kt[k] || 0]));
+        for (const p in rkt) if (rkt[p] > (kt[p] || 0) && rkt[p] > ra) { kt[p] = rkt[p]; ch = true; if (p in rv) cur[p] = rv[p]; else delete cur[p]; }
         top = Math.max(top, x.kt[k] || 0);
       });
       if (!ch) return;
-      settings[k] = unleaves(cur); leafSnap[k] = leaves(settings[k]); keySnap[k] = JSON.stringify(settings[k]); settingsKT[k] = top;
+      settings[k] = fromTree(k, unleaves(cur)); leafSnap[k] = leafOf(k); keySnap[k] = JSON.stringify(settings[k]); settingsKT[k] = top;
       lsSet('shalom-settings-lkt', leafKT); changed = true;
     });
     // other settings: for each setting, the most recent change on any device wins
@@ -4264,7 +4288,7 @@ const Cloud = (() => {
     lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); lsSet('shalom-stats-log', statsLog); combineStats();
     const out = {
       app: 'shalom-le-ivrit', v: 2, device, t: Date.now(), resetAt, since: statsSince,
-      settings: Object.fromEntries(SYNC_KEYS.map(k => [k, settings[k]])), settingsKT, settingsLKT: leafKT,
+      settings: Object.fromEntries(SYNC_KEYS.map(k => [k, settings[k]])), settingsKT, settingsLKT: leafKT, settingsLReset: leafReset,
       stats: myStats
     };
     const own = files.find(x => x.name === MINE);
@@ -4284,7 +4308,12 @@ const Cloud = (() => {
       const lt = M ? M.t : has ? 0 : -1;
       if (R && R.t > lt) {
         if (R.del) { if (has) await Rec.del(k, R.t); else Rec.stamp(k, R.t, true); }
-        else await Rec.put(k, await (await api(`${API}/${R.id}?alt=media`)).blob(), R.t);
+        else {
+          // the parent may record this sound again while the older one downloads: then theirs stays
+          const before = M && M.t, blob = await (await api(`${API}/${R.id}?alt=media`)).blob();
+          if ((Rec.meta[k] && Rec.meta[k].t) !== before) continue;
+          await Rec.put(k, blob, R.t);
+        }
         n++;
       } else if (lt >= 0 && (!R || lt > R.t)) {
         const del = !!(M && M.del), t = lt || Date.now();

@@ -8,7 +8,10 @@ const tap = (w, sel) => { const b = w.document.querySelector(sel); if (!b) throw
 const chip = (w, box, id) => tap(w, `#${box} button[data-id="${id}"]`);
 const txt = (w, sel) => (w.document.querySelector(sel) || { textContent: '' }).textContent;
 let before = null;
-try { before = execSync('git show phase-2-adult-look:index.html', { cwd: REPO, maxBuffer: 1 << 26 }).toString(); } catch (e) {}
+// the kids' look as last changed on purpose (bc15443, level 10): move this when the kids' look changes on purpose.
+// A copy without that commit cannot compare: say so, so a skipped comparison is never silent.
+try { before = execSync('git show bc15443:index.html', { cwd: REPO, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); }
+catch (e) { console.log('SKIPPED: kids-look comparison (commit bc15443 not in this copy)'); }
 (async () => {
   // 1. setup: Hebrew questions, help in English until a native language is chosen, then in that language
   let w = await load(), E = s => w.eval(s);
@@ -114,7 +117,7 @@ try { before = execSync('git show phase-2-adult-look:index.html', { cwd: REPO, m
     const now = await load(legacy), old = await load(legacy, before);
     now.eval("go('parent')"); old.eval("go('parent')");
     ok(!now.document.querySelector('#parent .en'), 'kids: no help lines in Settings');
-    const vis = d => [...d.querySelectorAll('#parent :is(h3,b,p,button)')].filter(n => !n.closest('.adultOnly') && !n.closest('#pAddrBox')).map(n => n.textContent.trim().replace(/^\d+ מילים/, 'N מילים')).join('|');   // the word count grows with the word bank (phase 6)
+    const vis = d => [...d.querySelectorAll('#parent :is(h3,b,p,button)')].filter(n => !n.closest('.adultOnly') && !n.closest('#pAddrBox') && n.id !== 'storageWarn').map(n => n.textContent.trim().replace(/^\d+ מילים/, 'N מילים')).join('|');   // the word count grows with the word bank (phase 6)
     ok(vis(now.document) === vis(old.document), 'kids: Settings texts same as before');
     ok(now.eval("getComputedStyle(document.querySelector('#pAddrBox')).display") === 'none', 'kids without a learner: no address box');
   }
