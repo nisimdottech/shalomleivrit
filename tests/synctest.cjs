@@ -99,7 +99,7 @@ const check = (label, ok, info = '') => { (ok ? pass++ : fail++); console.log((o
 
   // 4. a reset on A reaches C late: C keeps only practice done after the reset
   C.E("record('w-before', 'b', true)"); await sleep(20);
-  A.E("$('#resetStats').onclick()"); await sleep(20);
+  A.E("$('#statsYes').onclick()"); await sleep(20);
   C.E("record('w-after', 'f', true); record('w-after', 'f', false)");
   await A.sync(); await C.sync(); await A.sync();
   check('4a practice from before the reset is cleared', !C.E('myStats["w-before"]') && !C.E('myStats["w-c"]'), C.E('JSON.stringify(myStats)'));
@@ -142,6 +142,17 @@ const check = (label, ok, info = '') => { (ok ? pass++ : fail++); console.log((o
   A.E("resetLeaves(LEAF_KEYS); settings.passed = []; saveSettings()"); await A.sync();
   await C.sync(); await A.sync();
   check('8b a progress reset clears levels passed offline before it', A.E('JSON.stringify(settings.passed)') === '[]' && C.E('JSON.stringify(settings.passed)') === '[]', A.E('JSON.stringify(settings.passed)') + ' / ' + C.E('JSON.stringify(settings.passed)'));
+
+  // 8c. a story read again on two devices on different days: the days add up, and finishing it reaches both
+  const sid = A.E('LONG_STORIES[0].id'), en = X => X.E('JSON.stringify(settings.enrich)');
+  A.E(`settings.enrich = { again: { id: ${JSON.stringify(sid)}, days: [100] }, done: [] }; saveSettings()`); await A.sync(); await C.sync();
+  A.E("settings.enrich.again.days.push(101); saveSettings()"); await sleep(5);
+  C.E("settings.enrich.again.days.push(102); saveSettings()");
+  await A.sync(); await C.sync(); await A.sync();
+  check('8c days read on both devices add up', A.E('JSON.stringify(settings.enrich.again.days)') === '[100,101,102]' && C.E('JSON.stringify(settings.enrich.again.days)') === '[100,101,102]', en(A) + ' / ' + en(C));
+  C.E(`settings.enrich.done.push(${JSON.stringify(sid)}); settings.enrich.again = null; saveSettings()`);
+  await C.sync(); await A.sync();
+  check('8d a finished story reaches the other device', A.E('settings.enrich.again') === null && A.E(`settings.enrich.done.includes(${JSON.stringify(sid)})`), en(A));
 
   // 9. a recording made again while the older one downloads stays (recordings kept in memory: jsdom has no IndexedDB)
   const memRec = X => X.E(`(() => { const m = new Map(); window.__rec = m;

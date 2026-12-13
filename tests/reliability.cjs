@@ -48,6 +48,26 @@ const fakeAudio = w => {
   ok(got === null, 'a late microphone answer gives no recording', got);
   ok(stopped === 1 && !E('Mic.stream'), 'the late stream is stopped and not kept', stopped);
 
+  // 3b. clearing practice data asks first: the button only opens the question, "cancel" keeps everything
+  const w3 = await load({ 'shalom-settings': { levelSet: true }, 'shalom-stats': { 'w-x': { n: 3, w: 1, label: 'x' } } }), E3 = s => w3.eval(s);
+  E3("go('parent')");
+  const tap3 = sel => w3.document.querySelector(sel).click();
+  tap3('#resetStats');
+  ok(E3("$('#statsConfirm').style.display") === '' && E3("!!myStats['w-x']"), 'practice reset: asks, nothing cleared yet');
+  tap3('#statsNo');
+  ok(E3("$('#statsConfirm').style.display") === 'none' && E3("!!myStats['w-x']"), 'practice reset: cancel keeps the data');
+  tap3('#resetStats'); tap3('#statsYes');
+  ok(!E3("myStats['w-x']") && /נמחקו/.test(E3("$('#resetMsg').textContent")) && E3("$('#statsConfirm').style.display") === 'none', 'practice reset: yes clears and says so');
+
+  // 4. a reset that cannot be saved on this device does not start the app again (that would bring the old state back)
+  const w2 = await load({ 'shalom-settings': { levelSet: true, level: 5, font: 'print' } }), E2 = s => w2.eval(s);
+  E2("go('parent')");
+  w2.Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); };
+  await E2("resetApp('settings')"); await sleep(20);
+  ok(/⚠/.test(E2("$('#resetMsg').textContent")), 'failed reset: the parent is told', E2("$('#resetMsg').textContent"));
+  ok(E2('current') === 'parent' && E2('settings.level') === 5 && E2('settings.font') !== 'print', 'failed reset: still applied for now, progress kept', E2('JSON.stringify([current, settings.level, settings.font])'));
+  ok(E2("$('#storageWarn').style.display") !== 'none', 'failed reset: the storage warning shows');
+
   console.log(`reliability: ${pass} passed, ${fail} failed; page errors: ${errors.length}`, errors.slice(0, 5));
   process.exit(fail || errors.length ? 1 : 0);
 })().catch(e => { console.log('TEST ERROR', e.stack); process.exit(1); });

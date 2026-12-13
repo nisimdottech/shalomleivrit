@@ -369,7 +369,8 @@
   html[data-look="adult"] .brandMark i, html[data-look="adult"] .brandText h1 .b2::after { display: none; }
   html[data-look="adult"] .brandText h1 { font-size: clamp(22px, 5vw, 28px); }
   html[data-look="adult"] .lvl { border-width: 1px; border-radius: 14px; background: var(--paper); }
-  html[data-look="adult"] .lvl.now { background: var(--paper); }
+  /* the current level stands out from the rest of the list */
+  html[data-look="adult"] .lvl.now { background: var(--accent-soft); }
   html[data-look="adult"] .lvlNum { width: 36px; height: 36px; font-size: 18px; border-width: 1px; }
   html[data-look="adult"] .partHead::after { display: none; }
   html[data-look="adult"] .act { border-width: 1px; border-radius: 12px; min-height: 64px; }
@@ -387,7 +388,7 @@
   .en { display: block; unicode-bidi: isolate; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     font-weight: 400; font-size: .68em; color: var(--soft); line-height: 1.3; }
   /* adults' home: where I am, how each skill is doing, and one button to go on */
-  .dash { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; font-family: var(--he); }
+  .dash { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; font-family: var(--he); }
   .dashTop { display: flex; align-items: center; gap: 14px; }
   .dashName { flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .dashName small { color: var(--soft); font-size: 15px; font-weight: 600; }
@@ -765,6 +766,11 @@
 
       <h3>איפוס</h3>
       <button class="tog small" id="resetStats">איפוס נתוני התרגול</button>
+      <div class="card" id="statsConfirm" style="display:none">
+        <p><b>⚠️ למחוק את כל נתוני התרגול? אי אפשר לבטל.</b></p>
+        <p class="note">ההצלחות והטעויות בכל אות, הברה ומילה. השלב, ההגדרות וההקלטות נשמרים.</p>
+        <div class="row"><button class="tog small" id="statsYes">כן, למחוק</button><button class="tog small on" id="statsNo">ביטול</button></div>
+      </div>
       <div class="note" id="resetMsg"></div>
     </div>
 
@@ -1537,10 +1543,10 @@ function applyFont() {
 applyFont();
 const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 // a failed write (storage full or blocked) is remembered and shown to the parent, so lost progress is never silent
-let storageFailed = false;
+let storageFailed = false, storageFails = 0;
 const lsSet = (k, v) => {
   try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; }
-  catch (e) { if (!storageFailed) { storageFailed = true; setTimeout(() => typeof showStorageWarning === 'function' && showStorageWarning(), 0); } return false; }
+  catch (e) { storageFails++; if (!storageFailed) { storageFailed = true; setTimeout(() => typeof showStorageWarning === 'function' && showStorageWarning(), 0); } return false; }
 };
 // ask the browser not to clear this app's data when space runs low (Safari clears unused sites' data otherwise);
 // asked when the parent saves a recording, since Firefox shows the parent a question for it
@@ -1563,14 +1569,25 @@ const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'r
 let settingsKT = lsGet('shalom-settings-kt', null);
 if (!settingsKT) { const t0 = lsGet('shalom-settings-t', 0); settingsKT = Object.fromEntries(SYNC_KEYS.map(k => [k, t0])); lsSet('shalom-settings-kt', settingsKT); }
 const keySnap = Object.fromEntries(SYNC_KEYS.map(k => [k, JSON.stringify(settings[k])]));
-// sound approvals and passed levels are merged entry by entry: two devices approving different sounds,
-// or passing different levels, both keep theirs.
+// sound approvals, passed levels and stories read again are merged entry by entry: two devices approving
+// different sounds, passing different levels or reading a story on different days all keep theirs.
 // Each entry (a path inside the object) carries its own change time; a time with no entry left means it was removed.
 // A reset clears a key at a time: entries from before it are dropped on every device, even ones this device never saw.
-const LEAF_KEYS = ['sylFix', 'say', 'passed'];
-// passed levels are a list: merged as a set of levels
-const asTree = (k, v) => k === 'passed' ? Object.fromEntries((Array.isArray(v) ? v : []).map(x => [x, 1])) : v;
-const fromTree = (k, o) => k === 'passed' ? Object.keys(o).map(Number).sort((a, b) => a - b) : o;
+const LEAF_KEYS = ['sylFix', 'say', 'passed', 'enrich'];
+const setOf = a => Object.fromEntries((Array.isArray(a) ? a : []).map(x => [x, 1]));
+// passed levels: a set of levels. Stories read again: a set of finished stories, and for the story being read, a set of days
+const asTree = (k, v) => k === 'passed' ? setOf(v)
+  : k === 'enrich' ? { done: setOf(v && v.done), again: v && v.again ? { [v.again.id]: setOf(v.again.days) } : {} } : v;
+const fromTree = (k, o) => {
+  if (k === 'passed') return Object.keys(o).map(Number).sort((a, b) => a - b);
+  if (k !== 'enrich') return o;
+  const ids = LONG_STORIES.map(x => x.id), idOf = t => ids.find(i => String(i) === t) ?? t;
+  const done = Object.keys(o.done || {}).map(idOf), started = Object.keys(o.again || {}).map(idOf).filter(i => !done.includes(i));
+  // two devices reading different stories: the first one in the book's order goes on (the same one againStory would pick)
+  started.sort((a, b) => ids.indexOf(a) - ids.indexOf(b));
+  const id = started[0];
+  return { done, again: id == null ? null : { id, days: Object.keys(o.again[id] || {}).map(Number).sort((a, b) => a - b) } };
+};
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const leaves = (o, pre = [], out = {}) => {
   if (isObj(o)) Object.entries(o).forEach(([k, v]) => isObj(v) ? leaves(v, pre.concat(k), out) : (out[JSON.stringify(pre.concat(k))] = JSON.stringify(v)));
@@ -1842,13 +1859,13 @@ const Cue = (() => {
     o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
   };
   const play = notes => {
-    if (settings.cues === false) return Promise.resolve();
-    const c = ac(); if (!c) return Promise.resolve();
+    if (settings.cues === false) return Promise.resolve(true);
+    const c = ac(); if (!c) return Promise.resolve(true);
     const t = c.currentTime + 0.02;
     notes.forEach(([f, at, dur, type, vol]) => tone(c, f, t + at, dur, type, vol));
-    // let the cue finish before the voice starts; if the child left meanwhile, the answer's follow-up (its word, the next question) never comes
+    // let the cue finish before the voice starts; false if the child left meanwhile: the answer's follow-up (its word, the next question) is skipped
     const g = navGen;
-    return wait(380).then(() => g === navGen ? undefined : new Promise(() => {}));
+    return wait(380).then(() => g === navGen);
   };
   return {
     unlock: ac,
@@ -1940,7 +1957,7 @@ function go(id) {
   current = id;
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   window.scrollTo(0, 0);
-  if (id === 'parent') $('#resetMsg').textContent = '';
+  if (id === 'parent') { $('#resetMsg').textContent = ''; $('#statsConfirm').style.display = 'none'; }
   if (ENTER[id]) ENTER[id]();
 }
 $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
@@ -2102,14 +2119,14 @@ function nextListen(first) {
         ls.locked = true; b.classList.add('right');
         record(it.target.item.key, it.target.disp, ls.firstTry);
         ls.results.push(ls.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         await Sound.play([o.item], b);
         if (current !== 'listen' || ls.cur !== it) return;
         await wait(CALM);
         if (current !== 'listen' || ls.cur !== it) return;
         ls.q++; nextListen();
       } else {
-        ls.firstTry = false; b.classList.add('no'); await Cue.bad();
+        ls.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         // let the child hear what they chose, then the sound they were looking for
         await Sound.play([o.item], b);
       }
@@ -2200,11 +2217,11 @@ function showPics(w) {
         rd.stage = 'done'; b.classList.add('right');
         record(wordItem(w).key, w.w, rd.firstTry);
         rd.results.push(rd.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         $('#rdNext').classList.remove('hidden');
         await Sound.play([wordItem(w)], $('#rdWord'));
       } else {
-        rd.firstTry = false; b.classList.add('no'); await Cue.bad();
+        rd.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         await Sound.play([wordItem(o)], b);
       }
     };
@@ -2308,14 +2325,14 @@ function nextSound(first) {
         sd.locked = true; b.classList.add('right');
         if (bare) record('km-first-' + plain(w.w), male(w.w), sd.firstTry); else record(o.item.key, o.disp, sd.firstTry);
         sd.results.push(sd.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         await Sound.play([o.item, wordItem(w)], b);
         if (sd.w !== w || current !== 'sound') return;
         await wait(CALM);
         if (sd.w !== w || current !== 'sound') return;
         sd.q++; nextSound();
       } else {
-        sd.firstTry = false; b.classList.add('no'); await Cue.bad();
+        sd.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         Sound.play([o.item], b);
       }
     };
@@ -2409,7 +2426,7 @@ function nextBuild(first) {
         if (!done || bd.w !== w) return;
         slots.classList.add('joined');
         next.classList.remove('hidden');
-        await Cue.good();
+        if (!(await Cue.good())) return;
         Sound.play([wordItem(w)], slots);
       } else {
         // the child hears the syllable they picked: that is the hint
@@ -2418,7 +2435,7 @@ function nextBuild(first) {
         if (++bd.misses >= 2) { const r = $$('#bdCards .opt').find(x => !x.classList.contains('used') && x.textContent === parts[bd.idx]); if (r) r.classList.add('hint'); }
         b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
         setTimeout(() => b.classList.remove('no'), 1200);
-        await Cue.bad();
+        if (!(await Cue.bad())) return;
         Sound.play([partItem(p)], b);
       }
     };
@@ -2492,11 +2509,11 @@ function showSentPics(x) {
         st.stage = 'done'; b.classList.add('right');
         if (st.v === 'plain') record(bareSentKey(x), male(x.s), st.firstTry); else record(sentItem(x).key, x.s, st.firstTry);
         st.results.push(st.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         $('#stNext').classList.remove('hidden');
         Sound.play([sentItem(x)], $('#stText'));
       } else {
-        st.firstTry = false; b.classList.add('no'); await Cue.bad();
+        st.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         Sound.play([sentItem(x)], $('#stText'));
       }
     };
@@ -2534,7 +2551,7 @@ function nextPick(first) {
       if (o === w) {
         pk.locked = true; b.classList.add('right');
         record(bare ? bareKey(w) : wordItem(w).key, face(w), pk.firstTry); pk.results.push(pk.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         await Sound.play([wordItem(w)], b);
         if (pk.w !== w || current !== 'pick') return;
         await wait(CALM);
@@ -2542,7 +2559,7 @@ function nextPick(first) {
         pk.q++; nextPick();
       } else {
         // the child hears the word they chose: that is the hint
-        pk.firstTry = false; b.classList.add('no'); await Cue.bad();
+        pk.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         Sound.play([wordItem(o)], b);
       }
     };
@@ -2600,14 +2617,14 @@ function nextMeaning(first) {
       if (o === w) {
         mn.locked = true; b.classList.add('right');
         record(meanKey(w), w.w, mn.firstTry); mn.results.push(mn.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         await Sound.play([wordItem(w)], b);
         if (mn.w !== w || current !== 'meaning') return;
         await wait(CALM);
         if (mn.w !== w || current !== 'meaning') return;
         mn.q++; nextMeaning();
       } else {
-        mn.firstTry = false; b.classList.add('no'); await Cue.bad();
+        mn.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         Sound.play([wordItem(o)], b);
       }
     };
@@ -2670,7 +2687,7 @@ function nextFind(first) {
         const ok = !board.missed.has(w);
         record(bare[o.i] ? bareKey(w) : wordItem(w).key, o.c.textContent, ok); fd.results.push(ok);
         dots($('#fdDots'), n, board.found);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         if (fd.board !== board) return;
         await Sound.play([wordItem(w)], o.c);
         if (fd.board === board && board.found === n) $('#fdNext').classList.remove('hidden');
@@ -2678,7 +2695,7 @@ function nextFind(first) {
         // the child hears what the chosen picture is: the open word still has to be read
         board.missed.add(o.w);
         b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 1200);
-        await Cue.bad();
+        if (!(await Cue.bad())) return;
         if (fd.board === board) Sound.play([wordItem(w)], b);
       }
     };
@@ -2733,14 +2750,14 @@ function nextMiss(first) {
         ms.locked = true; b.classList.remove('hint'); b.classList.add('right');
         blank.textContent = gr; blank.classList.add('done');
         record(o.item.key, o.disp, ms.firstTry); ms.results.push(ms.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         await Sound.play([wordItem(w)], box);
         if (ms.w !== w || current !== 'miss') return;
         await wait(CALM);
         if (ms.w !== w || current !== 'miss') return;
         ms.q++; nextMiss();
       } else {
-        ms.firstTry = false; b.classList.add('no'); await Cue.bad();
+        ms.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         if (++misses >= 2) { const r = ch.querySelector('[data-right]'); if (r) r.classList.add('hint'); }
         Sound.play([o.item], b);
       }
@@ -2782,12 +2799,12 @@ function nextGap(first) {
         slot.textContent = face(o); slot.classList.add('filled');
         if (gp.v === 'plain') record(bareGapKey(x), male(x.full), gp.firstTry); else record(gapKey(x), x.full, gp.firstTry);
         gp.results.push(gp.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         box.classList.add('joined');
         $('#gpNext').classList.remove('hidden');
         Sound.play([sentItem({ s: x.full })], box);
       } else {
-        gp.firstTry = false; b.classList.add('no'); await Cue.bad();
+        gp.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         Sound.play([sentWordItem(o)], b);
       }
     };
@@ -2837,12 +2854,12 @@ function nextForm(first) {
         slot.textContent = o; slot.classList.add('filled');
         record(formKey(x), full, fm.firstTry);
         fm.results.push(fm.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         box.classList.add('joined');
         $('#fmNext').classList.remove('hidden');
         Sound.play([sentItem({ s: full })], box);
       } else {
-        fm.firstTry = false; b.classList.add('no'); await Cue.bad();
+        fm.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         Sound.play([sentWordItem(o)], b);
       }
     };
@@ -2877,12 +2894,12 @@ function nextHeshe(first) {
       if (i === x.who) {
         hs.locked = true; b.classList.add('right');
         record('hs-' + plain(x.s), x.s, hs.firstTry); hs.results.push(hs.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         text.textContent = WHO[i][0] + ' ' + x.s + ' ' + x.e; text.classList.remove('hidden');
         $('#hsNext').classList.remove('hidden');
         Sound.play([item], play);
       } else {
-        hs.firstTry = false; b.classList.add('no'); await Cue.bad();
+        hs.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         Sound.play([item], play);
       }
     };
@@ -2957,12 +2974,12 @@ function storyQuestion(s, box, n = 0) {
         if (isLong(sy.v)) record(enrKey(s, n), Q.q, sy.firstTry);
         else if (sy.v === 'plain') record(bareStoryKey(s), male(Q.q), sy.firstTry); else record(storyKey(s), Q.q, sy.firstTry);
         sy.results.push(sy.firstTry);
-        await Cue.good();
+        if (!(await Cue.good())) return;
         if (sy.s !== s) return;
         if (n + 1 < storyQs(s).length) storyQuestion(s, box, n + 1);
         else $('#syNext').classList.remove('hidden');
       } else {
-        sy.firstTry = false; b.classList.add('no'); await Cue.bad();
+        sy.firstTry = false; b.classList.add('no'); if (!(await Cue.bad())) return;
         Sound.play([qi], $('#syGuide'));
       }
     };
@@ -3013,7 +3030,7 @@ function nextAgain(first) {
     if (a && a.id === s.id && !a.days.includes(today)) a.days.push(today);
     if (a && a.days.length >= AGAIN_DAYS && !e.done.includes(s.id)) { e.done.push(s.id); e.again = null; }
     saveSettings();
-    ag.results.push(true); await Cue.good();
+    ag.results.push(true); if (!(await Cue.good())) return;
     ag.q++; nextAgain();
   };
   if (first) Sound.play([insItem('reread')], g);
@@ -4130,7 +4147,11 @@ $('#recImport').onchange = async e => {
   ENTER.parent();
   $('#recMsg').textContent = `יובאו ${entries.length} הקלטות.`;
 };
-$('#resetStats').onclick = () => {
+// asks first: the button opens a warning, and only "yes" clears
+$('#resetStats').onclick = () => { const b = $('#statsConfirm'); b.style.display = b.style.display === 'none' ? '' : 'none'; $('#resetMsg').textContent = ''; };
+$('#statsNo').onclick = () => { $('#statsConfirm').style.display = 'none'; };
+$('#statsYes').onclick = () => {
+  $('#statsConfirm').style.display = 'none';
   myStats = {}; otherStats = {}; statsSince = Date.now(); statsLog = []; saveStats(); ENTER.parent();
   // what the reset clears is shown above the button, out of sight: say it happened
   const m = $('#resetMsg'), t = 'נתוני התרגול נמחקו.'; m.textContent = t; if (look() === 'adult') addHelp(m, t);
@@ -4140,6 +4161,7 @@ const PROGRESS_KEYS = ['learner', 'skills', 'level', 'levelSet', 'passed', 'sinc
 $('#resetOpen').onclick = () => { const b = $('#resetBox'); b.style.display = b.style.display === 'none' ? '' : 'none'; };
 $('#resetCancel').onclick = () => { $('#resetBox').style.display = 'none'; };
 async function resetApp(what) {
+  const fails = storageFails;
   // what is cleared here is cleared on every device, also what reaches them later from a device that was offline
   resetLeaves(what === 'sound' || what === 'settings' ? ['sylFix', 'say'] : LEAF_KEYS);
   if (what === 'sound') { settings.sylFix = {}; settings.say = {}; }
@@ -4156,8 +4178,16 @@ async function resetApp(what) {
   }
   saveSettings();
   // send it to the other devices before starting again; if that fails it is kept here and sent at the next sync
-  try { await Cloud.flush(); } catch (e) {}
-  location.reload();
+  let synced = false;
+  try { synced = Cloud.on() && await Cloud.flush(); } catch (e) {}
+  if (storageFails === fails) return location.reload();
+  // not saved on this device: starting again would bring the old state back, so the app stays as it is now
+  $('#resetBox').style.display = 'none'; applyFont(); ENTER.parent();
+  const m = $('#resetMsg');
+  m.textContent = '⚠ המכשיר לא הצליח לשמור את האיפוס (אין מקום, או גלישה בסתר). ' + (synced
+    ? 'האיפוס נשמר בסנכרון, ויגיע למכשיר הזה כשיהיה בו מקום.'
+    : 'עד שתסגרו את האפליקציה הוא פועל, אבל אחרי זה הנתונים הקודמים יחזרו.');
+  m.classList.add('warn'); if (look() === 'adult') addHelp(m, m.textContent);
 }
 $$('#resetBox [data-reset]').forEach(b => b.onclick = () => resetApp(b.dataset.reset));
 
@@ -4385,7 +4415,7 @@ const Cloud = (() => {
       if (document.hidden ? timer : Date.now() - (acct.last || 0) > 60000) sync();
     });
   }
-  return { start, ui, sync, flush, preload: () => { if (GOOGLE_CLIENT_ID) loadGis().then(initClient).catch(() => {}); } };
+  return { start, ui, sync, flush, on, preload: () => { if (GOOGLE_CLIENT_ID) loadGis().then(initClient).catch(() => {}); } };
 })();
 Cloud.start();
 

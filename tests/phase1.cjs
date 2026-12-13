@@ -94,7 +94,7 @@ const chip = (w, box, id) => tap(w, `#${box} button[data-id="${id}"]`);
   // 5. the new activity works with real taps
   w = await load({ 'shalom-settings': { levelSet: true } }); E = s => w.eval(s);
   // audio never finishes in the test browser (the pick activity waits the same way), so sounds end at once here
-  E("Sound.play = async () => true; Cue.good = Cue.bad = async () => {}");
+  E("Sound.play = async () => true; Cue.good = Cue.bad = async () => true");
   E("roundN = 3; go('meaning')");
   ok(E("document.querySelectorAll('#mnChoices button').length") === 4, 'four pictures');
   let distinct = true;
