@@ -109,7 +109,7 @@
   #parentBtn span { font-size: 22px; }
   .cloudPill { width: auto; border-radius: 999px; padding: 0 16px; font-size: 18px; font-weight: 700; color: var(--accent); border-color: var(--accent); }
   .holdTip { position: fixed;background: var(--ink); color: var(--bg); font-size: 16px; padding: 6px 12px; border-radius: 10px; z-index: 5; animation: rise .2s ease both; }
-  #parentBtn.holding { box-shadow: inset 0 0 0 30px var(--accent-soft); transition: box-shadow 1.4s linear; }
+  #parentBtn.holding { box-shadow: inset 0 0 0 30px var(--accent-soft); transition: box-shadow 2s linear; }
 
   /* letters board */
   .focus { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 40px); background: var(--paper);
@@ -730,6 +730,7 @@
 <section id="parent" class="screen">
   <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title">הגדרות להורים</div></div>
   <div class="pwrap">
+    <p class="note warn" id="storageWarn" style="display:none">⚠ המכשיר לא מצליח לשמור את ההתקדמות (אין מקום, או גלישה בסתר). מה שנעשה עכשיו עלול ללכת לאיבוד כשסוגרים את האפליקציה.</p>
     <div class="card acct" id="cloudSection">
       <div class="acctHead"><span class="acctIcon">☁</span><div><b>סנכרון בין מכשירים</b><p class="note" id="cloudStatus"></p></div></div>
       <div class="row" id="cloudBtns"></div>
@@ -1535,7 +1536,16 @@ function applyFont() {
 }
 applyFont();
 const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
-const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+// a failed write (storage full or blocked) is remembered and shown to the parent, so lost progress is never silent
+let storageFailed = false;
+const lsSet = (k, v) => {
+  try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch (e) { if (!storageFailed) { storageFailed = true; setTimeout(() => typeof showStorageWarning === 'function' && showStorageWarning(), 0); } return false; }
+};
+// ask the browser not to clear this app's data when space runs low (Safari clears unused sites' data otherwise);
+// asked when the parent saves a recording, since Firefox shows the parent a question for it
+let persistAsked = false;
+const askPersist = () => { if (persistAsked || !(navigator.storage && navigator.storage.persist)) return; persistAsked = true; navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); };
 let cloudDirty = () => {};   // replaced by the sync module
 // stats: this device's own counts + counts synced from the family's other devices; `stats` is the sum
 let myStats = lsGet('shalom-stats', {}), otherStats = lsGet('shalom-stats-others', {}), statsSince = lsGet('shalom-stats-since', 0), stats = {};
@@ -1553,9 +1563,32 @@ const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'r
 let settingsKT = lsGet('shalom-settings-kt', null);
 if (!settingsKT) { const t0 = lsGet('shalom-settings-t', 0); settingsKT = Object.fromEntries(SYNC_KEYS.map(k => [k, t0])); lsSet('shalom-settings-kt', settingsKT); }
 const keySnap = Object.fromEntries(SYNC_KEYS.map(k => [k, JSON.stringify(settings[k])]));
+// sound approvals are merged entry by entry: two devices approving different sounds both keep theirs.
+// Each entry (a path inside the object) carries its own change time; a time with no entry left means it was removed.
+const LEAF_KEYS = ['sylFix', 'say'];
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const leaves = (o, pre = [], out = {}) => {
+  if (isObj(o)) Object.entries(o).forEach(([k, v]) => isObj(v) ? leaves(v, pre.concat(k), out) : (out[JSON.stringify(pre.concat(k))] = JSON.stringify(v)));
+  return out;
+};
+const unleaves = m => {
+  const o = {};
+  Object.entries(m).forEach(([p, v]) => { const ks = JSON.parse(p); let t = o; ks.slice(0, -1).forEach(k => t = isObj(t[k]) ? t[k] : (t[k] = {})); t[ks[ks.length - 1]] = JSON.parse(v); });
+  return o;
+};
+let leafKT = lsGet('shalom-settings-lkt', null);
+if (!leafKT) { leafKT = Object.fromEntries(LEAF_KEYS.map(k => [k, Object.fromEntries(Object.keys(leaves(settings[k])).map(p => [p, settingsKT[k] || 0]))])); lsSet('shalom-settings-lkt', leafKT); }
+const leafSnap = Object.fromEntries(LEAF_KEYS.map(k => [k, leaves(settings[k])]));
 const saveSettings = () => {
   lsSet('shalom-settings', settings);
   let changed = false;
+  const now = Date.now();
+  LEAF_KEYS.forEach(k => {
+    const cur = leaves(settings[k]), was = leafSnap[k], kt = leafKT[k] || (leafKT[k] = {}); let ch = false;
+    for (const p in cur) if (cur[p] !== was[p]) { kt[p] = now; ch = true; }
+    for (const p in was) if (!(p in cur)) { kt[p] = now; ch = true; }
+    if (ch) { leafSnap[k] = cur; lsSet('shalom-settings-lkt', leafKT); }
+  });
   SYNC_KEYS.forEach(k => { const v = JSON.stringify(settings[k]); if (v !== keySnap[k]) { keySnap[k] = v; settingsKT[k] = Date.now(); changed = true; } });
   if (changed) { lsSet('shalom-settings-kt', settingsKT); cloudDirty(); }
 };
@@ -1600,13 +1633,26 @@ const Rec = {
     const db = await this.open(); if (!db) return null;
     return new Promise(res => { const q = fn(db.transaction('rec', mode).objectStore('rec')); q.onsuccess = () => res(q.result); q.onerror = () => res(null); });
   },
+  // writes count only once the whole transaction is committed; any failure writes nothing and throws
+  async write(fn) {
+    const db = await this.open(); if (!db) throw new Error('store');
+    await new Promise((res, rej) => {
+      let t; try { t = db.transaction('rec', 'readwrite'); fn(t.objectStore('rec')); } catch (e) { return rej(new Error('store')); }
+      t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(new Error('store'));
+    });
+  },
   async load() { const k = await this.tx('readonly', s => s.getAllKeys()); this.known = new Set(k || []); },
   get(k) { return this.known.has(k) ? this.tx('readonly', s => s.get(k)) : Promise.resolve(null); },
   // t is given only when the change comes from the cloud; local changes are stamped now and synced
   meta: lsGet('shalom-rec-meta', {}),
   stamp(k, t, del) { this.meta[k] = del ? { t: t || Date.now(), del: 1 } : { t: t || Date.now() }; lsSet('shalom-rec-meta', this.meta); if (!t) cloudDirty(); },
-  async put(k, blob, t) { await this.tx('readwrite', s => s.put(blob, k)); this.known.add(k); this.stamp(k, t); },
-  async del(k, t) { await this.tx('readwrite', s => s.delete(k)); this.known.delete(k); this.stamp(k, t, true); },
+  async put(k, blob, t) { await this.write(s => s.put(blob, k)); this.known.add(k); this.stamp(k, t); if (!t) askPersist(); },
+  async putMany(entries) {
+    await this.write(s => entries.forEach(([k, blob]) => s.put(blob, k)));
+    const t = Date.now(); entries.forEach(([k]) => { this.known.add(k); this.meta[k] = { t }; });
+    lsSet('shalom-rec-meta', this.meta); cloudDirty(); askPersist();
+  },
+  async del(k, t) { await this.write(s => s.delete(k)); this.known.delete(k); this.stamp(k, t, true); },
   async all() {
     const db = await this.open(); if (!db) return [];
     return new Promise(res => {
@@ -1669,10 +1715,11 @@ function vpSrc(key) {
 // keep the whole pack on the device, so it also works offline (once per pack version)
 async function cacheVoicePack() {
   if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
-  // ':2': check once more on devices where an older version marked the pack saved with files missing
-  const ver = VP.voice + ':' + Object.keys(VP.items).length + ':2';
-  if (lsGet('shalom-vp-cached', '') === ver) return;
+  // the version is the pack's file list itself: a rebuilt pack (new texts = new file names) is stored again even when its size is unchanged
   const urls = [...new Set(Object.values(VP.items).flatMap(fs => fs.map(x => vpUrl(x.f))))];
+  let h = 0; for (const ch of urls.slice().sort().join('|')) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  const ver = VP.voice + ':' + urls.length + ':' + (h >>> 0).toString(36);
+  if (lsGet('shalom-vp-cached', '') === ver) return;
   const c = await caches.open('shalom-v1');
   // offline, the service worker answers with the app page: that is not a sound file
   const good = r => !!r && r.ok && !/text\/html/i.test(r.headers.get('content-type') || '');
@@ -1894,7 +1941,7 @@ function dots(node, total, q, results) {
     e.preventDefault();
     // the hold keeps a child out; a grown-up learner's own settings open with a tap
     if (look() === 'adult') return go('parent');
-    b.classList.add('holding'); t = setTimeout(() => { t = null; end(); go('parent'); }, 1400);
+    b.classList.add('holding'); t = setTimeout(() => { t = null; end(); go('parent'); }, 2000);
   });
   // a short tap only explains how to get in (the hold keeps the child out)
   b.addEventListener('pointerup', () => {
@@ -2034,9 +2081,10 @@ function nextListen(first) {
     b.onclick = async () => {
       if (ls.locked || b.classList.contains('no')) return;
       if (o === it.target) {
-        ls.locked = true; b.classList.add('right'); await Cue.good();
+        ls.locked = true; b.classList.add('right');
         record(it.target.item.key, it.target.disp, ls.firstTry);
         ls.results.push(ls.firstTry);
+        await Cue.good();
         await Sound.play([o.item], b);
         if (current !== 'listen' || ls.cur !== it) return;
         await wait(CALM);
@@ -2131,9 +2179,10 @@ function showPics(w) {
     b.onclick = async () => {
       if (rd.stage !== 'pics' || b.classList.contains('no')) return;
       if (o === w) {
-        rd.stage = 'done'; b.classList.add('right'); await Cue.good();
+        rd.stage = 'done'; b.classList.add('right');
         record(wordItem(w).key, w.w, rd.firstTry);
         rd.results.push(rd.firstTry);
+        await Cue.good();
         $('#rdNext').classList.remove('hidden');
         await Sound.play([wordItem(w)], $('#rdWord'));
       } else {
@@ -2238,9 +2287,10 @@ function nextSound(first) {
     b.onclick = async () => {
       if (sd.locked || b.classList.contains('no')) return;
       if (o === target) {
-        sd.locked = true; b.classList.add('right'); await Cue.good();
+        sd.locked = true; b.classList.add('right');
         if (bare) record('km-first-' + plain(w.w), male(w.w), sd.firstTry); else record(o.item.key, o.disp, sd.firstTry);
         sd.results.push(sd.firstTry);
+        await Cue.good();
         await Sound.play([o.item, wordItem(w)], b);
         if (sd.w !== w || current !== 'sound') return;
         await wait(CALM);
@@ -2421,9 +2471,10 @@ function showSentPics(x) {
     b.onclick = async () => {
       if (st.stage !== 'pics' || b.classList.contains('no')) return;
       if (o === x) {
-        st.stage = 'done'; b.classList.add('right'); await Cue.good();
+        st.stage = 'done'; b.classList.add('right');
         if (st.v === 'plain') record(bareSentKey(x), male(x.s), st.firstTry); else record(sentItem(x).key, x.s, st.firstTry);
         st.results.push(st.firstTry);
+        await Cue.good();
         $('#stNext').classList.remove('hidden');
         Sound.play([sentItem(x)], $('#stText'));
       } else {
@@ -2463,8 +2514,9 @@ function nextPick(first) {
     b.onclick = async () => {
       if (pk.locked || b.classList.contains('no')) return;
       if (o === w) {
-        pk.locked = true; b.classList.add('right'); await Cue.good();
+        pk.locked = true; b.classList.add('right');
         record(bare ? bareKey(w) : wordItem(w).key, face(w), pk.firstTry); pk.results.push(pk.firstTry);
+        await Cue.good();
         await Sound.play([wordItem(w)], b);
         if (pk.w !== w || current !== 'pick') return;
         await wait(CALM);
@@ -2528,8 +2580,9 @@ function nextMeaning(first) {
     b.onclick = async () => {
       if (mn.locked || b.classList.contains('no')) return;
       if (o === w) {
-        mn.locked = true; b.classList.add('right'); await Cue.good();
+        mn.locked = true; b.classList.add('right');
         record(meanKey(w), w.w, mn.firstTry); mn.results.push(mn.firstTry);
+        await Cue.good();
         await Sound.play([wordItem(w)], b);
         if (mn.w !== w || current !== 'meaning') return;
         await wait(CALM);
@@ -2661,8 +2714,8 @@ function nextMiss(first) {
       if (o === target) {
         ms.locked = true; b.classList.remove('hint'); b.classList.add('right');
         blank.textContent = gr; blank.classList.add('done');
-        await Cue.good();
         record(o.item.key, o.disp, ms.firstTry); ms.results.push(ms.firstTry);
+        await Cue.good();
         await Sound.play([wordItem(w)], box);
         if (ms.w !== w || current !== 'miss') return;
         await wait(CALM);
@@ -2709,9 +2762,9 @@ function nextGap(first) {
       if (o === x.a) {
         gp.locked = true; b.classList.add('right');
         slot.textContent = face(o); slot.classList.add('filled');
-        await Cue.good();
         if (gp.v === 'plain') record(bareGapKey(x), male(x.full), gp.firstTry); else record(gapKey(x), x.full, gp.firstTry);
         gp.results.push(gp.firstTry);
+        await Cue.good();
         box.classList.add('joined');
         $('#gpNext').classList.remove('hidden');
         Sound.play([sentItem({ s: x.full })], box);
@@ -2764,9 +2817,9 @@ function nextForm(first) {
       if (o === p.a) {
         fm.locked = true; b.classList.add('right');
         slot.textContent = o; slot.classList.add('filled');
-        await Cue.good();
         record(formKey(x), full, fm.firstTry);
         fm.results.push(fm.firstTry);
+        await Cue.good();
         box.classList.add('joined');
         $('#fmNext').classList.remove('hidden');
         Sound.play([sentItem({ s: full })], box);
@@ -2804,8 +2857,9 @@ function nextHeshe(first) {
     b.onclick = async () => {
       if (hs.locked || b.classList.contains('no')) return;
       if (i === x.who) {
-        hs.locked = true; b.classList.add('right'); await Cue.good();
+        hs.locked = true; b.classList.add('right');
         record('hs-' + plain(x.s), x.s, hs.firstTry); hs.results.push(hs.firstTry);
+        await Cue.good();
         text.textContent = WHO[i][0] + ' ' + x.s + ' ' + x.e; text.classList.remove('hidden');
         $('#hsNext').classList.remove('hidden');
         Sound.play([item], play);
@@ -2881,10 +2935,11 @@ function storyQuestion(s, box, n = 0) {
     b.onclick = async () => {
       if (sy.stage !== 'q' || sy.s !== s || b.classList.contains('no')) return;
       if (o === Q.a) {
-        sy.stage = 'done'; b.classList.add('right'); await Cue.good();
+        sy.stage = 'done'; b.classList.add('right');
         if (isLong(sy.v)) record(enrKey(s, n), Q.q, sy.firstTry);
         else if (sy.v === 'plain') record(bareStoryKey(s), male(Q.q), sy.firstTry); else record(storyKey(s), Q.q, sy.firstTry);
         sy.results.push(sy.firstTry);
+        await Cue.good();
         if (sy.s !== s) return;
         if (n + 1 < storyQs(s).length) storyQuestion(s, box, n + 1);
         else $('#syNext').classList.remove('hidden');
@@ -3771,7 +3826,7 @@ function renderRecList() {
     row.appendChild(rec); row.appendChild(play);
     if (Rec.known.has(it.key)) {
       const del = el('button', 'mini', '✕'); del.title = 'מחיקה';
-      del.onclick = async () => { await Rec.del(it.key); renderRecList(); };
+      del.onclick = async () => { try { await Rec.del(it.key); } catch (e) { $('#recMsg').textContent = STORE_ERR; } renderRecList(); };
       row.appendChild(del);
     }
     list.appendChild(row);
@@ -3791,11 +3846,22 @@ function renderRecSummary() {
 /* ---------- microphone: records PCM, cuts the silence around the sound, evens the loudness, saves WAV ---------- */
 const concatF = fr => { const n = fr.reduce((a, f) => a + f.length, 0), o = new Float32Array(n); let p = 0; fr.forEach(f => { o.set(f, p); p += f.length; }); return o; };
 const Mic = {
-  stream: null, ctx: null, proc: null, src: null, frames: null, onFrame: null, pending: null,
-  async open() {
-    if (this.stream) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  stream: null, ctx: null, proc: null, src: null, frames: null, onFrame: null, pending: null, opening: null, gen: 0,
+  // one request at a time; a stream that arrives after close() (the parent left while asked for permission) is released at once
+  open() {
+    if (this.stream) return Promise.resolve();
+    if (this.opening) return this.opening;
+    const gen = this.gen;
+    return this.opening = (async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
+        const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        if (gen !== this.gen) { s.getTracks().forEach(t => t.stop()); throw new Error('closed'); }
+        this.stream = s; this.setup();
+      } finally { this.opening = null; }
+    })();
+  },
+  setup() {
     this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     this.src = this.ctx.createMediaStreamSource(this.stream);
     this.proc = this.ctx.createScriptProcessor(2048, 1, 1);
@@ -3807,7 +3873,7 @@ const Mic = {
     this.src.connect(this.proc); this.proc.connect(this.ctx.destination);
   },
   close() {
-    this.cancel();
+    this.gen++; this.cancel();
     if (this.stream) this.stream.getTracks().forEach(t => t.stop());
     if (this.ctx) this.ctx.close().catch(() => {});
     this.stream = this.ctx = this.proc = this.src = null;
@@ -3815,8 +3881,9 @@ const Mic = {
   cancel() { const p = this.pending; this.pending = null; this.frames = null; this.onFrame = null; if (p) p(null); },
   // resolves after a sound was said and followed by ~0.7s of quiet; null if nothing was said
   async listen(onLevel) {
-    await this.open();
+    try { await this.open(); } catch (e) { if (e.message === 'closed') return null; throw e; }
     if (this.ctx.state === 'suspended') await this.ctx.resume();
+    if (!this.ctx) return null;
     this.cancel();
     return new Promise(res => {
       this.pending = res; this.frames = [];
@@ -3857,6 +3924,8 @@ function processClip({ pcm, rate, th }) {
   for (let i = 0; i < len; i++) { const s = Math.max(-1, Math.min(1, y[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
   return new Blob([buf], { type: 'audio/wav' });
 }
+function showStorageWarning() { const w = $('#storageWarn'); if (w) w.style.display = ''; }
+const STORE_ERR = 'ההקלטה לא נשמרה: אין מקום במכשיר, או שהדפדפן חוסם שמירה (למשל בגלישה בסתר).';
 const micError = () => location.protocol === 'file:'
   ? 'אין גישה למיקרופון. אשרו הרשאת מיקרופון, או פתחו את האפליקציה מכתובת https.'
   : 'אין גישה למיקרופון. יש לאשר הרשאת מיקרופון לדפדפן.';
@@ -3871,7 +3940,7 @@ async function recordOne(it, btn) {
     const r = await Mic.listen((lvl, ready) => { if (ready && recBusy === btn) msg.textContent = '🎙️ אמרו עכשיו: ' + it.label; });
     if (r) { await Rec.put(it.key, processClip(r)); msg.textContent = 'נשמר ✓'; Sound.play([it]); }
     else if (recBusy === btn) msg.textContent = 'לא נשמע קול. נסו שוב, קרוב יותר למיקרופון.';
-  } catch (e) { msg.textContent = micError(); }
+  } catch (e) { msg.textContent = e.message === 'store' ? STORE_ERR : micError(); }
   if (recBusy === btn) recBusy = null;
   renderRecList(); renderRecSummary();
 }
@@ -3903,7 +3972,8 @@ async function wizStep() {
   wzMeter(0);
   if (wiz !== w || run !== w.run) return;
   if (!r) { w.paused = true; $('#wzPause').textContent = '▶ המשך'; wzStatus('לא נשמע קול. ↺ כדי לנסות שוב.'); return; }
-  await Rec.put(it.key, processClip(r));
+  try { await Rec.put(it.key, processClip(r)); }
+  catch (e) { if (wiz === w && run === w.run) { w.paused = true; $('#wzPause').textContent = '▶ המשך'; wzStatus(STORE_ERR); } return; }
   if (wiz !== w || run !== w.run) return;
   wzStatus('נשמר ✓  (↺ אם לא יצא טוב)');
   await Sound.play([it]);
@@ -4025,12 +4095,22 @@ $('#recExport').onclick = async () => {
 };
 $('#recImport').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  // the whole file is checked and decoded first, then saved in one go: a bad file changes nothing
+  let entries;
   try {
-    const p = JSON.parse(await f.text()); let n = 0;
-    for (const [k, d] of Object.entries(p.items || {})) { await Rec.put(k, dataToBlob(d)); n++; }
-    ENTER.parent();
-    $('#recMsg').textContent = `יובאו ${n} הקלטות.`;
-  } catch (err) { $('#recMsg').textContent = 'הקובץ לא תקין.'; }
+    if (f.size > 200e6) throw new Error('size');
+    const p = JSON.parse(await f.text());
+    if (!p || p.app !== 'shalom-le-ivrit' || !p.items || typeof p.items !== 'object') throw new Error('format');
+    entries = Object.entries(p.items).map(([k, d]) => {
+      if (!k || typeof d !== 'string' || !/^data:[^,]*;base64,/.test(d)) throw new Error('item');
+      return [k, dataToBlob(d)];
+    });
+    if (!entries.length) throw new Error('empty');
+  } catch (err) { $('#recMsg').textContent = 'הקובץ לא תקין. שום הקלטה לא שונתה.'; return; }
+  try { await Rec.putMany(entries); }
+  catch (err) { $('#recMsg').textContent = 'לא היה מקום לשמור את ההקלטות במכשיר. שום הקלטה לא שונתה.'; return; }
+  ENTER.parent();
+  $('#recMsg').textContent = `יובאו ${entries.length} הקלטות.`;
 };
 $('#resetStats').onclick = () => {
   myStats = {}; otherStats = {}; statsSince = Date.now(); statsLog = []; saveStats(); ENTER.parent();
@@ -4055,8 +4135,8 @@ async function resetApp(what) {
     }
   }
   saveSettings();
-  // send it to the other devices before starting again (a sync already running read the old state, so sync twice)
-  try { await Cloud.sync(); await Cloud.sync(); } catch (e) {}
+  // send it to the other devices before starting again; if that fails it is kept here and sent at the next sync
+  try { await Cloud.flush(); } catch (e) {}
   location.reload();
 }
 $$('#resetBox [data-reset]').forEach(b => b.onclick = () => resetApp(b.dataset.reset));
@@ -4151,11 +4231,25 @@ const Cloud = (() => {
       const r = await read(f) || {};
       const d = r.device || f.name.slice(6, -5);
       if (d === device) continue;
-      srcs[d] = { settings: r.settings || {}, kt: r.settingsKT || {}, resetAt: r.resetAt || 0, since: r.since || 0, stats: r.stats || {} };
+      srcs[d] = { settings: r.settings || {}, kt: r.settingsKT || {}, lkt: r.settingsLKT || null, resetAt: r.resetAt || 0, since: r.since || 0, stats: r.stats || {} };
     }
     let changed = false;
-    // settings: for each setting, the most recent change on any device wins
-    SYNC_KEYS.forEach(k => {
+    // sound approvals: for each entry, the most recent change on any device wins
+    // (a device on an older version has one time for the whole object: it counts for each of its entries)
+    LEAF_KEYS.forEach(k => {
+      const kt = leafKT[k] || (leafKT[k] = {}), cur = leaves(settings[k]); let ch = false, top = settingsKT[k] || 0;
+      Object.values(srcs).forEach(x => {
+        if (!(k in x.settings)) return;
+        const rv = leaves(x.settings[k]), rkt = x.lkt && x.lkt[k] || Object.fromEntries(Object.keys(rv).map(p => [p, x.kt[k] || 0]));
+        for (const p in rkt) if (rkt[p] > (kt[p] || 0)) { kt[p] = rkt[p]; ch = true; if (p in rv) cur[p] = rv[p]; else delete cur[p]; }
+        top = Math.max(top, x.kt[k] || 0);
+      });
+      if (!ch) return;
+      settings[k] = unleaves(cur); leafSnap[k] = leaves(settings[k]); keySnap[k] = JSON.stringify(settings[k]); settingsKT[k] = top;
+      lsSet('shalom-settings-lkt', leafKT); changed = true;
+    });
+    // other settings: for each setting, the most recent change on any device wins
+    SYNC_KEYS.filter(k => !LEAF_KEYS.includes(k)).forEach(k => {
       let best = settingsKT[k] || 0, val, found = false;
       Object.values(srcs).forEach(x => { if (k in x.settings && (x.kt[k] || 0) > best) { best = x.kt[k]; val = x.settings[k]; found = true; } });
       if (found) { settings[k] = val; settingsKT[k] = best; keySnap[k] = JSON.stringify(val); changed = true; }
@@ -4170,7 +4264,7 @@ const Cloud = (() => {
     lsSet('shalom-stats', myStats); lsSet('shalom-stats-others', otherStats); lsSet('shalom-stats-since', statsSince); lsSet('shalom-stats-log', statsLog); combineStats();
     const out = {
       app: 'shalom-le-ivrit', v: 2, device, t: Date.now(), resetAt, since: statsSince,
-      settings: Object.fromEntries(SYNC_KEYS.map(k => [k, settings[k]])), settingsKT,
+      settings: Object.fromEntries(SYNC_KEYS.map(k => [k, settings[k]])), settingsKT, settingsLKT: leafKT,
       stats: myStats
     };
     const own = files.find(x => x.name === MINE);
@@ -4232,6 +4326,8 @@ const Cloud = (() => {
     })();
     return busy;
   }
+  // a sync that starts after every running one has finished, so it sends the state as it is now
+  async function flush() { while (busy) await busy; await sync(); return !msg; }
   function say(t) { msg = t; ui(); }
   function ui() {
     const pill = $('#cloudBtn');
@@ -4260,7 +4356,7 @@ const Cloud = (() => {
       if (document.hidden ? timer : Date.now() - (acct.last || 0) > 60000) sync();
     });
   }
-  return { start, ui, sync, preload: () => { if (GOOGLE_CLIENT_ID) loadGis().then(initClient).catch(() => {}); } };
+  return { start, ui, sync, flush, preload: () => { if (GOOGLE_CLIENT_ID) loadGis().then(initClient).catch(() => {}); } };
 })();
 Cloud.start();
 

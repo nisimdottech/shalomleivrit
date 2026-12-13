@@ -58,7 +58,7 @@ const chip = (w, box, id) => tap(w, `#${box} button[data-id="${id}"]`);
   ok(/הוֹרִים/.test(E("document.querySelector('#parentBtn').textContent")), 'kids keep the parents button');
   E("document.querySelector('#parentBtn').dispatchEvent(new MouseEvent('pointerdown', {bubbles:true, cancelable:true}))");
   ok(E('current') !== 'parent', 'kids: a tap does not open settings');
-  await sleep(1500);
+  await sleep(2100);
   ok(E('current') === 'parent', 'kids: the hold still opens settings');
 
   // 3. child from France: language track, kids look; letters fail -> level 1, vocabulary still tested

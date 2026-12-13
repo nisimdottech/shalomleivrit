@@ -111,6 +111,18 @@ const check = (label, ok, info = '') => { (ok ? pass++ : fail++); console.log((o
   check('5a new device gets the family settings', D.E('settings.font') === 'print' && D.E('settings.len') === 12 && D.E('settings.readLen') === 7);
   check('5b new device\'s defaults do not overwrite others', A.E('settings.font') === 'print' && A.E('settings.len') === 12);
   check('5c new device sees post-reset stats only', D.E('stats["w-after"] && stats["w-after"].n') === 2 && !D.E('stats["w-before"]'));
+  // 6. two devices approve different sounds while apart: both approvals are kept, and a removal reaches the other
+  A.E("settings.sylFix['pack:v'] = Object.assign({}, settings.sylFix['pack:v'], { 'syl-a': 1 }); saveSettings()"); await sleep(5);
+  C.E("(settings.sylFix['pack:v'] = settings.sylFix['pack:v'] || {})['syl-b'] = 2; settings.say['k1'] = 'x'; saveSettings()");
+  await A.sync(); await C.sync(); await A.sync();
+  const fixes = X => X.E("JSON.stringify([settings.sylFix['pack:v'], settings.say])");
+  check('6a A keeps both devices\' approvals', A.E("settings.sylFix['pack:v']['syl-a']") === 1 && A.E("settings.sylFix['pack:v']['syl-b']") === 2 && A.E('settings.say.k1') === 'x', fixes(A));
+  check('6b C keeps both devices\' approvals', C.E("settings.sylFix['pack:v']['syl-a']") === 1 && C.E("settings.sylFix['pack:v']['syl-b']") === 2, fixes(C));
+  C.E("delete settings.sylFix['pack:v']['syl-a']; saveSettings()"); await sleep(5);
+  A.E("settings.say['k2'] = 'y'; saveSettings()");
+  await C.sync(); await A.sync(); await C.sync();
+  check('6c a removal reaches the other device', A.E("'syl-a' in settings.sylFix['pack:v']") === false && A.E("settings.sylFix['pack:v']['syl-b']") === 2, fixes(A));
+  check('6d a change made meanwhile on the other device is kept', C.E('settings.say.k2') === 'y' && A.E('settings.say.k2') === 'y' && C.E("'syl-a' in settings.sylFix['pack:v']") === false, fixes(C));
   console.log(`${pass} passed, ${fail} failed; page errors: ${errors.length ? errors.slice(0, 5).join(' | ') : 'none'}`);
-  process.exit(0);
+  process.exit(fail || errors.length ? 1 : 0);
 })().catch(e => { console.log('TEST ERROR', e.stack); process.exit(1); });

@@ -63,7 +63,7 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   ok(!w.document.querySelector('#end .en'), 'end screen Hebrew only');
   E("go('home'); settings.guided = false; ENTER.home()");
   ok(w.document.querySelectorAll('#freeMenu .lvl').length === 10, 'free path: all ten levels listed');
-  ok(!w.document.querySelector('#freeMenu .lvl:last-child .act') && /מִבְחַן הַסִּיּוּם/.test(w.document.querySelector('#freeMenu .part:last-child .lvl').textContent), 'free path: enrichment closed until the final test');
+  ok(!w.document.querySelector('#freeMenu .part:last-child .lvl .act') && /מִבְחַן הַסִּיּוּם/.test(w.document.querySelector('#freeMenu .part:last-child .lvl').textContent), 'free path: enrichment closed until the final test');
   ok(!w.document.querySelector('#freeMenu .lvl.now .lessonBtn'), 'free path: start buttons live on the dashboard only');
   ok(w.document.querySelectorAll('.lessonBtn').length === 1, 'one Continue button');
   ok(!w.document.querySelector('#freeMenu .partHead .en') && !w.document.querySelector('#freeMenu .lvlName .en'), 'part and level names not translated');
