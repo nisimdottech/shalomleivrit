@@ -39,12 +39,12 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   ok(E('document.documentElement.dataset.look') === 'adult', 'adult look attribute');
   const dash = w.document.querySelector('.dash');
   ok(!!dash, 'dashboard shown');
-  ok(/שָׁלָב 4 \/ 9/.test(dash.textContent), 'dashboard shows level 4 of 9: ' + dash.querySelector('.dashName small').textContent);
+  ok(/שָׁלָב 4 \/ 10/.test(dash.textContent), 'dashboard shows level 4 of 10: ' + dash.querySelector('.dashName small').textContent);
   ok(dash.querySelectorAll('.skill').length === 8, 'eight skill rows on the language track');
   ok(dash.querySelector('.skill.low') && /50%/.test(dash.textContent) && /–/.test(dash.textContent), 'weak skill marked, untested shown as dash');
   ok(/Continue/.test(E("document.querySelector('#dashGo').textContent")) && /מַמְשִׁיכִים/.test(E("document.querySelector('#dashGo').textContent")), 'Continue button: Hebrew with English help');
   ok(!/Short words|Letters with/.test(E("document.querySelector('#freeMenu').textContent").replace(/[^]*?(תִּרְגּוּל)/, '')), 'level and activity names not translated');
-  ok(w.document.querySelectorAll('#freeMenu .lvl').length === 9 && w.document.querySelectorAll('#freeMenu .lvl.dim').length === 8, 'guided adult: all nine levels listed, only the current one not greyed');
+  ok(w.document.querySelectorAll('#freeMenu .lvl').length === 10 && w.document.querySelectorAll('#freeMenu .lvl.dim').length === 9, 'guided adult: all ten levels listed, only the current one not greyed');
   ok(!w.document.querySelector('#freeMenu .lvl.dim .act, #freeMenu .lvl.dim button'), 'guided adult: greyed levels have nothing to tap');
   const acts = [...w.document.querySelectorAll('#freeMenu .act')];
   ok(acts.length === 6, 'practice shows the 5 activities of level 4 plus the picture-meaning one, got ' + acts.length);
@@ -62,7 +62,8 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   E("lesson = null; endRound([true,false])");
   ok(!w.document.querySelector('#end .en'), 'end screen Hebrew only');
   E("go('home'); settings.guided = false; ENTER.home()");
-  ok(w.document.querySelectorAll('#freeMenu .lvl').length === 9, 'free path: all nine levels listed');
+  ok(w.document.querySelectorAll('#freeMenu .lvl').length === 10, 'free path: all ten levels listed');
+  ok(!w.document.querySelector('#freeMenu .lvl:last-child .act') && /מִבְחַן הַסִּיּוּם/.test(w.document.querySelector('#freeMenu .part:last-child .lvl').textContent), 'free path: enrichment closed until the final test');
   ok(!w.document.querySelector('#freeMenu .lvl.now .lessonBtn'), 'free path: start buttons live on the dashboard only');
   ok(w.document.querySelectorAll('.lessonBtn').length === 1, 'one Continue button');
   ok(!w.document.querySelector('#freeMenu .partHead .en') && !w.document.querySelector('#freeMenu .lvlName .en'), 'part and level names not translated');

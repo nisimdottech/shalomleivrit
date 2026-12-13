@@ -592,6 +592,19 @@
   </div>
 </section>
 
+<!-- ============ READ IT AGAIN (stage 10) ============ -->
+<section id="reread" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title" id="agCount"></div></div>
+  <button class="guide" id="agGuide"></button>
+  <div class="stage">
+    <div class="story done" id="agText"></div>
+    <div class="endBtns">
+      <button class="softBtn" id="agListen">🔊 מַקְשִׁיבִים</button>
+      <button class="softBtn main" id="agDone">✓ קָרָאנוּ בְּקוֹל</button>
+    </div>
+  </div>
+</section>
+
 <!-- ============ WHERE DO WE START ============ -->
 <section id="start" class="screen">
   <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title">מֵאֵיפֹה מַתְחִילִים?</div></div>
@@ -740,7 +753,7 @@
       <h3>השלב עכשיו</h3>
       <div class="chips" id="pLevel"></div>
       <p class="note" id="pLevelNote"></p>
-      <p class="note">קובע מה ירוץ ב"מתחילים". הפס הירוק = כמה מהשלב כבר נקרא טוב. "בדיקת שלב" (75% נכון בניסיון ראשון) מעלה שלב לבד. שלבים 1–3: מתחילים, 4–5: קוראים מילים, 6–8: מעמיקים (משפט חסר, סיפורים). "מאיפה מתחילים?" בדף הבית כולל בדיקה קצרה שמוצאת את השלב.</p>
+      <p class="note">קובע מה ירוץ ב"מתחילים". הפס הירוק = כמה מהשלב כבר נקרא טוב. "בדיקת שלב" (75% נכון בניסיון ראשון) מעלה שלב לבד. שלבים 1–3: מתחילים, 4–5: קוראים מילים, 6–9: מעמיקים (משפט חסר, סיפורים, בלי ניקוד). שלב 10, העשרה, נפתח אחרי מבחן הסיום, או כשבוחרים בו כאן. "מאיפה מתחילים?" בדף הבית כולל בדיקה קצרה שמוצאת את השלב.</p>
 
       <h3>מה כדאי לחזק</h3>
       <div class="card" id="pWeak"></div>
@@ -979,7 +992,10 @@ const INS = {
   heshe: 'מַקְשִׁיבִים, וּבוֹחֲרִים: עַל מִי מְדַבְּרִים?',
   talk: 'שִׂיחָה קְצָרָה: מַקְשִׁיבִים לְכָל שׁוּרָה, וְעוֹנִים עַל הַשְּׁאֵלָה',
   finalPass: 'עָבַרְנוּ אֶת מִבְחַן הַסִּיּוּם! כָּל הַכָּבוֹד',
-  finalMore: 'כִּמְעַט! עוֹד קְצָת תִּרְגּוּל, וְנִבְחָן שׁוּב'
+  finalMore: 'כִּמְעַט! עוֹד קְצָת תִּרְגּוּל, וְנִבְחָן שׁוּב',
+  partD: 'הַעֲשָׁרָה: לְמִי שֶׁסִּיֵּם אֶת הַדֶּרֶךְ, וְרוֹצֶה לִקְרֹא עוֹד',
+  longStory: 'קוֹרְאִים אֶת הַסִּפּוּר שׁוּרָה אַחֲרֵי שׁוּרָה, וְעוֹנִים עַל הַשְּׁאֵלוֹת',
+  reread: 'קֹדֶם מַקְשִׁיבִים לַסִּפּוּר. אַחַר כָּךְ קוֹרְאִים אוֹתוֹ בְּקוֹל'
 };
 const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
@@ -987,7 +1003,7 @@ const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen:
   storyQ: 'שאלה על הסיפור', start: 'מאיפה מתחילים', partA: 'חלק א', partB: 'חלק ב', partC: 'חלק ג', testPass: 'עברנו בדיקה',
   testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה', retestDone: 'סוף בדיקה חוזרת',
   find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה', heshe: 'הוא או היא', talk: 'שיחה קצרה',
-  finalPass: 'עברנו מבחן סיום', finalMore: 'מבחן סיום: עוד תרגול' };
+  finalPass: 'עברנו מבחן סיום', finalMore: 'מבחן סיום: עוד תרגול', partD: 'חלק ד', longStory: 'סיפור ארוך', reread: 'קוראים שוב' };
 
 
 
@@ -1313,13 +1329,13 @@ const STR = {
   'מִשְׁפְּטֵי "אֲנִי" בַּתִּרְגּוּל יִהְיוּ בַּצּוּרָה הַזֹּאת.': { en: '"I" sentences in practice use this form.', fr: 'Les phrases avec « je » utilisent cette forme.',
     es: 'Las frases con "yo" usan esta forma.', ru: 'Фразы с «я» в упражнениях будут в этой форме.', ar: 'جمل «أنا» في التمارين تكون بهذه الصيغة.' },
   'השלב עכשיו': { en: 'Current level', fr: 'Niveau actuel', es: 'Nivel actual', ru: 'Текущий уровень', ar: 'المستوى الحالي' },
-  'קובע מה ירוץ ב"מתחילים". הפס הירוק = כמה מהשלב כבר נקרא טוב. "בדיקת שלב" (75% נכון בניסיון ראשון) מעלה שלב לבד. שלבים 1–3: מתחילים, 4–5: קוראים מילים, 6–8: מעמיקים (משפט חסר, סיפורים). "מאיפה מתחילים?" בדף הבית כולל בדיקה קצרה שמוצאת את השלב.': {
-    ha: 'קוֹבֵעַ מָה יִהְיֶה בַּשִּׁעוּר. הַפַּס הַיָּרֹק: כַּמָּה מֵהַשָּׁלָב כְּבָר טוֹב. 75% נָכוֹן בַּמִּבְחָן מַעֲלֶה שָׁלָב.',
-    en: 'Sets what the lesson covers. The green bar shows how much of the level is already good. 75% right on the level test moves you up a level.',
-    fr: 'Détermine le contenu de la leçon. La barre verte montre la part du niveau déjà acquise. 75 % de bonnes réponses au test de niveau font monter d’un niveau.',
-    es: 'Define qué cubre la lección. La barra verde muestra cuánto del nivel ya va bien. Con 75 % de aciertos en la prueba de nivel subes de nivel.',
-    ru: 'Определяет, что будет в уроке. Зелёная полоса показывает, какая часть уровня уже освоена. 75% верных ответов в тесте уровня поднимают на следующий уровень.',
-    ar: 'يحدّد محتوى الدرس. يُظهر الشريط الأخضر ما أتقنته من المستوى. 75٪ إجابات صحيحة في اختبار المستوى تنقلك إلى المستوى التالي.' },
+  'קובע מה ירוץ ב"מתחילים". הפס הירוק = כמה מהשלב כבר נקרא טוב. "בדיקת שלב" (75% נכון בניסיון ראשון) מעלה שלב לבד. שלבים 1–3: מתחילים, 4–5: קוראים מילים, 6–9: מעמיקים (משפט חסר, סיפורים, בלי ניקוד). שלב 10, העשרה, נפתח אחרי מבחן הסיום, או כשבוחרים בו כאן. "מאיפה מתחילים?" בדף הבית כולל בדיקה קצרה שמוצאת את השלב.': {
+    ha: 'קוֹבֵעַ מָה יִהְיֶה בַּשִּׁעוּר. הַפַּס הַיָּרֹק: כַּמָּה מֵהַשָּׁלָב כְּבָר טוֹב. 75% נָכוֹן בַּמִּבְחָן מַעֲלֶה שָׁלָב. שָׁלָב 10, הַעֲשָׁרָה, נִפְתָּח אַחֲרֵי מִבְחַן הַסִּיּוּם, אוֹ כְּשֶׁבּוֹחֲרִים בּוֹ כָּאן.',
+    en: 'Sets what the lesson covers. The green bar shows how much of the level is already good. 75% right on the level test moves you up a level. Level 10, enrichment, opens after the final test, or when you choose it here.',
+    fr: 'Détermine le contenu de la leçon. La barre verte montre la part du niveau déjà acquise. 75 % de bonnes réponses au test de niveau font monter d’un niveau. Le niveau 10, l’enrichissement, s’ouvre après le test final, ou si vous le choisissez ici.',
+    es: 'Define qué cubre la lección. La barra verde muestra cuánto del nivel ya va bien. Con 75 % de aciertos en la prueba de nivel subes de nivel. El nivel 10, enriquecimiento, se abre tras la prueba final o si lo eliges aquí.',
+    ru: 'Определяет, что будет в уроке. Зелёная полоса показывает, какая часть уровня уже освоена. 75% верных ответов в тесте уровня поднимают на следующий уровень. Уровень 10, обогащение, открывается после итогового теста или если выбрать его здесь.',
+    ar: 'يحدّد محتوى الدرس. يُظهر الشريط الأخضر ما أتقنته من المستوى. 75٪ إجابات صحيحة في اختبار المستوى تنقلك إلى المستوى التالي. المستوى 10، الإثراء، يُفتح بعد الاختبار النهائي، أو عند اختياره هنا.' },
   'מה כדאי לחזק': { en: 'What to work on', fr: 'À renforcer', es: 'Qué reforzar', ru: 'Что подтянуть', ar: 'ما يجب تقويته' },
   'מפת הברות': { en: 'Syllable map', fr: 'Carte des syllabes', es: 'Mapa de sílabas', ru: 'Карта слогов', ar: 'خريطة المقاطع' },
   'ירוק = זוהה נכון · צהוב = בדרך · כתום = עדיין קשה · לבן = עוד לא תורגל': { en: 'Green = right · yellow = getting there · orange = still hard · white = not practised yet',
@@ -1531,7 +1547,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked', 'enrich'];
 // every synced setting carries the time it was last changed, so two devices that change different settings both keep their change
 // (older versions kept one time for all settings: it becomes the starting time of each one)
 let settingsKT = lsGet('shalom-settings-kt', null);
@@ -1833,7 +1849,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Sound
 /* ================= NAVIGATION ================= */
 let current = 'home', lastRound = null, lastV = null, roundN = null, roundV = null, lesson = null;
 const ENTER = {};
-const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss', 'meaning', 'form', 'heshe'];
+const PRACTICE = ['sound', 'listen', 'rows', 'read', 'build', 'sentence', 'pick', 'gap', 'story', 'find', 'miss', 'meaning', 'form', 'heshe', 'reread'];
 const takeN = d => { const n = roundN || d; roundN = null; return n; };
 // variant of an activity: 'name'/'syl' for listening, 'easy'/'long' for words
 const takeV = d => { const v = roundV || d; roundV = null; return v; };
@@ -2814,21 +2830,29 @@ function syGuide(text, item) { const g = $('#syGuide'); g.textContent = text; g.
 // variant 'plain': lines and question without nikud (full spelling); the recordings stay the same
 const bareStoryKey = s => 'km-' + storyKey(s);
 ENTER.story = () => { sy = { q: 0, total: takeN(2), results: [], recent: [], v: takeV(null) }; nextStory(true); };
-const storyFace = t => sy.v === 'plain' ? male(t) : t;
+// stage 10's longer stories: 'long' with nikud, 'part' with nikud only where the plain spelling is unclear, 'longplain' without
+const LONG_V = ['long', 'part', 'longplain'];
+const isLong = v => LONG_V.includes(v);
+// the partial-nikud version of each line: marked words keep their nikud, the rest in full spelling
+LONG_STORIES.forEach(s => { s.part = s.raw.map(t => t.split(' ').map(w => w.startsWith('^') ? w.slice(1) : male(w)).join(' ')); });
+const storyFace = (t, s, i) => sy.v === 'plain' || sy.v === 'longplain' ? male(t) : sy.v === 'part' && s && i != null ? s.part[i] : t;
+// a story's questions: the short stories have one
+const storyQs = s => s.qs || [{ q: s.q, a: s.a, o: s.o }];
+const enrKey = (s, i) => `enr-${s.id}-${i}`;
 // the stories of the learner's look; variant 'talk': the short conversations only
-const storyPool = (v = sy.v) => STORIES.filter(s => (!s.k || s.k === look()) && (v !== 'talk' || s.talk));
+const storyPool = (v = sy.v) => isLong(v) ? LONG_STORIES : STORIES.filter(s => (!s.k || s.k === look()) && (v !== 'talk' || s.talk));
 function nextStory(first) {
   if (sy.q >= sy.total) return finish(sy.results);
   dots($('#syDots'), sy.total, sy.q);
   const pool = storyPool();
   let avail = pool.filter(s => !sy.recent.includes(s) && !recentStories.includes(s)); if (!avail.length) avail = pool.filter(s => !sy.recent.includes(s));
   const s = rnd(avail.length ? avail : pool); sy.recent.push(s); sy.s = s; sy.firstTry = true; sy.stage = 'lines';
-  recentStories.push(s); if (recentStories.length > STORIES.length / 2) recentStories.shift();
-  const ik = s.talk ? 'talk' : 'story', g = syGuide(INS[ik], insItem(ik));
+  recentStories.push(s); if (recentStories.length > Math.max(pool.length, STORIES.length) / 2) recentStories.shift();
+  const ik = s.talk ? 'talk' : isLong(sy.v) ? 'longStory' : 'story', g = syGuide(INS[ik], insItem(ik));
   const box = $('#syText'); box.className = 'story' + (s.talk ? ' talk' : ''); box.innerHTML = '';
   $('#syPics').innerHTML = ''; $('#syNext').classList.add('hidden');
   const lines = s.lines.map((t, i) => {
-    const b = el('button', 'sline' + (i === 0 ? ' cur' : ''), ''); b.textContent = storyFace(t);
+    const b = el('button', 'sline' + (i === 0 ? ' cur' : ''), ''); b.textContent = storyFace(t, s, i);
     b.onclick = async () => {
       // replaying is always fine; the next line opens once this one was heard
       b.classList.add('read'); b.classList.remove('cur');
@@ -2844,21 +2868,26 @@ function nextStory(first) {
   });
   if (first) Sound.play([insItem(ik)], g);
 }
-function storyQuestion(s, box) {
-  sy.stage = 'q';
+// the questions one after another (a longer story has a few); each is answered with a picture
+function storyQuestion(s, box, n = 0) {
+  sy.stage = 'q'; sy.firstTry = true;
   box.classList.add('done');
-  const qi = questionItem(s.q);
-  syGuide(storyFace(s.q), qi);
+  const Q = storyQs(s)[n], qi = questionItem(Q.q);
+  // in the partial-nikud version the questions keep their nikud
+  syGuide(sy.v === 'part' ? Q.q : storyFace(Q.q), qi);
   const pics = $('#syPics'); pics.innerHTML = '';
-  shuffle([s.a, ...s.o]).forEach(o => {
+  shuffle([Q.a, ...Q.o]).forEach(o => {
     const b = el('button', 'opt pic', o);
     b.onclick = async () => {
-      if (sy.stage !== 'q' || b.classList.contains('no')) return;
-      if (o === s.a) {
+      if (sy.stage !== 'q' || sy.s !== s || b.classList.contains('no')) return;
+      if (o === Q.a) {
         sy.stage = 'done'; b.classList.add('right'); await Cue.good();
-        if (sy.v === 'plain') record(bareStoryKey(s), male(s.q), sy.firstTry); else record(storyKey(s), s.q, sy.firstTry);
+        if (isLong(sy.v)) record(enrKey(s, n), Q.q, sy.firstTry);
+        else if (sy.v === 'plain') record(bareStoryKey(s), male(Q.q), sy.firstTry); else record(storyKey(s), Q.q, sy.firstTry);
         sy.results.push(sy.firstTry);
-        $('#syNext').classList.remove('hidden');
+        if (sy.s !== s) return;
+        if (n + 1 < storyQs(s).length) storyQuestion(s, box, n + 1);
+        else $('#syNext').classList.remove('hidden');
       } else {
         sy.firstTry = false; b.classList.add('no'); await Cue.bad();
         Sound.play([qi], $('#syGuide'));
@@ -2869,6 +2898,53 @@ function storyQuestion(s, box) {
   Sound.play([qi], $('#syGuide'));
 }
 $('#syNext').onclick = () => { sy.q++; nextStory(); };
+
+/* ================= READ IT AGAIN (stage 10): the same story aloud on three different days, for fluency ================= */
+// settings.enrich: again = the story being read again and the days it was read; done = the stories read on three days
+const AGAIN_DAYS = 3;
+const enrich = () => settings.enrich || (settings.enrich = { again: null, done: [] });
+function againStory() {
+  const e = enrich();
+  if (e.again && !e.done.includes(e.again.id)) { const s = LONG_STORIES.find(x => x.id === e.again.id); if (s) return s; }
+  // every story read three times: start the round again
+  if (LONG_STORIES.every(x => e.done.includes(x.id))) e.done = [];
+  const s = LONG_STORIES.find(x => !e.done.includes(x.id));
+  e.again = { id: s.id, days: [] };
+  return s;
+}
+let ag = {};
+ENTER.reread = () => { ag = { q: 0, total: takeN(1), results: [] }; takeV(null); nextAgain(true); };
+function nextAgain(first) {
+  if (ag.q >= ag.total) return finish(ag.results);
+  const s = againStory(), e = enrich(), today = dayNo();
+  ag.s = s;
+  const g = $('#agGuide'); g.textContent = INS.reread; g.onclick = () => Sound.play([insItem('reread')], g);
+  // for the grown-up beside the child: which reading of this story it is
+  const nth = e.again.days.length + (e.again.days.includes(today) ? 0 : 1);
+  $('#agCount').textContent = `${Math.min(nth, AGAIN_DAYS)} / ${AGAIN_DAYS}`;
+  const box = $('#agText'); box.innerHTML = '';
+  const lines = s.lines.map(t => { const b = el('button', 'sline', ''); b.textContent = t; b.onclick = () => Sound.play([lineItem(t)], b); box.appendChild(b); return b; });
+  // the voice reads the whole story first, line by line
+  $('#agListen').onclick = async () => {
+    for (let i = 0; i < lines.length; i++) {
+      if (ag.s !== s || current !== 'reread') return;
+      lines.forEach(x => x.classList.toggle('cur', x === lines[i]));
+      if (!await Sound.play([lineItem(s.lines[i])], lines[i])) return;
+    }
+    lines.forEach(x => x.classList.remove('cur'));
+  };
+  $('#agDone').onclick = async () => {
+    if (ag.s !== s) return;
+    Sound.stop();
+    const a = enrich().again;
+    if (a && a.id === s.id && !a.days.includes(today)) a.days.push(today);
+    if (a && a.days.length >= AGAIN_DAYS && !e.done.includes(s.id)) { e.done.push(s.id); e.again = null; }
+    saveSettings();
+    ag.results.push(true); await Cue.good();
+    ag.q++; nextAgain();
+  };
+  if (first) Sound.play([insItem('reread')], g);
+}
 
 /* ================= LEVELS (the reading path), PARTS, CHECKS, PLACEMENT ================= */
 // act: [screen, variant, example, title, what you do]; lesson / test: [screen, rounds, variant]
@@ -2930,13 +3006,34 @@ const LEVELS = [
            ['gap', 'plain', 'דג ＿ בים', 'הַמִּלָּה הַחֲסֵרָה', 'קוֹרְאִים מִשְׁפָּט בְּלִי נִקּוּד, וּבוֹחֲרִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה'],
            ['story', 'plain', '📖', 'סִפּוּר בְּלִי נִקּוּד', 'קוֹרְאִים סִפּוּר קָצָר בְּלִי נִקּוּד, וְעוֹנִים עַל שְׁאֵלָה']],
     lesson: [['find', 1, 'mix'], ['pick', 3, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain'], ['story', 1, 'plain']],
-    test: [['find', 1, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain'], ['story', 2, 'plain']] }
+    test: [['find', 1, 'plain'], ['sentence', 2, 'plain'], ['gap', 2, 'plain'], ['story', 2, 'plain']] },
+  // enrichment: no test and no pass or fail; it opens after the final test, or when the parent chooses it
+  { name: 'הַעֲשָׁרָה', about: 'סִפּוּרִים אֲרֻכִּים, קוֹרְאִים שׁוּב, וְנִקּוּד חֶלְקִי',
+    acts: [['story', 'long', '📚', 'סִפּוּר אָרֹךְ', 'קוֹרְאִים סִפּוּר אָרֹךְ, וְעוֹנִים עַל כַּמָּה שְׁאֵלוֹת'],
+           ['reread', null, '🔁', 'קוֹרְאִים שׁוּב', 'מַקְשִׁיבִים לַסִּפּוּר, קוֹרְאִים אוֹתוֹ בְּקוֹל, וְחוֹזְרִים אֵלָיו בְּיוֹם אַחֵר'],
+           ['story', 'part', '📖', 'נִקּוּד חֶלְקִי', 'רַק לְחֵלֶק מֵהַמִּלִּים יֵשׁ נִקּוּד, כְּמוֹ בַּסְּפָרִים'],
+           ['story', 'longplain', '📕', 'סִפּוּר בְּלִי נִקּוּד', 'סִפּוּר אָרֹךְ בְּלִי נִקּוּד, וְעוֹנִים עַל הַשְּׁאֵלוֹת']],
+    lesson: [['reread', 1], ['story', 1, 'long']], test: null }
 ];
+// the last level with a level test and the final test; after it, enrichment
+const TESTED = 9, ENRICH = 10;
+const enrichOpen = () => !!settings.graduated || curLevel() >= ENRICH;
+// each day: the story being read again, then one longer story, in turn with nikud, with partial nikud and without
+const ENRICH_STORY = ['long', 'part', 'longplain'];
+const enrichLesson = (day = dayNo()) => [['reread', 1], ['story', 1, ENRICH_STORY[day % ENRICH_STORY.length]]];
+// the longer stories read (every question answered right at least once), and those read on three days
+// learners who graduated before enrichment existed move on to it, once (the parent may choose a level afterwards)
+if (settings.graduated && !settings.graduated.enrich) {
+  if (settings.level === TESTED) settings.level = ENRICH;
+  settings.graduated = Object.assign({}, settings.graduated, { enrich: true });
+}
+const longRead = () => LONG_STORIES.filter(s => s.qs.every((_, i) => { const x = stats[enrKey(s, i)]; return x && x.n > x.w; })).length;
 // three parts of the path, so everyone sees where they belong
 const PARTS = [
   { from: 1, to: 3, ins: 'partA', name: 'מַתְחִילִים', who: 'לְמִי שֶׁעוֹד לֹא מַכִּיר אֶת הָאוֹתִיּוֹת' },
   { from: 4, to: 5, ins: 'partB', name: 'קוֹרְאִים מִלִּים', who: 'לְמִי שֶׁמַּכִּיר אוֹתִיּוֹת וְנִקּוּד' },
-  { from: 6, to: 9, ins: 'partC', name: 'מַעֲמִיקִים', who: 'לְמִי שֶׁכְּבָר קוֹרֵא, וְרוֹצֶה לְהִשְׁתַּפֵּר' }
+  { from: 6, to: 9, ins: 'partC', name: 'מַעֲמִיקִים', who: 'לְמִי שֶׁכְּבָר קוֹרֵא, וְרוֹצֶה לְהִשְׁתַּפֵּר' },
+  { from: 10, to: 10, ins: 'partD', name: 'הַעֲשָׁרָה', who: 'לְמִי שֶׁסִּיֵּם אֶת הַדֶּרֶךְ, וְרוֹצֶה לִקְרֹא עוֹד' }
 ];
 const PASS = 0.75;   // share of answers right on the first try that passes a check
 const curLevel = () => Math.min(LEVELS.length, Math.max(1, settings.level || 1));
@@ -2947,12 +3044,13 @@ function levelKeys(n) {
   if (n === 6) return sentencePool().map(x => sentItem(x).key);
   if (n === 7) return GAPS.map(gapKey);
   if (n === 8) return storyPool(null).map(storyKey);
+  if (n === ENRICH) return LONG_STORIES.flatMap(s => s.qs.map((_, i) => enrKey(s, i)));
   return [...WORDS.map(bareKey), ...SENTENCES.map(bareSentKey), ...GAPS.map(bareGapKey), ...STORIES.map(bareStoryKey)];
 }
 // share of the level's items read well: at least twice, at most a quarter wrong (a story or a gap counts once)
 function levelProgress(n) {
   const ks = levelKeys(n); if (!ks.length) return null;
-  const min = n === 7 || n === 8 ? 1 : 2;
+  const min = n === 7 || n === 8 || n === ENRICH ? 1 : 2;
   return ks.filter(k => { const s = stats[k]; return s && s.n >= min && s.w / s.n <= 0.25; }).length / ks.length;
 }
 function setLevel(n) {
@@ -3025,7 +3123,7 @@ function dashboard(now) {
   }
   const row = el('div', 'lvlBtns');
   const c = bi(el('button', 'lessonBtn'), T('cont'), E('cont')); c.id = 'dashGo'; c.onclick = startLesson; row.appendChild(c);
-  const t = bi(el('button', 'testBtn'), T('test'), E('test')); t.id = 'dashTest'; t.onclick = () => startTest(now); row.appendChild(t);
+  if (lv.test) { const t = bi(el('button', 'testBtn'), T('test'), E('test')); t.id = 'dashTest'; t.onclick = () => startTest(now); row.appendChild(t); }
   d.appendChild(row);
   const fb = finalButton(); if (fb) d.appendChild(fb);
   return d;
@@ -3035,7 +3133,7 @@ function dashboard(now) {
 const FORM_ACT = ['form', null, 'רוֹצֶה · רוֹצָה', 'הַצּוּרָה הַנְּכוֹנָה', 'קוֹרְאִים מִשְׁפָּט, וּבוֹחֲרִים אֶת הַצּוּרָה הַנְּכוֹנָה'];
 const HESHE_ACT = ['heshe', null, '👂 👨 · 👩', 'הוּא אוֹ הִיא?', 'שׁוֹמְעִים מָה עוֹשִׂים, וּבוֹחֲרִים עַל מִי מְדַבְּרִים'];
 const TALK_ACT = ['story', 'talk', '💬', 'שִׂיחָה קְצָרָה', 'שׁוֹמְעִים שִׂיחָה, וְעוֹנִים עַל שְׁאֵלָה'];
-const lessonOf = n => n >= 6 && track() === 'language' ? [...LEVELS[n - 1].lesson, ['form', 2]] : LEVELS[n - 1].lesson;
+const lessonOf = n => n === ENRICH ? enrichLesson() : n >= 6 && track() === 'language' ? [...LEVELS[n - 1].lesson, ['form', 2]] : LEVELS[n - 1].lesson;
 const plainBig = big => { const x = big.replace(/\p{Extended_Pictographic}️?/gu, '').trim(); return x || big; };
 function actsFor(n) {
   const lv = LEVELS[n - 1], adult = look() === 'adult', acts = el('div', 'acts');
@@ -3059,7 +3157,8 @@ function finalButton() {
 }
 function levelCard(n, now) {
   const lv = LEVELS[n - 1], p = levelProgress(n), adult = look() === 'adult';
-  const sec = el('div', 'lvl' + (n === now ? ' now' : settings.guided ? ' dim' : n > now ? ' later' : ''));
+  const locked = n === ENRICH && !enrichOpen();
+  const sec = el('div', 'lvl' + (n === now ? ' now' : settings.guided || locked ? ' dim' : n > now ? ' later' : ''));
   const head = el('div', 'lvlHead');
   head.appendChild(el('span', 'lvlNum', String(n)));
   const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
@@ -3067,12 +3166,15 @@ function levelCard(n, now) {
   if (settings.passed.includes(n)) head.appendChild(el('span', 'passed', adult ? T('passed') : '✓ עָבַרְנוּ'));
   if (p != null && n <= now) { const bar = el('span', 'bar'); const f = el('i'); f.style.width = Math.round(p * 100) + '%'; bar.appendChild(f); head.appendChild(bar); }
   sec.appendChild(head);
-  if (!settings.guided) sec.appendChild(actsFor(n));
+  // enrichment: closed until the final test (or the parent's choice); open, it shows what was read, with no pass or fail
+  if (locked) sec.appendChild(el('p', 'note', 'נִפְתָּח אַחֲרֵי מִבְחַן הַסִּיּוּם'));
+  else if (n === ENRICH) sec.appendChild(el('p', 'note enrichCount', `📚 ${longRead()} / ${LONG_STORIES.length} · 🔁 ${enrich().done.length} / ${LONG_STORIES.length}`));
+  if (!settings.guided && !locked) sec.appendChild(actsFor(n));
   // the adults' dashboard already has these two buttons
   if (n === now && !adult) {
     const row = el('div', 'lvlBtns');
     const go1 = el('button', 'lessonBtn', '▶ מַתְחִילִים'); go1.onclick = startLesson; row.appendChild(go1);
-    const t = el('button', 'testBtn', '✓ בְּדִיקַת שָׁלָב'); t.onclick = () => startTest(n); row.appendChild(t);
+    if (lv.test) { const t = el('button', 'testBtn', '✓ בְּדִיקַת שָׁלָב'); t.onclick = () => startTest(n); row.appendChild(t); }
     sec.appendChild(row);
     const fb = finalButton(); if (fb) sec.appendChild(fb);
   }
@@ -3177,7 +3279,7 @@ const FINAL = {
 const finalParts = () => FINAL[track()] || FINAL.reading;
 const finalSkills = () => [...new Set(finalParts().flatMap(([, sts]) => sts.map(st => st[3])))];
 // offered on the last level, once every skill the final test covers is at its bar
-const finalReady = (sk = settings.skills) => curLevel() === LEVELS.length && !!sk && finalSkills().every(k => sk[k] != null && sk[k] >= PASS);
+const finalReady = (sk = settings.skills) => curLevel() >= TESTED && !!sk && finalSkills().every(k => sk[k] != null && sk[k] >= PASS);
 const startFinal = () => runSteps('final', finalParts().flatMap(([part, sts]) => sts.map(st => Object.assign(st.slice(0, 3), { part, skill: st[3] }))),
   { tally: {}, before: Object.assign({}, settings.skills) });
 const share = r => r.n ? r.ok / r.n : 0;
@@ -3191,7 +3293,8 @@ function finalDone(l) {
   settings.skillLog = [...(settings.skillLog || []), l.before].slice(-12);
   settings.skills = Object.assign({}, l.before, skills, { at: Date.now(), level: curLevel() });
   settings.sinceCheck = 0;
-  if (!short.length) settings.graduated = { at: Date.now(), track: track(), parts };
+  // passing opens enrichment, and daily practice moves there
+  if (!short.length) { settings.graduated = { at: Date.now(), track: track(), parts, enrich: true }; settings.level = ENRICH; }
   else settings.finalTries = (settings.finalTries || 0) + 1;
   saveSettings();
   if (!short.length) { go('grad'); return Sound.play([insItem('finalPass')]); }
@@ -3249,7 +3352,8 @@ function lessonDone() {
   if (l.mode === 'lesson') { settings.sinceCheck = (settings.sinceCheck || 0) + 1; saveSettings(); return endRound(l.results, { ins: 'lessonEnd' }); }
   if (!passed(l.results)) return endRound(l.results, { ins: 'testMore', mark: '🌱', again: ['▶ מְתַרְגְּלִים', startLesson] });
   if (!settings.passed.includes(l.level)) settings.passed.push(l.level);
-  const up = l.level === curLevel() && l.level < LEVELS.length;
+  // the last tested level's check does not move on: enrichment opens with the final test
+  const up = l.level === curLevel() && l.level < TESTED;
   if (up) setLevel(l.level + 1); else saveSettings();
   endRound(l.results, { ins: up ? 'testPass' : 'testDone', sub: up ? `שָׁלָב ${curLevel()}: ${LEVELS[curLevel() - 1].name}` : '',
     again: ['▶ מַתְחִילִים', startLesson] });
@@ -3410,7 +3514,7 @@ function checkResults(sk, prev, n) {
   lv.appendChild(document.createTextNode(`${T('of')} ${n}`));
   lv.appendChild(el('small', '', LEVELS[n - 1].name));
   skillRows($('#plSkills'), sk, prev);
-  const ready = n < LEVELS.length && sk[LEVEL_SKILL[n]] != null && sk[LEVEL_SKILL[n]] >= PASS;
+  const ready = n < TESTED && sk[LEVEL_SKILL[n]] != null && sk[LEVEL_SKILL[n]] >= PASS;
   const fin = !settings.graduated && finalReady(sk);
   bi($('#plNote'), T(ready ? 'rtReady' : 'rtNote'), E(ready ? 'rtReady' : 'rtNote'));
   bi($('#plGo'), T(fin ? 'fin' : ready ? 'test' : 'cont'), E(fin ? 'fin' : ready ? 'test' : 'cont'));
@@ -3432,12 +3536,14 @@ const CERT_LINE = {
 const certLine = (tr = track(), g = addr()) => CERT_LINE[tr === 'language' ? 'language' : 'reading'][g || 'p'];
 // what comes next, in simple Hebrew, with the help line where it is on: [Hebrew, en, fr, es, ru, ar]
 const NEXT = {
-  adult: [['אוּלְפָּן: לוֹמְדִים עִם מוֹרֶה וַחֲבֵרִים', 'An ulpan: a class with a teacher and others', 'Un oulpan : un cours avec un professeur et d’autres élèves', 'Un ulpán: una clase con profesor y compañeros', 'Ульпан: занятия с учителем и группой', 'أولبان: صف مع معلم وزملاء'],
+  adult: [['שָׁלָב 10, הַעֲשָׁרָה: סִפּוּרִים אֲרֻכִּים כָּאן, בָּאַפְּלִיקַצְיָה', 'Level 10, enrichment: longer stories, here in the app', 'Niveau 10, enrichissement : des histoires plus longues, ici dans l’appli',
+      'Nivel 10, enriquecimiento: cuentos más largos, aquí en la app', 'Уровень 10, обогащение: длинные рассказы, здесь, в приложении', 'المستوى 10، الإثراء: قصص أطول، هنا في التطبيق'],
+    ['אוּלְפָּן: לוֹמְדִים עִם מוֹרֶה וַחֲבֵרִים', 'An ulpan: a class with a teacher and others', 'Un oulpan : un cours avec un professeur et d’autres élèves', 'Un ulpán: una clase con profesor y compañeros', 'Ульпан: занятия с учителем и группой', 'أولبان: صف مع معلم وزملاء'],
     ['סְפָרִים קַלִּים, עִם נִקּוּד וּבְלִי', 'Easy books, with and without nikud', 'Des livres faciles, avec et sans nikoud', 'Libros fáciles, con y sin nikud', 'Лёгкие книги, с никудом и без', 'كتب سهلة، مع النيكود وبدونه'],
     ['חֲדָשׁוֹת בְּעִבְרִית קַלָּה', 'News in easy Hebrew', 'Des nouvelles en hébreu facile', 'Noticias en hebreo fácil', 'Новости на лёгком иврите', 'أخبار بعبرية سهلة'],
     ['פּוֹדְקַאסְטִים וְשִׁירִים בְּעִבְרִית', 'Podcasts and songs in Hebrew', 'Des podcasts et des chansons en hébreu', 'Pódcasts y canciones en hebreo', 'Подкасты и песни на иврите', 'بودكاست وأغانٍ بالعبرية'],
     ['לְדַבֵּר: בַּחֲנוּת, בָּאוֹטוֹבּוּס, עִם הַשְּׁכֵנִים', 'Speak: at the shop, on the bus, with the neighbours', 'Parler : au magasin, dans le bus, avec les voisins', 'Hablar: en la tienda, en el autobús, con los vecinos', 'Говорить: в магазине, в автобусе, с соседями', 'تحدّث: في المتجر، في الحافلة، مع الجيران']],
-  kids: [['סְפָרִים לִילָדִים, עִם נִקּוּד'], ['לִקְרֹא בְּקוֹל עִם מִישֶׁהוּ בַּבַּיִת'], ['שִׁירִים וְסִפּוּרִים בְּעִבְרִית'], ['שְׁלָטִים בָּרְחוֹב: קוֹרְאִים גַּם בְּלִי נִקּוּד']]
+  kids: [['שָׁלָב 10, הַעֲשָׁרָה: סִפּוּרִים אֲרֻכִּים, כָּאן'], ['סְפָרִים לִילָדִים, עִם נִקּוּד'], ['לִקְרֹא בְּקוֹל עִם מִישֶׁהוּ בַּבַּיִת'], ['שִׁירִים וְסִפּוּרִים בְּעִבְרִית'], ['שְׁלָטִים בָּרְחוֹב: קוֹרְאִים גַּם בְּלִי נִקּוּד']]
 };
 ENTER.grad = () => {
   const g = settings.graduated, adult = look() === 'adult';
@@ -3607,6 +3713,7 @@ function readingItems() {
   const out = [];
   GAPS.forEach(x => { x.words.filter(wd => wd !== '_').forEach(wd => out.push(sentWordItem(wd))); [x.a, ...x.o].forEach(wd => out.push(sentWordItem(wd))); out.push(sentItem({ s: x.full })); });
   STORIES.forEach(st => { st.lines.forEach(t => out.push(lineItem(t))); out.push(questionItem(st.q)); });
+  LONG_STORIES.forEach(st => { st.lines.forEach(t => out.push(lineItem(t))); st.qs.forEach(x => out.push(questionItem(x.q))); });
   HESHE.forEach(x => out.push(heshePhrase(x)));
   FORMS.forEach(x => { x.words.filter(wd => wd !== '_').forEach(wd => out.push(sentWordItem(wd))); [x.a, x.o].forEach(wd => out.push(sentWordItem(wd)));
     (x.k === 'me' ? [x.a, x.o] : [x.a]).forEach(f => out.push(sentItem({ s: x.s.replace('_', f) }))); });
@@ -3931,7 +4038,7 @@ $('#resetStats').onclick = () => {
   const m = $('#resetMsg'), t = 'נתוני התרגול נמחקו.'; m.textContent = t; if (look() === 'adult') addHelp(m, t);
 };
 // resetting the app: what to clear is chosen after a warning; the parent's recordings are always kept
-const PROGRESS_KEYS = ['learner', 'skills', 'level', 'levelSet', 'passed', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked'];
+const PROGRESS_KEYS = ['learner', 'skills', 'level', 'levelSet', 'passed', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked', 'enrich'];
 $('#resetOpen').onclick = () => { const b = $('#resetBox'); b.style.display = b.style.display === 'none' ? '' : 'none'; };
 $('#resetCancel').onclick = () => { $('#resetBox').style.display = 'none'; };
 async function resetApp(what) {

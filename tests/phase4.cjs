@@ -98,7 +98,7 @@ const ABOVE = { 4: s => s[0] === 'form' || s[0] === 'sentence' || s[0] === 'gap'
 
   // 11. the free path keeps every level and activity
   w = await load(st(4, { letters: 1, nikud: 1, words: .5 }, 'en', { guided: false })); E = s => w.eval(s);
-  ok(w.document.querySelectorAll('#freeMenu .lvl').length === 9 && w.document.querySelectorAll('#freeMenu .lvl .act').length > 20, 'free path: all levels and activities');
+  ok(w.document.querySelectorAll('#freeMenu .lvl').length === 10 &&w.document.querySelectorAll('#freeMenu .lvl .act').length > 20, 'free path: all levels and activities');
 
   console.log(`phase4: ${pass} passed, ${fail} failed; page errors: ${errors.length}`, errors.slice(0, 5));
   process.exit(fail || errors.length ? 1 : 0);

@@ -56,8 +56,9 @@ const J = (w, s) => JSON.parse(w.eval(`JSON.stringify(${s})`));
   ok(doc.querySelector('#certLine').textContent.startsWith('סִיַּמְתְּ') && /קוֹרֵאת וּמְבִינָה/.test(doc.querySelector('#certLine').textContent), 'addressed as אַתְּ: the line speaks to her');
   ok(doc.querySelectorAll('#certParts .skill').length === 4 && !doc.querySelector('#certParts .skill.low'), 'four parts, all at the bar');
   ok(doc.querySelector('#certDate').textContent.length > 4, 'the date');
-  ok(doc.querySelectorAll('#gdNext li').length === 5 && /אוּלְפָּן/.test(doc.querySelector('#gdNext').textContent) && /ulpan/.test(doc.querySelector('#gdNext').textContent),
-    'what comes next: five pointers for adults, ulpan first, with help');
+  ok(doc.querySelectorAll('#gdNext li').length === 6 && /הַעֲשָׁרָה/.test(doc.querySelector('#gdNext li').textContent) && /ulpan/.test(doc.querySelector('#gdNext').textContent),
+    'what comes next: six pointers for adults, enrichment first, then the ulpan, with help');
+  ok(E('curLevel()') === 10 && E('enrichOpen()') === true, 'passing moves on to enrichment');
   ok(/@media print/.test(doc.querySelector('style').textContent) && !!doc.querySelector('#gdPrint'), 'the certificate can be printed alone');
   let printed = 0; w.print = () => { printed++; }; tap(w, '#gdPrint'); ok(printed === 1, 'print button prints');
   ok(J(w, 'settings.skills.vocab') === 1 && J(w, 'settings.skillLog.length') >= 1, 'skills updated from the test, the old ones kept');
@@ -68,7 +69,7 @@ const J = (w, s) => JSON.parse(w.eval(`JSON.stringify(${s})`));
   ok(J(w, "certLine('language', 'm')").startsWith('סִיַּמְתָּ') && J(w, "certLine('language', null)").startsWith('סִיַּמְנוּ') && /בְּלִי נִקּוּד/.test(J(w, "certLine('reading', 'f')")),
     'the line for אַתָּה, for no choice (plural), and for the reading track');
   runFinal(kd, s => all(s.n, s.n)); kd.document.querySelector('#finalBtn').click(); runFinal(kd, s => all(s.n, s.n));
-  ok(kd.eval('current') === 'grad' && kd.document.querySelectorAll('#gdNext li').length === 4 && !/Ulpan|ulpan/.test(kd.document.querySelector('#grad').textContent),
+  ok(kd.eval('current') === 'grad' && kd.document.querySelectorAll('#gdNext li').length === 5 && !/Ulpan|ulpan/.test(kd.document.querySelector('#grad').textContent),
     'kids graduate too, with their own pointers and no help line');
   ok(kd.document.querySelector('#certLine').textContent.startsWith('סִיַּמְתָּ'), 'kids: the line follows their form');
 
