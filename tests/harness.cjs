@@ -13,6 +13,8 @@ async function load(storage = {}, src = html) {
   src = inline(src);
   const dom = new JSDOM(src, { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
+      // the adults' app is benched in the real app; these tests keep checking it (pass 'shalom-adult': false for the benched app)
+      storage = Object.assign({ 'shalom-adult': true }, storage);
       for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, JSON.stringify(v));
       w.fetch = async u => {
         const p = path.join(REPO, String(u).replace(/^https:\/\/example\.test\//, ''));

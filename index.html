@@ -1240,8 +1240,11 @@ if (!Array.isArray(settings.passed)) settings.passed = [];
 // two teaching approaches: 'reading' for Hebrew speakers learning to read (no translation needed),
 // 'language' for speakers of another language learning Hebrew (meaning and vocabulary first);
 // and two looks: 'kids' and 'adult'. No answer yet (and every device from before this) = a Hebrew-speaking child, as the app always was.
-const track = () => settings.learner && settings.learner.native && settings.learner.native !== 'he' ? 'language' : 'reading';
-const look = () => settings.lookPref === 'kids' || settings.lookPref === 'adult' ? settings.lookPref
+// the adults' app (its look, the language track, help lines) is benched for now: the app is the children's reading app.
+// Nothing of it is removed: what a device set up stays stored, and on a device with localStorage 'shalom-adult' = true it is all back.
+const ADULT_APP = (() => { try { return localStorage.getItem('shalom-adult') === 'true'; } catch (e) { return false; } })();
+const track = () => ADULT_APP && settings.learner && settings.learner.native && settings.learner.native !== 'he' ? 'language' : 'reading';
+const look = () => !ADULT_APP ? 'kids' : settings.lookPref === 'kids' || settings.lookPref === 'adult' ? settings.lookPref
   : settings.learner && settings.learner.age && settings.learner.age !== 'child' ? 'adult' : 'kids';
 // the app speaks Hebrew. A grown-up learner can ask for one short line in their own language under the app's own controls
 // (setup, results, Settings, the main buttons); the lessons stay in Hebrew only, with no translation. Children never see it.
@@ -3506,6 +3509,9 @@ let who = {};
 ENTER.who = () => {
   const l = settings.learner || {};
   who = { native: l.native || null, age: l.age || null, ui: l.ui || null, g: l.g || null };
+  // children's app only: a Hebrew-speaking child, so the one question is how to address them
+  if (!ADULT_APP) Object.assign(who, { native: 'he', age: 'child', ui: 'he' });
+  $('#whoNative').parentElement.style.display = $('#whoAge').parentElement.style.display = ADULT_APP ? '' : 'none';
   renderWho();
 };
 // the language of the help lines on this screen: English until a native language is picked, none for Hebrew speakers
@@ -3703,7 +3709,7 @@ $$('#pTabs .ptab').forEach(b => b.onclick = () => {
 ENTER.parent = () => {
   applyLook();
   const l = settings.learner, nm = (list, id) => (list.find(x => x[0] === id) || [, id])[1];
-  $('#pWho').textContent = l
+  $('#pWho').textContent = !ADULT_APP ? 'ילד שמדבר עברית ולומד לקרוא.' : l
     ? `שפת אם: ${nm(NATIVE, l.native)} · גיל: ${nm(AGES, l.age)} · ${track() === 'language' ? 'לומדים עברית כשפה חדשה' : 'לומדים לקרוא עברית'} · מראה ${look() === 'adult' ? 'למבוגרים' : 'לילדים'}`
     : 'עוד לא נבחר (האפליקציה עובדת כמו תמיד: ילד שמדבר עברית ולומד לקרוא).';
   if (l && helpOn()) {
@@ -3740,6 +3746,8 @@ ENTER.parent = () => {
     Sound.play([insItem('board')]);
   }, 'small');
   // the look: by age (as set at the start), or chosen by hand; progress is the same either way
+  // the look is chosen only while the adults' app is on
+  [$('#pLook').previousElementSibling, $('#pLook'), $('#pLook').nextElementSibling].forEach(n => n.style.display = ADULT_APP ? '' : 'none');
   togGroup($('#pLook'), [['auto', 'לְפִי גִּיל'], ['kids', 'יְלָדִים'], ['adult', 'מְבֻגָּרִים']], v => (settings.lookPref || 'auto') === v,
     v => { settings.lookPref = v; rerender(); }, 'small');
   $('#pHelpBox').style.display = look() === 'adult' && settings.learner ? '' : 'none';
