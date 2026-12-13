@@ -70,9 +70,9 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   E("document.querySelector('#parentBtn').dispatchEvent(new MouseEvent('pointerdown', {bubbles:true, cancelable:true}))");
   ok(E('current') === 'parent', 'tap opens settings');
   ok(/הַגְדָּרוֹת/.test(E("document.querySelector('#parent .title').textContent")) && /Settings/.test(E("document.querySelector('#parent .title').textContent")), 'settings title Hebrew with English help');
-  ok(E("getComputedStyle(document.querySelector('.ptab[data-tab=rec]')).display") === 'none', 'recording tab hidden for adults');
-  ok(E("getComputedStyle(document.querySelector('.ptab[data-tab=look]')).display") !== 'none', 'look tab shown');
-  ok(E("getComputedStyle(document.querySelector('#packVoiceCard .card.kidsOnly')).display") === 'none', 'sound checking tools hidden for adults');
+  ok(E("[...document.querySelectorAll('#pTabs .ptab')].map(b => b.dataset.tab).join()") === 'progress,practice,look,more', 'four settings tabs');
+  ok(E("[...document.querySelectorAll('#pTabs .ptab')].every(b => getComputedStyle(b).display !== 'none')"), 'every settings tab shown for adults');
+  ok(E("[...document.querySelectorAll('#auditAll, #auditNames, #wizMissing')].every(b => !b.closest('.kidsOnly'))"), 'sound checking and recording tools shown for adults');
   ok(E("document.querySelector('#pHelpBox').style.display") === '', 'English help switch shown');
   const kt0 = E('settingsKT.lookPref');
   await new Promise(r => setTimeout(r, 5));

@@ -381,7 +381,7 @@
   html[data-look="adult"] .opt { border-width: 2px; }
   html[data-look="adult"] .endMark { font-size: 72px; }
   html[data-look="adult"] .endText { font-size: clamp(24px, 5.4vw, 32px); }
-  html[data-look="adult"] .kidsOnly, html[data-look="adult"] .ptab[data-tab="rec"] { display: none !important; }
+  html[data-look="adult"] .kidsOnly { display: none !important; }
   /* a line of English help under Hebrew, only for grown-up learners who asked for it */
   .en { display: block; unicode-bidi: isolate; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     font-weight: 400; font-size: .68em; color: var(--soft); line-height: 1.3; }
@@ -724,10 +724,8 @@
     <div class="ptabs" id="pTabs" role="tablist">
       <button class="ptab on" data-tab="progress">📈 התקדמות</button>
       <button class="ptab" data-tab="practice">📚 מה מתרגלים</button>
-      <button class="ptab" data-tab="look">🎨 מראה</button>
-      <button class="ptab" data-tab="voice">🔊 קול</button>
-      <button class="ptab" data-tab="rec">🎙️ הקלטות</button>
-      <button class="ptab" data-tab="help">❓ עזרה</button>
+      <button class="ptab" data-tab="look">🎨 מראה וקול</button>
+      <button class="ptab" data-tab="more">⚙️ מתקדם</button>
     </div>
 
     <div class="ppane on" data-pane="progress">
@@ -774,6 +772,15 @@
     </div>
 
     <div class="ppane" data-pane="look">
+      <h3>מַרְאֶה</h3>
+      <div class="row" id="pLook"></div>
+      <p class="note">ילדים: צבעוני, עם הוראות בקול. מבוגרים: נקי ופשוט. ההתקדמות נשמרת.</p>
+      <div id="pHelpBox">
+        <h3>עֶזְרָה בַּשָּׁפָה שֶׁלִּי</h3>
+        <div class="row" id="pHelp"></div>
+        <p class="note">שורה קצרה בשפת האם, רק מתחת לכפתורים ולהגדרות. השיעורים נשארים בעברית בלבד.</p>
+      </div>
+
       <h3>צבעים וגודל</h3>
       <div class="row"><b>צבעים:</b> <span class="chips" id="pTheme"></span></div>
       <div class="row"><b>גודל:</b> <span class="chips" id="pSize"></span></div>
@@ -787,38 +794,28 @@
       <div class="row" id="pCues"></div>
       <p class="note">"דינג-דינג" עדין לתשובה נכונה, "המממ" רך כשעוד לא.</p>
 
-      <h3>מַרְאֶה</h3>
-      <div class="row" id="pLook"></div>
-      <p class="note">ילדים: צבעוני, עם הוראות בקול. מבוגרים: נקי ופשוט. ההתקדמות נשמרת.</p>
-      <div id="pHelpBox">
-        <h3>עֶזְרָה בַּשָּׁפָה שֶׁלִּי</h3>
-        <div class="row" id="pHelp"></div>
-        <p class="note">שורה קצרה בשפת האם, רק מתחת לכפתורים ולהגדרות. השיעורים נשארים בעברית בלבד.</p>
-      </div>
-    </div>
-
-    <div class="ppane" data-pane="voice">
       <div id="packVoiceCard" style="display:none">
         <h3>הקול של האפליקציה</h3>
         <div class="chips" id="pPackVoice"></div>
         <p class="note">לחיצה משמיעה את הקול ובוחרת בו. אותו צליל בכל מכשיר, גם בלי אינטרנט.</p>
 
-        <h3 class="kidsOnly">בדיקת כל הצלילים</h3>
-        <div class="card kidsOnly">
+        <h3>בדיקת הגייה</h3>
+        <div class="card">
           <p id="auditAllNote"></p>
-          <div class="row"><button class="tog small on" id="auditAll">🔊 להמשיך לבדוק</button><button class="tog small" id="auditAgain">לבדוק הכל מההתחלה</button></div>
+          <div class="row"><button class="tog small on" id="auditAll">🔊 להמשיך לבדוק</button></div>
           <p class="note">כל צליל מושמע לבד. 👍 נכון · 🔄 נוסח אחר · 👎 לא נכון. בסוף תופיע רשימת מה שסומן 👎: שלחו אותה, והצלילים יתוקנו.</p>
         </div>
       </div>
+    </div>
 
-      <div class="kidsOnly">
+    <div class="ppane" data-pane="more">
       <h3>בדיקה לפי סוג</h3>
       <div class="row">
         <button class="tog small" id="auditSyl">🔊 הברות</button>
         <button class="tog small" id="auditNames">שמות אותיות</button>
+        <button class="tog small" id="auditAgain">לבדוק הכל מההתחלה</button>
       </div>
-      <p class="note">מקשיבים: 👍 נכון · 🔄 נוסח אחר · 👎 צריך הקלטה. הילד ישמע רק מה שאושר או הוקלט.</p>
-      </div>
+      <p class="note">מקשיבים: 👍 נכון · 🔄 נוסח אחר · 👎 צריך הקלטה. יושמע רק מה שאושר או הוקלט.</p>
 
       <h3>קול ממוחשב (גיבוי)</h3>
       <div class="card">
@@ -832,9 +829,8 @@
         <p class="note" id="voiceStatus"></p>
       </div>
       <p class="note">סדר: הקלטה שלכם ← קול האפליקציה ← קול ממוחשב טבעי ← שקט (🔇). קול רובוטי לא יגיע לילד.</p>
-    </div>
 
-    <div class="ppane" data-pane="rec">
+      <h3>הקלטות שלכם</h3>
       <div class="card" id="recSummary"></div>
       <div class="row" id="recTabs"></div>
       <div class="row">
@@ -851,9 +847,7 @@
         <label class="tog small" style="display:inline-flex;align-items:center;cursor:pointer">⬆ ייבוא מקובץ<input type="file" id="recImport" accept=".json,application/json" hidden></label>
       </div>
       <p class="note">עם סנכרון, ההקלטות עוברות לבד בין המכשירים. בלי סנכרון, הייצוא מעביר אותן ידנית.</p>
-    </div>
 
-    <div class="ppane" data-pane="help">
       <h3>איך להשתמש</h3>
       <div class="card adultOnly" id="pUseAdult"></div>
       <div class="card kidsOnly">
@@ -1369,6 +1363,38 @@ const STR = {
     fr: 'Touchez pour écouter une voix et la choisir. Le même son sur tous les appareils, même hors ligne.', es: 'Toca para oír una voz y elegirla. El mismo sonido en todos los dispositivos, incluso sin internet.',
     ru: 'Нажмите, чтобы прослушать голос и выбрать его. Одинаковый звук на всех устройствах, даже без интернета.', ar: 'اضغط لسماع الصوت واختياره. الصوت نفسه على كل جهاز، حتى دون إنترنت.' },
   'קול ממוחשב (גיבוי)': { en: 'Computer voice (backup)', fr: 'Voix de synthèse (secours)', es: 'Voz sintética (respaldo)', ru: 'Синтезированный голос (запасной)', ar: 'صوت حاسوبي (احتياطي)' },
+  '🎨 מראה וקול': { en: 'Look and sound', fr: 'Apparence et son', es: 'Aspecto y sonido', ru: 'Вид и звук', ar: 'المظهر والصوت' },
+  '⚙️ מתקדם': { en: 'Advanced', fr: 'Avancé', es: 'Avanzado', ru: 'Дополнительно', ar: 'متقدّم' },
+  'בדיקת הגייה': { en: 'Pronunciation check', fr: 'Vérifier la prononciation', es: 'Revisar la pronunciación', ru: 'Проверка произношения', ar: 'فحص النطق' },
+  'כל צליל מושמע לבד. 👍 נכון · 🔄 נוסח אחר · 👎 לא נכון. בסוף תופיע רשימת מה שסומן 👎: שלחו אותה, והצלילים יתוקנו.': {
+    en: 'Each sound plays on its own. 👍 right · 🔄 another version · 👎 wrong. At the end you get a list of what was marked 👎: send it, and those sounds will be fixed.',
+    fr: 'Chaque son est joué seul. 👍 juste · 🔄 autre version · 👎 faux. À la fin, la liste de ce qui est marqué 👎 s’affiche : envoyez-la pour faire corriger ces sons.',
+    es: 'Cada sonido suena solo. 👍 bien · 🔄 otra versión · 👎 mal. Al final aparece la lista de lo marcado 👎: envíala y esos sonidos se corregirán.',
+    ru: 'Каждый звук звучит отдельно. 👍 верно · 🔄 другой вариант · 👎 неверно. В конце появится список отмеченного 👎: отправьте его, и эти звуки исправят.',
+    ar: 'يُسمَع كل صوت وحده. 👍 صحيح · 🔄 صيغة أخرى · 👎 خطأ. في النهاية تظهر قائمة بما عُلِّم 👎: أرسلها لتُصحَّح هذه الأصوات.' },
+  'בדיקה לפי סוג': { en: 'Check by type', fr: 'Vérifier par type', es: 'Revisar por tipo', ru: 'Проверка по типу', ar: 'الفحص حسب النوع' },
+  '🔊 הברות': { en: 'Syllables', fr: 'Syllabes', es: 'Sílabas', ru: 'Слоги', ar: 'المقاطع' },
+  'שמות אותיות': { en: 'Letter names', fr: 'Noms des lettres', es: 'Nombres de las letras', ru: 'Названия букв', ar: 'أسماء الحروف' },
+  'לבדוק הכל מההתחלה': { en: 'Check everything again', fr: 'Tout revérifier', es: 'Revisar todo de nuevo', ru: 'Проверить всё заново', ar: 'افحص كل شيء من جديد' },
+  'מקשיבים: 👍 נכון · 🔄 נוסח אחר · 👎 צריך הקלטה. יושמע רק מה שאושר או הוקלט.': { en: 'Listen: 👍 right · 🔄 another version · 👎 needs a recording. Only what was approved or recorded is played.',
+    fr: 'Écoutez : 👍 juste · 🔄 autre version · 👎 à enregistrer. Seul ce qui est validé ou enregistré est joué.', es: 'Escucha: 👍 bien · 🔄 otra versión · 👎 hay que grabarlo. Solo suena lo aprobado o grabado.',
+    ru: 'Слушайте: 👍 верно · 🔄 другой вариант · 👎 нужна запись. Звучит только одобренное или записанное.', ar: 'استمع: 👍 صحيح · 🔄 صيغة أخرى · 👎 يحتاج تسجيلًا. لا يُسمَع إلا ما أُقِرّ أو سُجِّل.' },
+  'הקלטות שלכם': { en: 'Your recordings', fr: 'Vos enregistrements', es: 'Tus grabaciones', ru: 'Ваши записи', ar: 'تسجيلاتك' },
+  '🎙️ הקלטה רציפה: מה שחסר': { en: 'Record in a row: what is missing', fr: 'Enregistrer à la suite : ce qui manque', es: 'Grabar seguido: lo que falta', ru: 'Запись подряд: чего не хватает', ar: 'تسجيل متتابع: ما ينقص' },
+  'הכל מחדש': { en: 'Everything again', fr: 'Tout refaire', es: 'Todo de nuevo', ru: 'Всё заново', ar: 'الكل من جديد' },
+  '🔊 בדיקת הגייה': { en: 'Pronunciation check', fr: 'Vérifier la prononciation', es: 'Revisar la pronunciación', ru: 'Проверка произношения', ar: 'فحص النطق' },
+  'הקלטה רציפה: מופיע צליל, אומרים אותו בקול חם וברור, וממשיכים לבד לבא. במקום שקט, קרוב למכשיר.': {
+    en: 'Record in a row: a sound appears, say it warmly and clearly, and it moves on to the next by itself. In a quiet place, close to the device.',
+    fr: 'Enregistrer à la suite : un son s’affiche, dites-le clairement et chaleureusement, puis on passe seul au suivant. Dans un endroit calme, près de l’appareil.',
+    es: 'Grabar seguido: aparece un sonido, dilo con voz cálida y clara, y pasa solo al siguiente. En un lugar tranquilo, cerca del dispositivo.',
+    ru: 'Запись подряд: появляется звук, произнесите его тепло и чётко, и всё само переходит к следующему. В тихом месте, близко к устройству.',
+    ar: 'تسجيل متتابع: يظهر صوت، قُله بصوت دافئ وواضح، وينتقل وحده إلى التالي. في مكان هادئ، قريبًا من الجهاز.' },
+  'גיבוי': { en: 'Backup', fr: 'Sauvegarde', es: 'Copia de seguridad', ru: 'Резервная копия', ar: 'نسخة احتياطية' },
+  '⬇ ייצוא לקובץ': { en: 'Export to a file', fr: 'Exporter dans un fichier', es: 'Exportar a un archivo', ru: 'Экспорт в файл', ar: 'تصدير إلى ملف' },
+  'עם סנכרון, ההקלטות עוברות לבד בין המכשירים. בלי סנכרון, הייצוא מעביר אותן ידנית.': { en: 'With sync, recordings move between devices by themselves. Without sync, export moves them by hand.',
+    fr: 'Avec la synchronisation, les enregistrements passent seuls d’un appareil à l’autre. Sans elle, l’export les transfère à la main.',
+    es: 'Con sincronización, las grabaciones pasan solas entre dispositivos. Sin ella, la exportación las pasa a mano.',
+    ru: 'С синхронизацией записи сами переходят между устройствами. Без неё их переносит экспорт.', ar: 'مع المزامنة تنتقل التسجيلات وحدها بين الأجهزة. دونها ينقلها التصدير يدويًا.' },
   'הברות:': { en: 'Syllables', fr: 'Syllabes', es: 'Sílabas', ru: 'Слоги', ar: 'المقاطع' },
   'מילים והנחיות:': { en: 'Words and instructions', fr: 'Mots et consignes', es: 'Palabras e instrucciones', ru: 'Слова и инструкции', ar: 'الكلمات والتعليمات' },
   'הקלטה, ואם אין – קול טבעי (בלי מה שסומן 👎)': { en: 'Recording, or else a natural voice (not what was marked 👎)', fr: 'Enregistrement, sinon une voix naturelle (sauf ce qui est marqué 👎)',
