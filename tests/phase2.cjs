@@ -44,7 +44,8 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   ok(dash.querySelector('.skill.low') && /50%/.test(dash.textContent) && /–/.test(dash.textContent), 'weak skill marked, untested shown as dash');
   ok(/Continue/.test(E("document.querySelector('#dashGo').textContent")) && /מַמְשִׁיכִים/.test(E("document.querySelector('#dashGo').textContent")), 'Continue button: Hebrew with English help');
   ok(!/Short words|Letters with/.test(E("document.querySelector('#freeMenu').textContent").replace(/[^]*?(תִּרְגּוּל)/, '')), 'level and activity names not translated');
-  ok(w.document.querySelectorAll('#freeMenu .lvl').length === 0, 'guided adult: no level cards, the dashboard leads');
+  ok(w.document.querySelectorAll('#freeMenu .lvl').length === 9 && w.document.querySelectorAll('#freeMenu .lvl.dim').length === 8, 'guided adult: all nine levels listed, only the current one not greyed');
+  ok(!w.document.querySelector('#freeMenu .lvl.dim .act, #freeMenu .lvl.dim button'), 'guided adult: greyed levels have nothing to tap');
   const acts = [...w.document.querySelectorAll('#freeMenu .act')];
   ok(acts.length === 6, 'practice shows the 5 activities of level 4 plus the picture-meaning one, got ' + acts.length);
   ok(acts.every(a => !EMOJI.test(a.querySelector('.big').textContent) || a.querySelector('.big').textContent.trim().split(/\s+/).every(t => EMOJI.test(t))), 'menu icons drop the cartoon pictures where letters remain');

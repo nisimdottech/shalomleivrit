@@ -76,6 +76,7 @@
   .lvl { border: 2px solid var(--line); border-radius: 26px; padding: 10px 12px 12px; background: var(--tint); }
   .lvl.now { border-color: var(--accent); background: var(--accent-soft); }
   .lvl.later { opacity: .55; }
+  .lvl.dim, .part.dim .partHead { opacity: .45; filter: grayscale(1); }
   .lvlHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 2px 4px 10px; }
   .lvlNum { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: var(--paper); border: 2px solid var(--line);
     display: grid; place-items: center; font-size: 22px; font-weight: 700; color: var(--accent); }
@@ -863,6 +864,20 @@
         <p class="note">Google מאשרת חיבור לשעה. אחר כך מופיע במסך הבית "☁ סנכרון": לחיצה אחת מחברת מחדש.</p>
         <p class="note"><a href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות</a></p>
       </div>
+
+      <h3>איפוס האפליקציה</h3>
+      <button class="tog small" id="resetOpen">איפוס…</button>
+      <div class="card" id="resetBox" style="display:none">
+        <p><b>⚠️ אי אפשר לבטל.</b></p>
+        <p class="note">ההקלטות שלכם תמיד נשמרות. עם סנכרון, האיפוס עובר לכל המכשירים.</p>
+        <div class="row"><button class="tog small" data-reset="sound">רק בדיקת ההגייה</button></div>
+        <p class="note">הבחירות 👍 · 👎 · 🔄 והתיקונים, כדי לבדוק הכל מחדש.</p>
+        <div class="row"><button class="tog small" data-reset="settings">כל ההגדרות</button></div>
+        <p class="note">מראה, קול, הגייה, אותיות ותנועות, אורך סבב. השלב וההתקדמות נשמרים.</p>
+        <div class="row"><button class="tog small" data-reset="all">הכל, מההתחלה</button></div>
+        <p class="note">גם מי לומד, השלב וההתקדמות. כמו בפעם הראשונה.</p>
+        <div class="row"><button class="tog small on" id="resetCancel">ביטול</button></div>
+      </div>
     </div>
   </div>
 </section>
@@ -877,29 +892,29 @@ const MARK2V = { 'ָ': 'kamatz', 'ַ': 'patach', 'ֲ': 'patach', 'ֵ': 'tsere', 
 // ex = example word (with a picture) that contains the letter
 const LETTERS = [
   { id: 'alef', ch: 'א', name: 'אָלֶף', ex: ['אַרְנָב', '🐰'] },
-  { id: 'bet', ch: 'בּ', name: 'בֵּית', ex: ['בַּיִת', '🏠'] },
-  { id: 'vet', ch: 'ב', name: 'בֵית', say: 'וֵית', ex: ['דֹּב', '🐻'] },
+  { id: 'bet', ch: 'בּ', name: 'בֵּית', say: 'בֵּת', ex: ['בַּיִת', '🏠'] },
+  { id: 'vet', ch: 'ב', name: 'בֵית', say: 'וֵת', ex: ['דֹּב', '🐻'] },
   { id: 'gimel', ch: 'ג', name: 'גִּימֶל', ex: ['גָּמָל', '🐫'] },
   { id: 'dalet', ch: 'ד', name: 'דָּלֶת', ex: ['דָּג', '🐟'] },
-  { id: 'he', ch: 'ה', name: 'הֵא', ex: ['הַר', '⛰️'] },
+  { id: 'he', ch: 'ה', name: 'הֵא', say: 'הֵי', ex: ['הַר', '⛰️'] },
   { id: 'vav', ch: 'ו', name: 'וָו', ex: ['וֶרֶד', '🌹'] },
-  { id: 'zayin', ch: 'ז', name: 'זַיִן', ex: ['זֵר', '💐'] },
-  { id: 'het', ch: 'ח', name: 'חֵית', ex: ['חָתוּל', '🐱'] },
-  { id: 'tet', ch: 'ט', name: 'טֵית', ex: ['טִיל', '🚀'] },
-  { id: 'yod', ch: 'י', name: 'יוֹד', ex: ['יָד', '✋'] },
+  { id: 'zayin', ch: 'ז', name: 'זַיִן', say: 'זָא-יִן', ex: ['זֵר', '💐'] },
+  { id: 'het', ch: 'ח', name: 'חֵית', say: 'חֵת', ex: ['חָתוּל', '🐱'] },
+  { id: 'tet', ch: 'ט', name: 'טֵית', say: 'טֵת', ex: ['טִיל', '🚀'] },
+  { id: 'yod', ch: 'י', name: 'יוּד', ex: ['יָד', '✋'] },
   { id: 'kaf', ch: 'כּ', name: 'כַּף', ex: ['כַּדּוּר', '⚽'] },
   { id: 'khaf', ch: 'כ', name: 'כָף', say: 'חָף', ex: ['כּוֹכָב', '⭐'] },
-  { id: 'lamed', ch: 'ל', name: 'לָמֶד', ex: ['לֵב', '❤️'] },
+  { id: 'lamed', ch: 'ל', name: 'לָמֶד', say: 'לָאָא מֶד', ex: ['לֵב', '❤️'] },
   { id: 'mem', ch: 'מ', name: 'מֵם', ex: ['מִיץ', '🧃'] },
   { id: 'nun', ch: 'נ', name: 'נוּן', ex: ['נֵר', '🕯️'] },
   { id: 'samekh', ch: 'ס', name: 'סָמֶךְ', ex: ['סוּס', '🐴'] },
-  { id: 'ayin', ch: 'ע', name: 'עַיִן', ex: ['עֵץ', '🌳'] },
-  { id: 'pe', ch: 'פּ', name: 'פֵּא', ex: ['פִּיל', '🐘'] },
-  { id: 'fe', ch: 'פ', name: 'פֵא', ex: ['סֵפֶר', '📖'] },
-  { id: 'tsadi', ch: 'צ', name: 'צָדִי', ex: ['צָב', '🐢'] },
-  { id: 'kuf', ch: 'ק', name: 'קוֹף', ex: ['קוֹף', '🐵'] },
-  { id: 'resh', ch: 'ר', name: 'רֵישׁ', ex: ['רֶגֶל', '🦶'] },
-  { id: 'shin', ch: 'שׁ', name: 'שִׁין', ex: ['שֶׁמֶשׁ', '☀️'] },
+  { id: 'ayin', ch: 'ע', name: 'עַיִן', say: 'עָא-יִן', ex: ['עֵץ', '🌳'] },
+  { id: 'pe', ch: 'פּ', name: 'פֵּא', say: 'פֵּי', ex: ['פִּיל', '🐘'] },
+  { id: 'fe', ch: 'פ', name: 'פֵא', say: 'פֵי', ex: ['סֵפֶר', '📖'] },
+  { id: 'tsadi', ch: 'צ', name: 'צָדִיק', say: 'צָאָא דִיק', ex: ['צָב', '🐢'] },
+  { id: 'kuf', ch: 'ק', name: 'קוּף', ex: ['קוֹף', '🐵'] },
+  { id: 'resh', ch: 'ר', name: 'רֵישׁ', say: 'רֵשׁ', ex: ['רֶגֶל', '🦶'] },
+  { id: 'shin', ch: 'שׁ', name: 'שִׁין', say: 'שִׁן', ex: ['שֶׁמֶשׁ', '☀️'] },
   { id: 'sin', ch: 'שׂ', name: 'שִׂין', say: 'סִין', ex: ['כֶּבֶשׂ', '🐑'] },
   { id: 'tav', ch: 'ת', name: 'תָּו', ex: ['תּוּת', '🍓'] }
 ];
@@ -907,8 +922,8 @@ const FINALS = [
   { id: 'khaf-f', ch: 'ך', name: 'כָף סוֹפִית', say: 'חָף סוֹפִית', base: 'khaf', ex: ['מֶלֶךְ', '👑'] },
   { id: 'mem-f', ch: 'ם', name: 'מֵם סוֹפִית', base: 'mem', ex: ['יָם', '🌊'] },
   { id: 'nun-f', ch: 'ן', name: 'נוּן סוֹפִית', base: 'nun', ex: ['עָנָן', '☁️'] },
-  { id: 'fe-f', ch: 'ף', name: 'פֵא סוֹפִית', base: 'fe', ex: ['כַּף', '🥄'] },
-  { id: 'tsadi-f', ch: 'ץ', name: 'צָדִי סוֹפִית', base: 'tsadi', ex: ['חֵץ', '⬅️'] }
+  { id: 'fe-f', ch: 'ף', name: 'פֵא סוֹפִית', say: 'פֵי סוֹפִית', base: 'fe', ex: ['כַּף', '🥄'] },
+  { id: 'tsadi-f', ch: 'ץ', name: 'צָדִיק סוֹפִית', say: 'צָ-דִיק סוֹפִית', base: 'tsadi', ex: ['חֵץ', '⬅️'] }
 ];
 const VOWELS = [
   { id: 'kamatz', name: 'קָמָץ', g: 'a', m: 'ָ' },
@@ -1389,6 +1404,27 @@ const STR = {
     es: 'Grabar seguido: aparece un sonido, dilo con voz cálida y clara, y pasa solo al siguiente. En un lugar tranquilo, cerca del dispositivo.',
     ru: 'Запись подряд: появляется звук, произнесите его тепло и чётко, и всё само переходит к следующему. В тихом месте, близко к устройству.',
     ar: 'تسجيل متتابع: يظهر صوت، قُله بصوت دافئ وواضح، وينتقل وحده إلى التالي. في مكان هادئ، قريبًا من الجهاز.' },
+  'איפוס האפליקציה': { en: 'Reset the app', fr: 'Réinitialiser l’appli', es: 'Restablecer la app', ru: 'Сброс приложения', ar: 'إعادة ضبط التطبيق' },
+  'איפוס…': { en: 'Reset…', fr: 'Réinitialiser…', es: 'Restablecer…', ru: 'Сбросить…', ar: 'إعادة الضبط…' },
+  '⚠️ אי אפשר לבטל.': { en: 'This cannot be undone.', fr: 'Impossible d’annuler.', es: 'No se puede deshacer.', ru: 'Это нельзя отменить.', ar: 'لا يمكن التراجع عن ذلك.' },
+  'ההקלטות שלכם תמיד נשמרות. עם סנכרון, האיפוס עובר לכל המכשירים.': { en: 'Your recordings are always kept. With sync, the reset reaches every device.',
+    fr: 'Vos enregistrements sont toujours conservés. Avec la synchronisation, la réinitialisation s’applique à tous les appareils.',
+    es: 'Tus grabaciones se conservan siempre. Con sincronización, el restablecimiento llega a todos los dispositivos.',
+    ru: 'Ваши записи всегда сохраняются. С синхронизацией сброс применяется на всех устройствах.', ar: 'تسجيلاتك تبقى دائمًا. مع المزامنة تصل إعادة الضبط إلى كل الأجهزة.' },
+  'רק בדיקת ההגייה': { en: 'Only the pronunciation check', fr: 'Seulement la vérification de la prononciation', es: 'Solo la revisión de pronunciación', ru: 'Только проверку произношения', ar: 'فحص النطق فقط' },
+  'הבחירות 👍 · 👎 · 🔄 והתיקונים, כדי לבדוק הכל מחדש.': { en: 'The 👍 · 👎 · 🔄 choices and fixes, to check everything again.',
+    fr: 'Les choix 👍 · 👎 · 🔄 et les corrections, pour tout revérifier.', es: 'Las elecciones 👍 · 👎 · 🔄 y las correcciones, para revisarlo todo de nuevo.',
+    ru: 'Выбор 👍 · 👎 · 🔄 и исправления, чтобы проверить всё заново.', ar: 'اختيارات 👍 · 👎 · 🔄 والتصحيحات، لفحص كل شيء من جديد.' },
+  'כל ההגדרות': { en: 'All settings', fr: 'Tous les réglages', es: 'Todos los ajustes', ru: 'Все настройки', ar: 'كل الإعدادات' },
+  'מראה, קול, הגייה, אותיות ותנועות, אורך סבב. השלב וההתקדמות נשמרים.': { en: 'Look, sound, pronunciation, letters and vowels, round length. The level and progress are kept.',
+    fr: 'Apparence, son, prononciation, lettres et voyelles, longueur des séries. Le niveau et les progrès sont conservés.',
+    es: 'Aspecto, sonido, pronunciación, letras y vocales, duración de la ronda. Se conservan el nivel y el progreso.',
+    ru: 'Вид, звук, произношение, буквы и огласовки, длина раунда. Уровень и прогресс сохраняются.', ar: 'المظهر والصوت والنطق والحروف والحركات وطول الجولة. يبقى المستوى والتقدّم.' },
+  'הכל, מההתחלה': { en: 'Everything, from the start', fr: 'Tout, depuis le début', es: 'Todo, desde el principio', ru: 'Всё, с самого начала', ar: 'كل شيء، من البداية' },
+  'גם מי לומד, השלב וההתקדמות. כמו בפעם הראשונה.': { en: 'Also who is learning, the level and progress. Like the first time.',
+    fr: 'Aussi qui apprend, le niveau et les progrès. Comme la première fois.', es: 'También quién aprende, el nivel y el progreso. Como la primera vez.',
+    ru: 'А также кто учится, уровень и прогресс. Как в первый раз.', ar: 'وأيضًا من يتعلّم والمستوى والتقدّم. كما في المرة الأولى.' },
+  'ביטול': { en: 'Cancel', fr: 'Annuler', es: 'Cancelar', ru: 'Отмена', ar: 'إلغاء' },
   'גיבוי': { en: 'Backup', fr: 'Sauvegarde', es: 'Copia de seguridad', ru: 'Резервная копия', ar: 'نسخة احتياطية' },
   '⬇ ייצוא לקובץ': { en: 'Export to a file', fr: 'Exporter dans un fichier', es: 'Exportar a un archivo', ru: 'Экспорт в файл', ar: 'تصدير إلى ملف' },
   'עם סנכרון, ההקלטות עוברות לבד בין המכשירים. בלי סנכרון, הייצוא מעביר אותן ידנית.': { en: 'With sync, recordings move between devices by themselves. Without sync, export moves them by hand.',
@@ -1664,7 +1700,9 @@ function altsOf(it) {
   if (!it.text) return [];
   const bare = it.text.replace(/[֑-ׇ|]/g, '');
   // nikud first: without it the voice guesses between homographs (זֵר read "zar", כֶּבֶשׂ "kavash", תּוּת "tvat");
-  // full spelling stays as an alternative for the pronunciation check
+  // full spelling stays as an alternative for the pronunciation check. Letter names have one spelling, chosen by ear
+  // (without nikud they become other words: בת, קוף, שן)
+  if (/^name-/.test(it.key || '')) return [it.text];
   const list = it.cat === 'name' ? [it.text, bare] : [it.text, male(it.text), bare];
   return list.filter((x, i) => x && list.indexOf(x) === i);
 }
@@ -2938,19 +2976,15 @@ function renderLevels() {
     pr.appendChild(bi(el('h3', 'pracH'), T('practice'), E('practice')));
     pr.appendChild(actsFor(now));
     box.appendChild(pr);
-    return;
   }
+  // on the guided path every level is listed, so the way ahead can be seen; only this level is open, the rest are greyed
   PARTS.forEach(pt => {
-    if (settings.guided && (now < pt.from || now > pt.to)) return;
-    const part = el('div', 'part');
+    const part = el('div', 'part' + (settings.guided && (now < pt.from || now > pt.to) ? ' dim' : ''));
     const ph = el('button', 'partHead');
     ph.appendChild(el('b', '', pt.name)); ph.appendChild(el('small', '', pt.who));
     ph.onclick = () => Sound.play([insItem(pt.ins)], ph);
     part.appendChild(ph);
-    for (let n = pt.from; n <= pt.to; n++) {
-      if (settings.guided && n !== now) continue;
-      part.appendChild(levelCard(n, now));
-    }
+    for (let n = pt.from; n <= pt.to; n++) part.appendChild(levelCard(n, now));
     box.appendChild(part);
   });
 }
@@ -3025,7 +3059,7 @@ function finalButton() {
 }
 function levelCard(n, now) {
   const lv = LEVELS[n - 1], p = levelProgress(n), adult = look() === 'adult';
-  const sec = el('div', 'lvl' + (n === now ? ' now' : n > now ? ' later' : ''));
+  const sec = el('div', 'lvl' + (n === now ? ' now' : settings.guided ? ' dim' : n > now ? ' later' : ''));
   const head = el('div', 'lvlHead');
   head.appendChild(el('span', 'lvlNum', String(n)));
   const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
@@ -3896,6 +3930,29 @@ $('#resetStats').onclick = () => {
   // what the reset clears is shown above the button, out of sight: say it happened
   const m = $('#resetMsg'), t = 'נתוני התרגול נמחקו.'; m.textContent = t; if (look() === 'adult') addHelp(m, t);
 };
+// resetting the app: what to clear is chosen after a warning; the parent's recordings are always kept
+const PROGRESS_KEYS = ['learner', 'skills', 'level', 'levelSet', 'passed', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked'];
+$('#resetOpen').onclick = () => { const b = $('#resetBox'); b.style.display = b.style.display === 'none' ? '' : 'none'; };
+$('#resetCancel').onclick = () => { $('#resetBox').style.display = 'none'; };
+async function resetApp(what) {
+  if (what === 'sound') { settings.sylFix = {}; settings.say = {}; }
+  else {
+    const keep = what === 'settings' ? PROGRESS_KEYS : [];
+    Object.keys(DEF).filter(k => !keep.includes(k)).forEach(k => settings[k] = JSON.parse(JSON.stringify(DEF[k])));
+    // reading words needs every nikud (as setLevel does)
+    if (what === 'settings' && settings.level >= 4) settings.vowels = ALL_VOWELS.slice();
+    // null, not removed: a removed setting would not reach the other devices
+    if (what === 'all') {
+      PROGRESS_KEYS.filter(k => !(k in DEF)).forEach(k => settings[k] = null);
+      myStats = {}; otherStats = {}; statsSince = Date.now(); statsLog = []; saveStats();
+    }
+  }
+  saveSettings();
+  // send it to the other devices before starting again (a sync already running read the old state, so sync twice)
+  try { await Cloud.sync(); await Cloud.sync(); } catch (e) {}
+  location.reload();
+}
+$$('#resetBox [data-reset]').forEach(b => b.onclick = () => resetApp(b.dataset.reset));
 
 /* ================= CLOUD SYNC (the parent's own Google Drive, hidden app folder) ================= */
 // OAuth client ID from Google Cloud Console (Web application). Empty = sync is not offered.

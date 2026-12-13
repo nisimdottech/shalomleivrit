@@ -1,14 +1,14 @@
 [
  {
-  "name": "he-IL-HilaNeural",
-  "label": "הילה · אישה",
-  "made": "2026-12-12T18:40:56.120Z",
+  "name": "he-IL-AvriNeural",
+  "label": "אברי · גבר",
+  "made": "2026-12-13T01:18:57.215Z",
   "fragments": true
  },
  {
-  "name": "he-IL-AvriNeural",
-  "label": "אברי · גבר",
-  "made": "2026-12-12T19:42:06.847Z",
+  "name": "he-IL-HilaNeural",
+  "label": "הילה · אישה",
+  "made": "2026-12-13T01:18:53.688Z",
   "fragments": true
  }
 ]
