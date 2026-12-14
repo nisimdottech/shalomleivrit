@@ -3121,6 +3121,8 @@ const LEVELS = [
 const TESTED = 9, ENRICH = 10;
 // for now every stage is open: none waits for a test, and stages ahead are not greyed (false brings the locks back)
 const ALL_OPEN = true;
+// the guided path greys and closes the other stages; not while every stage is open
+const lockOthers = () => settings.guided && !ALL_OPEN;
 const enrichOpen = () => ALL_OPEN || !!settings.graduated || curLevel() >= ENRICH;
 // each day: the story being read again, then one longer story, in turn with nikud, with partial nikud and without
 const ENRICH_STORY = ['long', 'part', 'longplain'];
@@ -3181,7 +3183,7 @@ function renderLevels() {
   }
   // on the guided path every level is listed, so the way ahead can be seen; only this level is open, the rest are greyed
   PARTS.forEach(pt => {
-    const part = el('div', 'part' + (settings.guided && (now < pt.from || now > pt.to) ? ' dim' : ''));
+    const part = el('div', 'part' + (lockOthers() && (now < pt.from || now > pt.to) ? ' dim' : ''));
     const ph = el('button', 'partHead');
     ph.appendChild(el('b', '', pt.name)); ph.appendChild(el('small', '', pt.who));
     ph.onclick = () => Sound.play([insItem(pt.ins)], ph);
@@ -3262,7 +3264,7 @@ function finalButton() {
 function levelCard(n, now) {
   const lv = LEVELS[n - 1], p = levelProgress(n), adult = look() === 'adult';
   const locked = n === ENRICH && !enrichOpen();
-  const sec = el('div', 'lvl' + (n === now ? ' now' : settings.guided || locked ? ' dim' : n > now && !ALL_OPEN ? ' later' : ''));
+  const sec = el('div', 'lvl' + (n === now ? ' now' : lockOthers() || locked ? ' dim' : n > now && !ALL_OPEN ? ' later' : ''));
   const head = el('div', 'lvlHead');
   head.appendChild(el('span', 'lvlNum', String(n)));
   const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
@@ -3273,7 +3275,7 @@ function levelCard(n, now) {
   // enrichment: closed until the final test (or the parent's choice); open, it shows what was read, with no pass or fail
   if (locked) sec.appendChild(el('p', 'note', 'נִפְתָּח אַחֲרֵי מִבְחַן הַסִּיּוּם'));
   else if (n === ENRICH) sec.appendChild(el('p', 'note enrichCount', `📚 ${longRead()} / ${LONG_STORIES.length} · 🔁 ${enrich().done.length} / ${LONG_STORIES.length}`));
-  if (!settings.guided && !locked) sec.appendChild(actsFor(n));
+  if (!lockOthers() && !locked) sec.appendChild(actsFor(n));
   // the adults' dashboard already has these two buttons
   if (n === now && !adult) {
     const row = el('div', 'lvlBtns');
