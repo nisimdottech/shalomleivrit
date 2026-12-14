@@ -1719,6 +1719,7 @@ function loadVoicePack(name) {
     VP.items = p.items; VP.voice = v.name; VP.fragments = !!v.fragments;
     adoptEdgeApprovals();
     if (ENTER.home && current === 'home') ENTER.home();
+    if (ENTER.parent && current === 'parent') ENTER.parent();
     setTimeout(cacheVoicePack, 4000);
   }).catch(() => {});
 }
