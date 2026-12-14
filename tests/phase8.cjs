@@ -22,9 +22,12 @@ const NIKUD = /[ְ-ׇ]/;
 
   // 2. level 10 on the path
   ok(J(w, 'LEVELS.length') === 10 && J(w, 'LEVELS[9].test') === null && J(w, 'PARTS[3].from') === 10, 'level 10, no level test, its own part');
-  ok(E('enrichOpen()') === false, 'before the final test: closed');
   const last = w.document.querySelector('#freeMenu .part:last-child .lvl');
-  ok(last.classList.contains('dim') && !last.querySelector('.act') && /מִבְחַן הַסִּיּוּם/.test(last.textContent), 'closed: greyed, nothing to tap, says when it opens');
+  if (E('ALL_OPEN')) ok(E('enrichOpen()') === true && !last.classList.contains('dim') && last.querySelector('.act'), 'all stages open for now: enrichment open before the final test');
+  else {
+    ok(E('enrichOpen()') === false, 'before the final test: closed');
+    ok(last.classList.contains('dim') && !last.querySelector('.act') && /מִבְחַן הַסִּיּוּם/.test(last.textContent), 'closed: greyed, nothing to tap, says when it opens');
+  }
   // passing level 9's check does not open it
   E("runSteps('test', LEVELS[8].test, { level: 9 })");
   let g = 0; while (E("!!lesson && lesson.mode === 'test'") && g++ < 20) E('finish(Array(lesson.steps[lesson.i][1]).fill(true))');

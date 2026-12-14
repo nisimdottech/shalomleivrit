@@ -28,6 +28,9 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
       const old = await load(st, before);
       // the language track's own activities from level 6 (the right form, he or she, a short conversation) are left out of the comparison
       [now, old].forEach(d => d.document.querySelectorAll('#freeMenu .act').forEach(b => { if (/הַצּוּרָה הַנְּכוֹנָה|הוּא אוֹ הִיא|שִׂיחָה קְצָרָה/.test(b.textContent)) b.remove(); }));
+      // all stages open for now: stages ahead are not greyed and enrichment is open, so those are left out of the comparison
+      if (E('ALL_OPEN')) [now, old].forEach(d => { d.document.querySelectorAll('#freeMenu .lvl.later').forEach(l => l.classList.remove('later'));
+        const en = d.document.querySelector('#freeMenu .part:last-child'); if (en) en.remove(); });
       for (const sel of ['#freeMenu', '#home .top', '#end', '#listen .guide', '#pick .guide', '#placed']) {
         ok(now.document.querySelector(sel).innerHTML === old.document.querySelector(sel).innerHTML, `kids case ${i}: ${sel} same as before`);
       }
@@ -66,7 +69,8 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   ok(!w.document.querySelector('#end .en'), 'end screen Hebrew only');
   E("go('home'); settings.guided = false; ENTER.home()");
   ok(w.document.querySelectorAll('#freeMenu .lvl').length === 10, 'free path: all ten levels listed');
-  ok(!w.document.querySelector('#freeMenu .part:last-child .lvl .act') && /מִבְחַן הַסִּיּוּם/.test(w.document.querySelector('#freeMenu .part:last-child .lvl').textContent), 'free path: enrichment closed until the final test');
+  if (E('ALL_OPEN')) ok(w.document.querySelector('#freeMenu .part:last-child .lvl .act') && !w.document.querySelector('#freeMenu .lvl.later'), 'free path: all stages open for now');
+  else ok(!w.document.querySelector('#freeMenu .part:last-child .lvl .act') && /מִבְחַן הַסִּיּוּם/.test(w.document.querySelector('#freeMenu .part:last-child .lvl').textContent), 'free path: enrichment closed until the final test');
   ok(!w.document.querySelector('#freeMenu .lvl.now .lessonBtn'), 'free path: start buttons live on the dashboard only');
   ok(w.document.querySelectorAll('.lessonBtn').length === 1, 'one Continue button');
   ok(!w.document.querySelector('#freeMenu .partHead .en') && !w.document.querySelector('#freeMenu .lvlName .en'), 'part and level names not translated');

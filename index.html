@@ -1227,7 +1227,7 @@ function partItem(p) {
 }
 
 /* ================= SAVE ================= */
-const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: '', theme: 'light', size: 1, guided: false,
+const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: 'he-IL-AvriNeural', theme: 'light', size: 1, guided: false,
   voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {}, passed: [],
   // who is learning: { age: 'child'|'teen'|'adult', native: 'he'|'en'|'ru'|…, ui: 'he'|'en' }; skills: placement scores by skill
   learner: null, skills: null,
@@ -1571,6 +1571,11 @@ const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'r
 // (older versions kept one time for all settings: it becomes the starting time of each one)
 let settingsKT = lsGet('shalom-settings-kt', null);
 if (!settingsKT) { const t0 = lsGet('shalom-settings-t', 0); settingsKT = Object.fromEntries(SYNC_KEYS.map(k => [k, t0])); lsSet('shalom-settings-kt', settingsKT); }
+// Avri became the app's voice on every device, once (a voice picked after that is kept); the new time makes it win the sync
+if (!lsGet('shalom-avri-default', false)) {
+  settings.packVoice = 'he-IL-AvriNeural'; settingsKT.packVoice = Date.now();
+  lsSet('shalom-settings', settings); lsSet('shalom-settings-kt', settingsKT); lsSet('shalom-avri-default', true);
+}
 const keySnap = Object.fromEntries(SYNC_KEYS.map(k => [k, JSON.stringify(settings[k])]));
 // sound approvals, passed levels and stories read again are merged entry by entry: two devices approving
 // different sounds, passing different levels or reading a story on different days all keep theirs.
@@ -1792,6 +1797,9 @@ function ttsText(it) {
 }
 // spellings to try: syllables have their own list; words and sentences can also go without nikud,
 // which lets a natural voice use its own knowledge of Hebrew
+// words the voices stress on the wrong syllable: a spelling that moves the stress where it belongs, tried first
+// (נְמֵרָה is milra; the voices said neMEra. Meteg, maqaf and IPA phonemes did not move it, a hyphen did)
+const STRESS_SAY = { 'נְמֵרָה': 'נְמֵ-רָה' };
 function altsOf(it) {
   if (it.alts) return it.alts;
   if (!it.text) return [];
@@ -1800,7 +1808,7 @@ function altsOf(it) {
   // full spelling stays as an alternative for the pronunciation check. Letter names have one spelling, chosen by ear
   // (without nikud they become other words: בת, קוף, שן)
   if (/^name-/.test(it.key || '')) return [it.text];
-  const list = it.cat === 'name' ? [it.text, bare] : [it.text, male(it.text), bare];
+  const list = it.cat === 'name' ? [it.text, bare] : [STRESS_SAY[it.text.replace(/\|/g, '')], it.text, male(it.text), bare];
   return list.filter((x, i) => x && list.indexOf(x) === i);
 }
 // the child never hears the robotic voice; syllables the parent marked 👎 are never spoken by the computer
@@ -3111,7 +3119,9 @@ const LEVELS = [
 ];
 // the last level with a level test and the final test; after it, enrichment
 const TESTED = 9, ENRICH = 10;
-const enrichOpen = () => !!settings.graduated || curLevel() >= ENRICH;
+// for now every stage is open: none waits for a test, and stages ahead are not greyed (false brings the locks back)
+const ALL_OPEN = true;
+const enrichOpen = () => ALL_OPEN || !!settings.graduated || curLevel() >= ENRICH;
 // each day: the story being read again, then one longer story, in turn with nikud, with partial nikud and without
 const ENRICH_STORY = ['long', 'part', 'longplain'];
 const enrichLesson = (day = dayNo()) => [['reread', 1], ['story', 1, ENRICH_STORY[day % ENRICH_STORY.length]]];
@@ -3252,7 +3262,7 @@ function finalButton() {
 function levelCard(n, now) {
   const lv = LEVELS[n - 1], p = levelProgress(n), adult = look() === 'adult';
   const locked = n === ENRICH && !enrichOpen();
-  const sec = el('div', 'lvl' + (n === now ? ' now' : settings.guided || locked ? ' dim' : n > now ? ' later' : ''));
+  const sec = el('div', 'lvl' + (n === now ? ' now' : settings.guided || locked ? ' dim' : n > now && !ALL_OPEN ? ' later' : ''));
   const head = el('div', 'lvlHead');
   head.appendChild(el('span', 'lvlNum', String(n)));
   const nm = el('div', 'lvlName'); nm.appendChild(el('b', '', lv.name)); nm.appendChild(el('small', '', lv.about)); head.appendChild(nm);
