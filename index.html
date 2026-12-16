@@ -140,6 +140,11 @@
     font-size: clamp(26px, 5.5vw, 36px); font-weight: 700; padding: 0; }
   .lbtn.on { border-color: var(--accent); background: var(--accent-soft); }
   .vbtn.off:not(.on), .lbtn.off:not(.on) { opacity: .5; }
+  .mixEx { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 52px; }
+  .mixEx .exWord { background: var(--paper); border: 2px solid var(--line); border-radius: 16px; padding: 4px 14px; font-size: clamp(24px, 5vw, 34px); }
+  .mixEx .exWord:active { transform: scale(.96); }
+  .mixTag { font-size: clamp(14px, 3vw, 17px); color: var(--accent); font-weight: 700; margin-inline-end: 2px; }
+  html[data-look="adult"] .mixEx .exWord { border-radius: 12px; border-width: 1px; }
 
   /* listen */
   .playBig { width: 110px; height: 110px; border-radius: 50%; border: none; background: var(--accent); color: var(--onAccent); font-size: 48px; }
@@ -177,7 +182,7 @@
   .lessonBtn { display: block; width: 100%; margin-top: 10px; background: var(--accent); color: var(--onAccent); border: none; border-radius: 18px; padding: 12px 16px;
     font-size: clamp(20px, 4.6vw, 24px); font-weight: 700; }
   .lessonBtn:active { transform: scale(.98); }
-  .map { display: grid; grid-template-columns: repeat(6, minmax(0, 64px)); gap: 4px; }
+  .map { display: grid; grid-template-columns: repeat(7, minmax(0, 64px)); gap: 4px; }
   .map .mh { text-align: center; font-size: 22px; font-weight: 700; color: var(--soft); }
   .map .mc { text-align: center; font-size: 24px; font-weight: 700; border-radius: 8px; background: var(--white); border: 1px solid var(--line); }
   .map .mc.good { background: var(--good-soft); border-color: var(--good); }
@@ -445,6 +450,7 @@
     <div class="mixShow">
       <button class="combo" id="mxCombo"></button>
       <button class="vname" id="mxName"></button>
+      <div class="mixEx" id="mxEx"></div>
     </div>
     <div class="vrow" id="mxVowels"></div>
     <div class="lrow" id="mxLetters"></div>
@@ -782,6 +788,7 @@
 
       <h3>תנועות (ניקוד) שכבר נלמדו</h3>
       <div class="chips" id="pVowels"></div>
+      <div class="row"><button class="tog small" id="pAllV">הכל</button><button class="tog small" id="pBasicV">קמץ ופתח בלבד</button></div>
 
       <h3>אורך סבב</h3>
       <div class="row"><b>שומעים ובוחרים:</b> <span class="chips" id="pLen"></span></div>
@@ -906,8 +913,12 @@
 <script>
 /* ================= DATA ================= */
 const DAGESH = 'ּ', SHIN_DOT = 'ׁ', SIN_DOT = 'ׂ', HOLAM = 'ֹ', HIRIK = 'ִ';
-const MARK2V = { 'ָ': 'kamatz', 'ַ': 'patach', 'ֲ': 'patach', 'ֵ': 'tsere', 'ֶ': 'segol', 'ֱ': 'segol',
-  'ִ': 'hirik', 'ֹ': 'holam', 'ֳ': 'kamatz', 'ֻ': 'kubutz', 'ְ': 'shva' };
+const MARK2V = {
+  'ָ': 'kamatz', 'ַ': 'patach', 'ֲ': 'hataf-patach',
+  'ֵ': 'tsere', 'ֶ': 'segol', 'ֱ': 'hataf-segol',
+  'ִ': 'hirik', 'ֹ': 'holam', 'ֳ': 'hataf-kamatz',
+  'ֻ': 'kubutz', 'ְ': 'shva'
+};
 
 // ex = example word (with a picture) that contains the letter
 const LETTERS = [
@@ -946,17 +957,23 @@ const FINALS = [
   { id: 'tsadi-f', ch: 'ץ', name: 'צָדִיק סוֹפִית', say: 'צָ-דִיק סוֹפִית', base: 'tsadi', ex: ['חֵץ', '⬅️'] }
 ];
 const VOWELS = [
-  { id: 'kamatz', name: 'קָמָץ', g: 'a', m: 'ָ' },
-  { id: 'patach', name: 'פַּתָּח', g: 'a', m: 'ַ' },
-  { id: 'tsere', name: 'צֵירֵי', g: 'e', m: 'ֵ' },
-  { id: 'segol', name: 'סֶגּוֹל', g: 'e', m: 'ֶ' },
-  { id: 'hirik', name: 'חִירִיק', g: 'i', m: 'ִ' },
-  { id: 'holam', name: 'חוֹלָם', g: 'o', m: 'ֹ' },
-  { id: 'holam-male', name: 'חוֹלָם מָלֵא', g: 'o', add: 'וֹ' },
-  { id: 'kubutz', name: 'קֻבּוּץ', g: 'u', m: 'ֻ' },
-  { id: 'shuruk', name: 'שׁוּרוּק', g: 'u', add: 'וּ' },
-  { id: 'shva', name: 'שְׁוָא', g: 'shva', m: 'ְ' }
+  { id: 'kamatz', name: 'קָמָץ', g: 'a', m: 'ָ', ex: ['דָּג', '🐟'] },
+  { id: 'patach', name: 'פַּתָּח', g: 'a', m: 'ַ', ex: ['אַבָּא', '👨‍👧'] },
+  { id: 'hataf-patach', name: 'חֲטַף פַּתָּח', g: 'a', m: 'ֲ', guttural: true, ex: ['אֲנָנָס', '🍍'] },
+  { id: 'hirik', name: 'חִירִיק', g: 'i', m: 'ִ', ex: ['אִמָּא', '👩‍👦'] },
+  { id: 'hirik-male', name: 'חִירִיק מָלֵא', g: 'i', add: 'ִי', ex: ['פִּיל', '🐘'] },
+  { id: 'tsere', name: 'צֵירֵי', g: 'e', m: 'ֵ', ex: ['לֵב', '❤️'] },
+  { id: 'segol', name: 'סֶגּוֹל', g: 'e', m: 'ֶ', ex: ['כֶּלֶב', '🐶'] },
+  { id: 'hataf-segol', name: 'חֲטַף סֶגּוֹל', g: 'e', m: 'ֱ', guttural: true, ex: ['אֱגוֹז', '🥜'] },
+  { id: 'holam', name: 'חוֹלָם', g: 'o', m: 'ֹ', ex: ['דֹּב', '🐻'] },
+  { id: 'holam-male', name: 'חוֹלָם מָלֵא', g: 'o', add: 'וֹ', ex: ['קוֹף', '🐵'] },
+  { id: 'hataf-kamatz', name: 'חֲטַף קָמָץ', g: 'o', m: 'ֳ', guttural: true, ex: ['אֳנִיָּה', '🚢'] },
+  { id: 'kubutz', name: 'קֻבּוּץ', g: 'u', m: 'ֻ', ex: ['סֻלָּם', '🪜'] },
+  { id: 'shuruk', name: 'שׁוּרוּק', g: 'u', add: 'וּ', ex: ['תּוּת', '🍓'] },
+  { id: 'shva', name: 'שְׁוָא', g: 'shva', m: 'ְ', ex: ['דְּבַשׁ', '🍯'], exNach: ['יַלְדָּה', '👧'] }
 ];
+const GUTTURALS = ['alef', 'he', 'het', 'ayin'];
+const DAGESH_PAIRS = [['bet', 'vet'], ['kaf', 'khaf'], ['pe', 'fe'], ['shin', 'sin']];
 // how a syllable is handed to the speech engine: consonant + a vowel ending that engines read reliably
 const G_TAIL = { a: 'ָה', e: 'ֶה', i: 'ִי', o: 'וֹ', u: 'וּ', shva: 'ְ' };
 const G_ORDER = ['a', 'e', 'i', 'o', 'u', 'shva'];
@@ -1002,7 +1019,16 @@ const INS = {
   finalMore: 'כִּמְעַט! עוֹד קְצָת תִּרְגּוּל, וְנִבְחָן שׁוּב',
   partD: 'הַעֲשָׁרָה: לְמִי שֶׁסִּיֵּם אֶת הַדֶּרֶךְ, וְרוֹצֶה לִקְרֹא עוֹד',
   longStory: 'קוֹרְאִים אֶת הַסִּפּוּר שׁוּרָה אַחֲרֵי שׁוּרָה, וְעוֹנִים עַל הַשְּׁאֵלוֹת',
-  reread: 'קֹדֶם מַקְשִׁיבִים לַסִּפּוּר. אַחַר כָּךְ קוֹרְאִים אוֹתוֹ בְּקוֹל'
+  reread: 'קֹדֶם מַקְשִׁיבִים לַסִּפּוּר. אַחַר כָּךְ קוֹרְאִים אוֹתוֹ בְּקוֹל',
+  finals: 'מַקְשִׁיבִים, וּמוֹצְאִים אֶת הָאוֹת הַסּוֹפִית',
+  dagesh: 'מַקְשִׁיבִים טוֹב: עִם דָּגֵשׁ אוֹ בְּלִי דָּגֵשׁ?',
+  vowel: 'מַקְשִׁיבִים, וּבוֹחֲרִים אֶת הַנִּקּוּד הַנָּכוֹן',
+  shva: 'מַקְשִׁיבִים, וּמוֹצְאִים אֶת הַהֲבָרָה עִם הַשְּׁוָא',
+  shvaNa: 'הַמִּלָּה מַתְחִילָה בִּשְׁוָא נָע. אֵיךְ הִיא מַתְחִילָה?',
+  shvaNach: 'קוֹרְאִים הֲבָרָה סְגוּרָה עִם שְׁוָא נָח, וְלוֹחֲצִים לִבְדֹּק',
+  missFinals: 'שׁוֹמְעִים אֶת הַמִּלָּה, וּמוֹצְאִים אֶת הָאוֹת הַסּוֹפִית שֶׁחֲסֵרָה',
+  hataf: 'קוֹרְאִים מִלִּים עִם חֲטָפִים, חֵלֶק אַחֲרֵי חֵלֶק',
+  gnuva: 'פַּתָּח בְּסוֹף הַמִּלָּה נִשְׁמָע לִפְנֵי הָאוֹת. קוֹרְאִים לְאַט'
 };
 const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
@@ -1010,7 +1036,9 @@ const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen:
   storyQ: 'שאלה על הסיפור', start: 'מאיפה מתחילים', partA: 'חלק א', partB: 'חלק ב', partC: 'חלק ג', testPass: 'עברנו בדיקה',
   testDone: 'עברנו בדיקה (שלב אחרון)', testMore: 'עוד תרגול', placeDone: 'סוף בדיקת התחלה', retestDone: 'סוף בדיקה חוזרת',
   find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה', heshe: 'הוא או היא', talk: 'שיחה קצרה',
-  finalPass: 'עברנו מבחן סיום', finalMore: 'מבחן סיום: עוד תרגול', partD: 'חלק ד', longStory: 'סיפור ארוך', reread: 'קוראים שוב' };
+  finalPass: 'עברנו מבחן סיום', finalMore: 'מבחן סיום: עוד תרגול', partD: 'חלק ד', longStory: 'סיפור ארוך', reread: 'קוראים שוב',
+  finals: 'אותיות סופיות', dagesh: 'דגש ושין', vowel: 'איזה ניקוד', shva: 'שווא', shvaNa: 'שווא נע', shvaNach: 'שווא נח',
+  missFinals: 'אות סופית חסרה', hataf: 'חטפים', gnuva: 'פתח גנובה' };
 
 
 
@@ -1034,7 +1062,8 @@ const plain = s => s.replace(/[֑-ׇ|]/g, '');
 // pictures drawn here where no emoji says the word (🍴 is a knife and fork, 💡 a bulb)
 const DRAWN = {
   fork: '<svg viewBox="0 0 100 100" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><g fill="#9aa4ae"><rect x="31" y="6" width="7" height="32" rx="3.5"/><rect x="42" y="6" width="7" height="32" rx="3.5"/><rect x="53" y="6" width="7" height="32" rx="3.5"/><rect x="64" y="6" width="7" height="32" rx="3.5"/><path d="M31 30h40v6c0 12-9 17-15 17h-10c-6 0-15-5-15-17z"/><rect x="45" y="48" width="12" height="47" rx="6"/></g><rect x="48" y="56" width="3" height="32" rx="1.5" fill="#c9d0d6"/></svg>',
-  lamp: '<svg viewBox="0 0 100 100" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><circle cx="50" cy="58" r="22" fill="#fff3c4" opacity=".7"/><path d="M30 12h40l15 38H15z" fill="#f2b33d"/><path d="M30 12h40l3 8H27z" fill="#f7cf72"/><rect x="46" y="50" width="8" height="32" fill="#8a6a4b"/><rect x="27" y="82" width="46" height="11" rx="5.5" fill="#6b5037"/></svg>'
+  lamp: '<svg viewBox="0 0 100 100" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><circle cx="50" cy="58" r="22" fill="#fff3c4" opacity=".7"/><path d="M30 12h40l15 38H15z" fill="#f2b33d"/><path d="M30 12h40l3 8H27z" fill="#f7cf72"/><rect x="46" y="50" width="8" height="32" fill="#8a6a4b"/><rect x="27" y="82" width="46" height="11" rx="5.5" fill="#6b5037"/></svg>',
+  table: '<svg viewBox="0 0 100 100" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><rect x="10" y="34" width="80" height="12" rx="4" fill="#c88a4b"/><rect x="14" y="34" width="72" height="5" rx="2.5" fill="#dea262"/><rect x="18" y="46" width="9" height="40" rx="3" fill="#9c6432"/><rect x="73" y="46" width="9" height="40" rx="3" fill="#9c6432"/><rect x="27" y="46" width="6" height="28" rx="2" fill="#7d4f27"/><rect x="67" y="46" width="6" height="28" rx="2" fill="#7d4f27"/></svg>'
 };
 const picHTML = e => DRAWN[e] || e;
 const HTTP = /^https?:/.test(location.protocol);
@@ -1162,7 +1191,8 @@ function analyze(s) {
     if (gr === 'י' && prev.includes(HIRIK)) return;                                    // חִירִיק מָלֵא
     if ((gr === 'ה' || gr === 'א') && i === gs.length - 1 && i > 0 && vowelIdsIn(prev).length) return;  // silent ending
     letters.add(baseId(unitOf(gr)));
-    vowelIdsIn(gr).forEach(v => vowels.add(v));
+    if (gr.includes(HIRIK) && gs[i + 1] === 'י') vowels.add('hirik-male');
+    else vowelIdsIn(gr).forEach(v => vowels.add(v));
   });
   return { letters: [...letters], vowels: [...vowels] };
 }
@@ -1170,11 +1200,33 @@ function analyze(s) {
 function firstCV(w) {
   const gs = graphemes(w.w), f = gs[0];
   let vid = vowelIdsIn(f)[0];
+  if (vid === 'hirik' && gs[1] === 'י') vid = 'hirik-male';
   if (!vid && gs[1] === 'ו' + HOLAM) vid = 'holam-male';
   if (!vid && gs[1] === 'ו' + DAGESH) vid = 'shuruk';
   return vid ? { id: baseId(unitOf(f)), v: V[vid] } : null;
 }
 WORDS.forEach(w => { Object.assign(w, analyze(w.s)); w.fc = firstCV(w); });
+const hasShva = w => /ְ/.test(w.w);
+const hasShvaNaStart = w => { const f = graphemes(w.w)[0] || ''; return f.includes(SHVA) && vowelIdsIn(f).length === 1; };
+const hasHataf = w => /[ֱֲֳ]/.test(w.w);
+const hasGnuva = w => { const gs = graphemes(w.w), last = gs[gs.length - 1] || ''; return 'חעה'.includes(last[0]) && last.includes('ַ'); };
+const SHVA_NACH_PARTS = (() => {
+  const out = [], seen = new Set();
+  for (const w of WORDS) {
+    for (const p of w.s.split('|')) {
+      if (seen.has(p)) continue;
+      const gs = graphemes(p);
+      if (gs.length < 2) continue;
+      const last = gs[gs.length - 1], lid = unitOf(last);
+      if (!last.includes(SHVA) || !lid || (L[lid] && L[lid].base)) continue;
+      const open = gs.slice(0, -1).join(''), openCv = cvOf(open);
+      if (!openCv) continue;
+      seen.add(p);
+      out.push({ p, open, openCv, id: baseId(unitOf(gs[0])), letters: analyze(p).letters });
+    }
+  }
+  return out;
+})();
 SENTENCES.forEach(x => {
   const ls = new Set(), vs = new Set();
   x.words.forEach(wd => { const a = analyze(wd); a.letters.forEach(l => ls.add(l)); a.vowels.forEach(v => vs.add(v)); });
@@ -1184,7 +1236,7 @@ const ALL_VOWELS = VOWELS.map(v => v.id);
 
 /* sound items: { key, text, label } — key finds a recording, text feeds the speech engine */
 // cat: 'syl' and 'name' are short sounds (computer voices say them badly), 'word' and 'ins' are words and sentences
-const G_NAMES = { a: 'קָמָץ / פַּתָּח', e: 'צֵירֵי / סֶגּוֹל', i: 'חִירִיק', o: 'חוֹלָם', u: 'שׁוּרוּק / קֻבּוּץ', shva: 'שְׁוָא' };
+const G_NAMES = { a: 'קָמָץ / פַּתָּח / חֲטַף פַּתָּח', e: 'צֵירֵי / סֶגּוֹל / חֲטַף סֶגּוֹל', i: 'חִירִיק / חִירִיק מָלֵא', o: 'חוֹלָם / חֲטַף קָמָץ', u: 'שׁוּרוּק / קֻבּוּץ', shva: 'שְׁוָא' };
 const nameItem = id => ({ key: 'name-' + id, cat: 'name', text: L[id].say || L[id].name, label: L[id].ch, sub: L[id].name });
 // speech engines read real words well but not a bare syllable, so each syllable is spelled
 // as a word-like string that sounds exactly like it (בָּ → "בָּה" / "בָּא"), with fallbacks
@@ -1204,7 +1256,7 @@ const vowelNameItem = v => ({ key: 'vowel-' + v.id, cat: 'name', text: v.name, l
 const wordItem = w => ({ key: 'word-' + plain(w.w), cat: 'word', text: w.w, label: w.w });
 const insItem = k => ({ key: 'ins-' + k, cat: 'ins', text: INS[k], label: INS_LABEL[k], sub: INS[k], small: true });
 function sylLabel(id, g) {
-  const vs = VOWELS.filter(v => v.g === g).map(v => withV(L[id].ch, v));
+  const vs = VOWELS.filter(v => v.g === g && (!v.guttural || GUTTURALS.includes(id))).map(v => withV(L[id].ch, v));
   return vs.join(' ');
 }
 // a syllable of a word: either consonant+vowel (shares the recording with the letter+nikud screen) or a closed syllable
@@ -1227,14 +1279,15 @@ function partItem(p) {
 }
 
 /* ================= SAVE ================= */
-const DEF = { letters: LETTERS.map(l => l.id), vowels: ['kamatz', 'patach'], rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: 'he-IL-AvriNeural', theme: 'light', size: 1, guided: false,
+const DEF = { letters: LETTERS.map(l => l.id), vowels: ALL_VOWELS.slice(), rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: 'he-IL-AvriNeural', theme: 'light', size: 1, guided: false,
   voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {}, passed: [],
   // who is learning: { age: 'child'|'teen'|'adult', native: 'he'|'en'|'ru'|…, ui: 'he'|'en' }; skills: placement scores by skill
   learner: null, skills: null,
   // the look can be set by hand in Settings: 'auto' (by age), 'kids' or 'adult'
   lookPref: 'auto' };
 let settings = Object.assign({}, DEF);
-try { Object.assign(settings, JSON.parse(localStorage.getItem('shalom-settings') || '{}')); } catch (e) {}
+let hadSavedSettings = false;
+try { const raw = localStorage.getItem('shalom-settings'); hadSavedSettings = !!raw; Object.assign(settings, JSON.parse(raw || '{}')); } catch (e) {}
 if (!settings.levelSet) settings.level = 1;
 if (!Array.isArray(settings.passed)) settings.passed = [];
 // two teaching approaches: 'reading' for Hebrew speakers learning to read (no translation needed),
@@ -1575,6 +1628,20 @@ if (!settingsKT) { const t0 = lsGet('shalom-settings-t', 0); settingsKT = Object
 if (!lsGet('shalom-avri-default', false)) {
   settings.packVoice = 'he-IL-AvriNeural'; settingsKT.packVoice = Date.now();
   lsSet('shalom-settings', settings); lsSet('shalom-settings-kt', settingsKT); lsSet('shalom-avri-default', true);
+}
+// Existing devices that kept the old 2-vowel default (or already had all 10 prior marks) get the full 14-nikud set once
+if (hadSavedSettings && !lsGet('shalom-all-vowels-default', false)) {
+  const OLD_DEF_V = ['kamatz', 'patach'];
+  const OLD_ALL_V = ['kamatz', 'patach', 'tsere', 'segol', 'hirik', 'holam', 'holam-male', 'kubutz', 'shuruk', 'shva'];
+  const curV = Array.isArray(settings.vowels) ? settings.vowels : [];
+  const isOldDef = curV.length === OLD_DEF_V.length && OLD_DEF_V.every(v => curV.includes(v));
+  const isOldAll = OLD_ALL_V.every(v => curV.includes(v));
+  if (isOldDef || isOldAll) {
+    settings.vowels = ALL_VOWELS.slice();
+    settingsKT.vowels = Date.now();
+    lsSet('shalom-settings', settings); lsSet('shalom-settings-kt', settingsKT);
+  }
+  lsSet('shalom-all-vowels-default', true);
 }
 const keySnap = Object.fromEntries(SYNC_KEYS.map(k => [k, JSON.stringify(settings[k])]));
 // sound approvals, passed levels and stories read again are merged entry by entry: two devices approving
@@ -2046,13 +2113,42 @@ ENTER.mixer = () => {
   if (mixerFirst) { mixerFirst = false; Sound.play([insItem('mixer')], $('#mixer .guide')); }
 };
 function mixSound() { return mx.vowel ? sylItem(mx.letter, V[mx.vowel].g) : nameItem(mx.letter); }
+const HATAF_TWIN = { 'hataf-patach': 'patach', 'hataf-segol': 'segol', 'hataf-kamatz': 'holam' };
+function renderExChip(word, pic, matchFn, tag) {
+  const b = el('button', 'exWord');
+  if (tag) b.appendChild(el('span', 'mixTag', tag));
+  const wspan = el('span'), gs = graphemes(word);
+  let hit = false;
+  gs.forEach((gr, i) => {
+    const s = el('span', !hit && matchFn(gr, i, gs) ? (hit = true, 'hl') : '', '');
+    s.textContent = gr; wspan.appendChild(s);
+  });
+  b.appendChild(wspan); b.appendChild(el('span', 'pic', pic));
+  b.onclick = () => Sound.play([wordItem({ w: word })], b);
+  return b;
+}
 function renderMixer() {
+  if (mx.vowel && V[mx.vowel] && V[mx.vowel].guttural && !GUTTURALS.includes(mx.letter)) mx.letter = 'alef';
   const ch = L[mx.letter].ch, v = mx.vowel ? V[mx.vowel] : null;
   const combo = $('#mxCombo'); combo.textContent = withV(ch, v);
   combo.onclick = () => Sound.play([mixSound()], combo);
   const nm = $('#mxName');
   nm.textContent = v ? v.name : L[mx.letter].name;
-  nm.onclick = () => Sound.play(v ? [vowelNameItem(v), v.g !== 'shva' ? mixSound() : null] : [nameItem(mx.letter)], nm);
+  nm.onclick = () => Sound.play(
+    v && v.id === 'shva' ? [vowelNameItem(v), wordItem({ w: v.ex[0] }), wordItem({ w: v.exNach[0] })]
+      : v ? [vowelNameItem(v), mixSound()] : [nameItem(mx.letter)], nm);
+
+  const exBox = $('#mxEx'); exBox.innerHTML = '';
+  if (v && v.ex) {
+    const matchVowel = (gr, i, gs) => {
+      if (v.id === 'hirik-male') return gr.includes(HIRIK) && gs[i + 1] === 'י';
+      if (v.id === 'holam-male') return gr[0] === 'ו' && gr.includes(HOLAM) && !vowelIdsIn(gs[i - 1] || '').length;
+      if (v.id === 'shuruk') return gr === 'ו' + DAGESH && !vowelIdsIn(gs[i - 1] || '').length;
+      return vowelIdsIn(gr).includes(v.id);
+    };
+    exBox.appendChild(renderExChip(v.ex[0], v.ex[1], matchVowel, v.id === 'shva' ? 'שְׁוָא נָע:' : ''));
+    if (v.exNach) exBox.appendChild(renderExChip(v.exNach[0], v.exNach[1], (gr, i) => i > 0 && gr.includes(SHVA), 'שְׁוָא נָח:'));
+  }
 
   const vr = $('#mxVowels'); vr.innerHTML = '';
   const none = el('button', 'vbtn' + (v ? '' : ' on'), ch);
@@ -2060,8 +2156,9 @@ function renderMixer() {
   vr.appendChild(none);
   const kv = learnedVowels();
   mixerVowels().forEach(id => {
-    const b = el('button', 'vbtn' + (id === mx.vowel ? ' on' : '') + (kv.includes(id) ? '' : ' off'), withV(ch, V[id]));
-    b.onclick = () => { mx.vowel = id; renderMixer(); Sound.play([mixSound()], $('#mxCombo')); };
+    const vo = V[id], showCh = vo.guttural && !GUTTURALS.includes(mx.letter) ? 'א' : ch;
+    const b = el('button', 'vbtn' + (id === mx.vowel ? ' on' : '') + (kv.includes(id) ? '' : ' off'), withV(showCh, vo));
+    b.onclick = () => { mx.vowel = id; if (vo.guttural && !GUTTURALS.includes(mx.letter)) mx.letter = 'alef'; renderMixer(); Sound.play([mixSound()], $('#mxCombo')); };
     vr.appendChild(b);
   });
 
@@ -2069,35 +2166,133 @@ function renderMixer() {
   const kl = new Set(settings.letters);
   LETTERS.forEach(({ id }) => {
     const b = el('button', 'lbtn' + (id === mx.letter ? ' on' : '') + (kl.has(id) ? '' : ' off'), L[id].ch);
-    b.onclick = () => { mx.letter = id; renderMixer(); Sound.play([mixSound()], $('#mxCombo')); };
+    b.onclick = () => {
+      mx.letter = id;
+      if (mx.vowel && V[mx.vowel] && V[mx.vowel].guttural && !GUTTURALS.includes(id)) mx.vowel = HATAF_TWIN[mx.vowel];
+      renderMixer(); Sound.play([mixSound()], $('#mxCombo'));
+    };
     lr.appendChild(b);
   });
 }
 
 /* ================= LISTEN & CHOOSE ================= */
 let ls = {}, recentKeys = [];
-ENTER.listen = () => { ls = { q: 0, total: takeN(settings.len), results: [], mode: takeV(settings.level <= 1 ? 'name' : 'syl') }; nextListen(true); };
+const LISTEN_INS = { finals: 'finals', dagesh: 'dagesh', vowel: 'vowel', shva: 'shva' };
+function listenInsKey(m) { return LISTEN_INS[m] || (/^v-/.test(m) ? 'vowel' : 'listen'); }
+ENTER.listen = () => {
+  ls = { q: 0, total: takeN(settings.len), results: [], mode: takeV(settings.level <= 1 ? 'name' : 'syl') };
+  const ik = listenInsKey(ls.mode), g = $('#listen .guide');
+  g.textContent = INS[ik]; g.onclick = () => Sound.play([insItem(ik)], g);
+  nextListen(true);
+};
 function weightedPick(cands) {
   const ws = cands.map(c => { const s = stats[c.item.key] || { n: 0, w: 0 }; const err = (s.w + 0.5) / (s.n + 1); return (1 + 4 * err) * (recentKeys.includes(c.item.key) ? 0.08 : 1); });
   let r = Math.random() * ws.reduce((a, b) => a + b, 0);
   for (let i = 0; i < cands.length; i++) { r -= ws[i]; if (r <= 0) return cands[i]; }
   return cands[cands.length - 1];
 }
-function dispVowel(g) { const vs = learnedVowels().filter(id => V[id].g === g); return V[vs.length ? rnd(vs) : VOWELS.find(v => v.g === g).id]; }
+function dispVowel(g, id) {
+  const ok = v => v.g === g && (!v.guttural || !id || GUTTURALS.includes(id));
+  const vs = learnedVowels().map(vid => V[vid]).filter(ok);
+  return vs.length ? rnd(vs) : VOWELS.find(ok) || VOWELS.find(v => v.g === g);
+}
 function makeListenItem() {
   const letters = learnedLetters();
-  const groups = [...new Set(learnedVowels().map(id => V[id].g))].filter(g => g !== 'shva');
+  const lGroups = [...new Set(learnedVowels().map(id => V[id].g))].filter(g => g !== 'shva');
+  const allGroups = ['a', 'i', 'e', 'o', 'u'];
   let mode = ls.mode;
-  if (!groups.length) mode = 'name';
-  const opt = (id, g) => mode === 'name'
+  if (mode === 'syl' && !lGroups.length) mode = 'name';
+  const opt = (id, g, v) => mode === 'name' || mode === 'finals'
     ? { id, g: null, disp: L[id].ch, item: nameItem(id) }
-    : { id, g, disp: withV(L[id].ch, dispVowel(g)), item: sylItem(id, g) };
+    : { id, g, disp: withV(L[id].ch, v || dispVowel(g, id)), item: sylItem(id, g) };
+  const clashOf = (used, sylMode) => o => used.some(u => u.item.key === o.item.key || (sylMode && u.g === o.g && sameSound(u.id, o.id)) || u.disp === o.disp);
+  const addUnique = (used, o, sylMode) => { if (o && !clashOf(used, sylMode)(o)) { used.push(o); return true; } return false; };
+
+  if (mode === 'finals') {
+    const t = weightedPick(FINALS.map(f => opt(f.id)));
+    const used = [t];
+    addUnique(used, opt(L[t.id].base), false);
+    for (const f of shuffle(FINALS)) { if (used.length >= 3) break; addUnique(used, opt(f.id), false); }
+    recentKeys.push(t.item.key); if (recentKeys.length > 4) recentKeys.shift();
+    return { target: t, options: shuffle(used) };
+  }
+
+  if (mode === 'shva') {
+    const kl = new Set(letters);
+    const ex = SHVA_NACH_PARTS.filter(x => x.letters.every(l => kl.has(l)));
+    const pool = ex.length >= 3 ? ex : SHVA_NACH_PARTS;
+    const mkPart = p => ({ id: p, g: 'shva', disp: p, item: partItem(p) });
+    const cands = pool.map(x => Object.assign(mkPart(x.p), { src: x }));
+    const t = weightedPick(cands), x = t.src;
+    const used = [t, { id: x.open, g: x.openCv.g, disp: x.open, item: partItem(x.open) }];
+    const near = shuffle(pool.filter(y => y.p !== x.p && plain(y.p) !== plain(x.p) && y.id === x.id));
+    const rest = shuffle(pool.filter(y => y.p !== x.p && plain(y.p) !== plain(x.p)));
+    for (const y of [...near, ...rest]) {
+      if (used.length >= 3) break;
+      if (!used.some(u => u.disp === y.p || u.item.key === partItem(y.p).key)) used.push(mkPart(y.p));
+    }
+    recentKeys.push(t.item.key); if (recentKeys.length > 4) recentKeys.shift();
+    return { target: t, options: shuffle(used) };
+  }
+
+  if (mode === 'dagesh') {
+    const gs = lGroups.length ? lGroups : allGroups;
+    const cands = DAGESH_PAIRS.flatMap(pr => pr.flatMap(id => gs.map(g => opt(id, g))));
+    const t = weightedPick(cands);
+    const pair = DAGESH_PAIRS.find(pr => pr.includes(t.id));
+    const other = pair[0] === t.id ? pair[1] : pair[0];
+    const used = [t];
+    addUnique(used, opt(other, t.g), true);
+    for (const id of shuffle(DAGESH_PAIRS.flat())) {
+      if (used.length >= 3) break;
+      addUnique(used, opt(id, t.g), true);
+    }
+    let guard = 0;
+    while (used.length < 3 && guard++ < 100) addUnique(used, opt(rnd(DAGESH_PAIRS.flat()), rnd(gs)), true);
+    recentKeys.push(t.item.key); if (recentKeys.length > 4) recentKeys.shift();
+    return { target: t, options: shuffle(used) };
+  }
+
+  if (mode === 'vowel') {
+    const gs = lGroups.length >= 3 ? lGroups : allGroups;
+    const cands = letters.flatMap(id => gs.map(g => opt(id, g)));
+    const t = weightedPick(cands), used = [t];
+    for (const g of shuffle(gs.filter(x => x !== t.g))) {
+      if (used.length >= 3) break;
+      addUnique(used, opt(t.id, g), true);
+    }
+    recentKeys.push(t.item.key); if (recentKeys.length > 4) recentKeys.shift();
+    return { target: t, options: shuffle(used) };
+  }
+
+  if (/^v-/.test(mode)) {
+    const fg = mode.slice(2);
+    const fvs = learnedVowels().filter(vid => V[vid].g === fg);
+    const vs = fvs.length ? fvs.map(vid => V[vid]) : VOWELS.filter(v => v.g === fg);
+    const cands = letters.flatMap(id => {
+      const compat = vs.filter(v => !v.guttural || GUTTURALS.includes(id));
+      const list = compat.length ? compat : VOWELS.filter(v => v.g === fg && !v.guttural);
+      return list.map(v => opt(id, fg, v));
+    });
+    const t = weightedPick(cands), used = [t];
+    const og = shuffle(allGroups.filter(g => g !== fg));
+    addUnique(used, opt(t.id, og[0]), true);
+    const look = shuffle(lookalikes(t.id).filter(x => letters.includes(x) && !sameSound(x, t.id)));
+    if (look.length) addUnique(used, opt(look[0], fg), true);
+    const pool = letters.length >= 3 ? letters : LETTERS.map(l => l.id);
+    let guard = 0;
+    while (used.length < 3 && guard++ < 200) addUnique(used, opt(rnd(pool), fg), true);
+    while (used.length < 3 && guard++ < 300) addUnique(used, opt(t.id, rnd(og)), true);
+    recentKeys.push(t.item.key); if (recentKeys.length > 4) recentKeys.shift();
+    return { target: t, options: shuffle(used) };
+  }
+
+  const groups = lGroups;
   const cands = mode === 'name' ? letters.map(id => opt(id)) : letters.flatMap(id => groups.map(g => opt(id, g)));
   const t = weightedPick(cands);
   const pool = letters.length >= 3 ? letters : LETTERS.map(l => l.id);
   const used = [t];
-  const clash = o => used.some(u => u.item.key === o.item.key || (mode === 'syl' && u.g === o.g && sameSound(u.id, o.id)) || u.disp === o.disp);
-  const tryAdd = o => { if (o && !clash(o)) { used.push(o); return true; } return false; };
+  const tryAdd = o => addUnique(used, o, mode === 'syl');
   if (mode === 'name') {
     const look = shuffle(lookalikes(t.id).filter(x => pool.includes(x)));
     if (look.length) tryAdd(opt(look[0]));
@@ -2145,7 +2340,8 @@ function nextListen(first) {
     };
     box.appendChild(b);
   });
-  Sound.play(first ? [insItem('listen'), it.target.item] : [it.target.item], play);
+  const ik = listenInsKey(ls.mode);
+  Sound.play(first ? [insItem(ik), it.target.item] : [it.target.item], play);
 }
 
 /* ================= SLOW READING ================= */
@@ -2155,14 +2351,21 @@ const longWord = w => w.s.split('|').length >= 3 || /ְ[^א-ת]*[א-ת]/.test(w.
 const defaultWordV = () => settings.level >= 5 ? 'long' : 'easy';
 function wordPool(v) {
   const kl = new Set(learnedLetters()), kv = new Set(learnedVowels());
-  const src = v === 'easy' ? WORDS.filter(w => !longWord(w)) : v === 'long' ? WORDS.filter(longWord) : WORDS;
+  const src = v === 'easy' ? WORDS.filter(w => !longWord(w))
+    : v === 'long' ? WORDS.filter(longWord)
+    : v === 'shva' ? WORDS.filter(hasShva)
+    : v === 'hataf' ? WORDS.filter(hasHataf)
+    : v === 'gnuva' ? WORDS.filter(hasGnuva)
+    : WORDS;
   const ex = src.filter(w => w.letters.every(l => kl.has(l)) && w.vowels.every(x => kv.has(x)));
   if (ex.length >= 3) return ex;
+  if (v === 'shva' || v === 'hataf' || v === 'gnuva') return src;
   if (v) return wordPool();
   let p = WORDS.filter(w => w.vowels.every(x => kv.has(x)));
   if (p.length < 3) p = WORDS;
   return p;
 }
+const readInsKey = v => v === 'hataf' ? 'hataf' : v === 'gnuva' ? 'gnuva' : 'read';
 ENTER.read = () => { rd = { q: 0, total: takeN(settings.readLen), results: [], v: takeV(defaultWordV()) }; nextWord(true); };
 function pickWord() {
   const p = wordPool(rd.v);
@@ -2177,7 +2380,7 @@ function nextWord(first) {
   if (rd.q >= rd.total) return finish(rd.results);
   dots($('#rdDots'), rd.total, rd.q);
   const w = pickWord(); rd.w = w; rd.firstTry = true; rd.stage = 'parts';
-  const g = setGuide('read');
+  const ik = readInsKey(rd.v), g = setGuide(ik);
   const box = $('#rdWord'); box.className = 'word'; box.innerHTML = '';
   $('#rdPics').innerHTML = ''; $('#rdNext').classList.add('hidden');
   const parts = w.s.split('|');
@@ -2202,7 +2405,7 @@ function nextWord(first) {
     return c;
   });
   box.onclick = null;
-  if (first) Sound.play([insItem('read')], g);
+  if (first) Sound.play([insItem(ik)], g);
 }
 function joinWord(w, box) {
   rd.stage = 'whole';
@@ -2261,12 +2464,35 @@ function sylOptions(t, letters, groups) {
   const clash = o => used.some(u => u.item.key === o.item.key || (u.g === o.g && sameSound(u.id, o.id)) || u.disp === o.disp);
   const add = o => { if (!clash(o)) used.push(o); };
   const og = shuffle(groups.filter(g => g !== t.v.g));
-  if (og.length) add(mk(t.id, dispVowel(og[0])));
+  if (og.length) add(mk(t.id, dispVowel(og[0], t.id)));
   const look = shuffle(lookalikes(t.id).filter(x => letters.includes(x)));
   if (look.length) add(mk(look[0], t.v));
   const gs = groups.length ? groups : [t.v.g];
   let guard = 0;
-  while (used.length < 3 && guard++ < 200) add(mk(rnd(letters), dispVowel(rnd(gs))));
+  while (used.length < 3 && guard++ < 200) { const id = rnd(letters); add(mk(id, dispVowel(rnd(gs), id))); }
+  return { target, options: shuffle(used) };
+}
+function shvaNaPool() {
+  const kl = new Set(learnedLetters()), all = WORDS.filter(hasShvaNaStart);
+  const ex = all.filter(w => w.fc && kl.has(w.fc.id));
+  return ex.length >= 3 ? ex : all;
+}
+function shvaNaOptions(t, letters) {
+  const mk = (id, v) => ({ id, g: v.g, disp: withV(L[id].ch, v), item: sylItem(id, v.g) });
+  const target = mk(t.id, V.shva), used = [target];
+  const clash = o => used.some(u => u.item.key === o.item.key || (u.g === o.g && sameSound(u.id, o.id)) || u.disp === o.disp);
+  const add = o => { if (!clash(o)) used.push(o); };
+  // Never offer segol/tsere (e) against shva-na, since in Modern Hebrew they sound nearly identical
+  const og = shuffle(['a', 'i', 'o', 'u']);
+  add(mk(t.id, dispVowel(og[0], t.id)));
+  const look = shuffle(lookalikes(t.id).filter(x => letters.includes(x) && !sameSound(x, t.id)));
+  if (look.length) add(mk(look[0], V.shva));
+  let guard = 0;
+  while (used.length < 3 && guard++ < 200) {
+    const id = rnd(letters);
+    if (!sameSound(id, t.id)) add(mk(id, V.shva));
+  }
+  while (used.length < 3 && guard++ < 300) add(mk(t.id, dispVowel(rnd(og), t.id)));
   return { target, options: shuffle(used) };
 }
 // first-letter mode (beginners): the opening letter alone, against letters that look alike or sound different
@@ -2314,19 +2540,21 @@ function bareSoundOptions(w) {
 }
 ENTER.sound = () => {
   sd = { q: 0, total: takeN(6), results: [], recent: [], mode: takeV(settings.level <= 1 ? 'letter' : 'syl') };
-  const k = sd.mode === 'letter' ? 'soundLetter' : 'sound', g = $('#sdGuide');
+  const k = sd.mode === 'letter' ? 'soundLetter' : sd.mode === 'shva-na' ? 'shvaNa' : 'sound', g = $('#sdGuide');
   g.textContent = INS[k]; g.onclick = () => Sound.play([insItem(k)], g);
   nextSound(true);
 };
 function nextSound(first) {
   if (sd.q >= sd.total) return finish(sd.results);
   dots($('#sdDots'), sd.total, sd.q);
-  const letterMode = sd.mode === 'letter', bare = sd.mode === 'plain';
-  const pool = letterMode ? letterPool() : bare ? barePool() : soundPool();
+  const letterMode = sd.mode === 'letter', bare = sd.mode === 'plain', shvaNa = sd.mode === 'shva-na';
+  const pool = letterMode ? letterPool() : bare ? barePool() : shvaNa ? shvaNaPool() : soundPool();
   const w = fresh(sd.mode, pool, sd.recent); sd.w = w; sd.firstTry = true; sd.locked = false;
   const { target, options } = letterMode
     ? letterOptions(w.fc.id, learnedLetters().filter(id => !L[id].base))
-    : bare ? bareSoundOptions(w) : sylOptions(w.fc, learnedLetters(), learnedGroups());
+    : bare ? bareSoundOptions(w)
+    : shvaNa ? shvaNaOptions(w.fc, learnedLetters())
+    : sylOptions(w.fc, learnedLetters(), learnedGroups());
   const pic = $('#sdPic'); pic.innerHTML = picHTML(w.e); pic.onclick = () => Sound.play([wordItem(w)], pic);
   const box = $('#sdChoices'); box.innerHTML = '';
   options.forEach(o => {
@@ -2350,35 +2578,57 @@ function nextSound(first) {
     };
     box.appendChild(b);
   });
-  Sound.play(first ? [insItem(letterMode ? 'soundLetter' : 'sound'), wordItem(w)] : [wordItem(w)], pic);
+  const ik = letterMode ? 'soundLetter' : shvaNa ? 'shvaNa' : 'sound';
+  Sound.play(first ? [insItem(ik), wordItem(w)] : [wordItem(w)], pic);
 }
 
 /* ================= SYLLABLE ROWS (fluency, no guessing from pictures) ================= */
 let rw = {};
 // variant 'plain': a row of short words without nikud (syllables without nikud cannot be told apart)
-ENTER.rows = () => { rw = { q: 0, total: takeN(4), results: [], v: takeV(null), recent: [] }; nextRow(true); };
+ENTER.rows = () => {
+  rw = { q: 0, total: takeN(4), results: [], v: takeV(null), recent: [] };
+  const ik = rw.v === 'shva-nach' ? 'shvaNach' : 'rows', g = $('#rows .guide');
+  g.textContent = INS[ik]; g.onclick = () => Sound.play([insItem(ik)], g);
+  nextRow(true);
+};
 function wordRow() {
   const pool = wordPool('easy').filter(w => !MALE_FIX[w.w]), row = [];
   while (row.length < 4) row.push(fresh('rowWords', pool, rw.recent));
   return row.map(w => ({ text: male(w.w), item: wordItem(w) }));
 }
+function shvaNachRow() {
+  const kl = new Set(learnedLetters());
+  const ex = SHVA_NACH_PARTS.filter(x => x.letters.every(l => kl.has(l)));
+  const pool = ex.length >= 5 ? ex : SHVA_NACH_PARTS, row = [];
+  while (row.length < 5) row.push(fresh('shvaNachRow', pool, rw.recent));
+  return row.map(x => ({ text: x.p, item: partItem(x.p) }));
+}
 function makeRow(kind) {
   const letters = shuffle(learnedLetters());
   const vs = learnedVowels().filter(id => id !== 'shva');
   const vv = (vs.length ? vs : ['kamatz']).map(id => V[id]);
-  if (kind === 'letter' && new Set(vv.map(v => v.g)).size >= 2) { const id = letters[0]; return shuffle(vv).slice(0, 5).map(v => ({ id, v })); }
+  const pickV = id => {
+    const compat = vv.filter(v => !v.guttural || GUTTURALS.includes(id));
+    return compat.length ? rnd(compat) : VOWELS.find(v => !v.guttural);
+  };
+  if (kind === 'letter' && new Set(vv.map(v => v.g)).size >= 2) {
+    const id = letters[0];
+    const compat = shuffle(vv.filter(v => !v.guttural || GUTTURALS.includes(id)));
+    return (compat.length ? compat : [V.kamatz]).slice(0, 5).map(v => ({ id, v }));
+  }
   if (kind === 'mixed') {
     const out = [], seen = new Set(); let g = 0;
-    while (out.length < 5 && g++ < 100) { const id = rnd(letters), v = rnd(vv), k = id + v.id; if (!seen.has(k)) { seen.add(k); out.push({ id, v }); } }
+    while (out.length < 5 && g++ < 100) { const id = rnd(letters), v = pickV(id), k = id + v.id; if (!seen.has(k)) { seen.add(k); out.push({ id, v }); } }
     return out;
   }
-  const v = rnd(vv);
+  const v = rnd(vv.filter(x => !x.guttural)) || V.kamatz;
   return letters.slice(0, 5).map(id => ({ id, v }));
 }
 function nextRow(first) {
   if (rw.q >= rw.total) return finish(rw.results);
   dots($('#rwDots'), rw.total, rw.q);
   const row = rw.v === 'plain' ? wordRow()
+    : rw.v === 'shva-nach' ? shvaNachRow()
     : makeRow(['vowel', 'letter', 'mixed'][rw.q % 3]).map(x => ({ text: withV(L[x.id].ch, x.v), item: sylItem(x.id, x.v.g) }));
   const box = $('#rwRow'); box.innerHTML = ''; box.classList.toggle('words', rw.v === 'plain');
   const next = $('#rwNext'); next.classList.add('hidden');
@@ -2394,7 +2644,8 @@ function nextRow(first) {
     box.appendChild(c);
     return c;
   });
-  if (first) Sound.play([insItem('rows')], $('#rows .guide'));
+  const ik = rw.v === 'shva-nach' ? 'shvaNach' : 'rows';
+  if (first) Sound.play([insItem(ik)], $('#rows .guide'));
 }
 function moveCur(chips, c) {
   const idx = chips.indexOf(c);
@@ -2733,16 +2984,36 @@ function missSpots(w) {
   });
 }
 function missPool(v) {
+  if (v === 'finals') {
+    const endsFinal = w => { const gs = graphemes(w.w), last = gs[gs.length - 1] || '', id = unitOf(last); return !!(id && L[id] && L[id].base); };
+    const all = WORDS.filter(endsFinal);
+    const kl = new Set(learnedLetters()), kv = new Set(learnedVowels());
+    const ex = all.filter(w => w.letters.every(l => kl.has(l)) && w.vowels.every(x => kv.has(x)));
+    return ex.length >= 3 ? ex : all;
+  }
   const ok = w => graphemes(w.w).length >= 2 && missSpots(w).length;
   let p = wordPool(v).filter(ok); if (p.length >= 3) return p;
   p = wordPool().filter(ok); return p.length >= 3 ? p : WORDS.filter(ok);
 }
-ENTER.miss = () => { ms = { q: 0, total: takeN(5), results: [], recent: [], v: takeV(defaultWordV()) }; nextMiss(true); };
+function finalLetterOptions(id) {
+  const mk = x => ({ id: x, disp: L[x].ch, item: nameItem(x) });
+  const target = mk(id), used = [target];
+  used.push(mk(L[id].base));
+  const others = shuffle(FINALS.filter(f => f.id !== id));
+  if (others.length) used.push(mk(others[0].id));
+  return { target, options: shuffle(used) };
+}
+ENTER.miss = () => {
+  ms = { q: 0, total: takeN(5), results: [], recent: [], v: takeV(defaultWordV()) };
+  const ik = ms.v === 'finals' ? 'missFinals' : 'miss', g = $('#miss .guide');
+  g.textContent = INS[ik]; g.onclick = () => Sound.play([insItem(ik)], g);
+  nextMiss(true);
+};
 function nextMiss(first) {
   if (ms.q >= ms.total) return finish(ms.results);
   dots($('#msDots'), ms.total, ms.q);
   const w = fresh('miss', missPool(ms.v), ms.recent); ms.w = w; ms.firstTry = true; ms.locked = false;
-  const gs = graphemes(w.w), pos = rnd(missSpots(w)), gr = gs[pos];
+  const gs = graphemes(w.w), pos = ms.v === 'finals' ? gs.length - 1 : rnd(missSpots(w)), gr = gs[pos];
   const box = $('#msWord'); box.innerHTML = '';
   // one inline run, so the letters keep their right-to-left order around the gap
   const line = el('span', '', ''); box.appendChild(line);
@@ -2751,7 +3022,9 @@ function nextMiss(first) {
   line.appendChild(blank);
   if (pos < gs.length - 1) line.appendChild(document.createTextNode(gs.slice(pos + 1).join('')));
   const pic = $('#msPic'); pic.innerHTML = picHTML(w.e); pic.onclick = () => Sound.play([wordItem(w)], pic);
-  const { target, options } = letterOptions(unitOf(gr), learnedLetters().filter(id => !L[id].base));
+  const { target, options } = ms.v === 'finals'
+    ? finalLetterOptions(unitOf(gr))
+    : letterOptions(unitOf(gr), learnedLetters().filter(id => !L[id].base));
   const ch = $('#msChoices'); ch.innerHTML = '';
   let misses = 0;
   options.forEach(o => {
@@ -2776,7 +3049,8 @@ function nextMiss(first) {
     };
     ch.appendChild(b);
   });
-  Sound.play(first ? [insItem('miss'), wordItem(w)] : [wordItem(w)], pic);
+  const ik = ms.v === 'finals' ? 'missFinals' : 'miss';
+  Sound.play(first ? [insItem(ik), wordItem(w)] : [wordItem(w)], pic);
 }
 
 /* ================= MISSING WORD (read a sentence, choose the word that makes sense) ================= */
@@ -3054,34 +3328,49 @@ const LEVELS = [
   { name: 'אוֹתִיּוֹת', about: 'מַכִּירִים אֶת הָאוֹתִיּוֹת',
     acts: [['board', null, 'א ב', 'אוֹתִיּוֹת', 'לוֹחֲצִים עַל אוֹת, וְשׁוֹמְעִים אֶת הַשֵּׁם שֶׁלָּהּ'],
            ['listen', 'name', '👂 א', 'אֵיזוֹ אוֹת?', 'שׁוֹמְעִים שֵׁם שֶׁל אוֹת, וּמוֹצְאִים אוֹתָהּ'],
-           ['sound', 'letter', '🐟 ד', 'אוֹת רִאשׁוֹנָה', 'רוֹאִים תְּמוּנָה, וּמוֹצְאִים בְּאֵיזוֹ אוֹת הִיא מַתְחִילָה']],
-    lesson: [['listen', 4, 'name'], ['sound', 3, 'letter'], ['listen', 3, 'name']],
-    test: [['listen', 6, 'name'], ['sound', 4, 'letter']] },
-  { name: 'אוֹת וְנִקּוּד', about: 'אוֹת וְנִקּוּד בְּיַחַד: בָּ, מִ, לוֹ',
+           ['sound', 'letter', '🐟 ד', 'אוֹת רִאשׁוֹנָה', 'רוֹאִים תְּמוּנָה, וּמוֹצְאִים בְּאֵיזוֹ אוֹת הִיא מַתְחִילָה'],
+           ['listen', 'finals', 'ך ם ן ף ץ', 'אוֹתִיּוֹת סוֹפִיּוֹת', 'שׁוֹמְעִים שֵׁם שֶׁל אוֹת סוֹפִית, וּמוֹצְאִים אוֹתָהּ']],
+    lesson: [['listen', 3, 'name'], ['sound', 3, 'letter'], ['listen', 3, 'finals'], ['listen', 2, 'name']],
+    test: [['listen', 5, 'name'], ['listen', 2, 'finals'], ['sound', 3, 'letter']] },
+  { name: 'אוֹת וְנִקּוּד', about: 'כָּל הַנִּקּוּד: קָמָץ וּפַתָּח, חִירִיק, צֵירֵי וְסֶגּוֹל, חוֹלָם, שׁוּרוּק וְקֻבּוּץ',
     acts: [['mixer', null, 'בָּ', 'אוֹת וְנִקּוּד', 'בּוֹחֲרִים אוֹת וְנִקּוּד, וְשׁוֹמְעִים אֵיךְ הֵם נִשְׁמָעִים'],
-           ['listen', 'syl', '👂 בָּ', 'אֵיזוֹ הֲבָרָה?', 'שׁוֹמְעִים הֲבָרָה, וּמוֹצְאִים אוֹתָהּ']],
-    lesson: [['listen', 3, 'name'], ['listen', 5, 'syl']],
-    test: [['listen', 8, 'syl']] },
-  { name: 'הֲבָרוֹת', about: 'קוֹרְאִים הֲבָרָה אַחֲרֵי הֲבָרָה',
-    acts: [['rows', null, 'בָּ מָ', 'שׁוּרַת הֲבָרוֹת', 'קוֹרְאִים שׁוּרָה בְּקוֹל, וְלוֹחֲצִים לִבְדֹּק'],
-           ['sound', 'syl', '🐟 דָּ', 'צְלִיל רִאשׁוֹן', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיךְ הִיא מַתְחִילָה']],
-    lesson: [['listen', 4, 'syl'], ['sound', 3, 'syl'], ['rows', 2]],
-    test: [['listen', 4, 'syl'], ['sound', 4, 'syl']] },
+           ['listen', 'vowel', 'בָּ · בִּ · בּוֹ', 'אֵיזֶה נִקּוּד?', 'שׁוֹמְעִים הֲבָרָה, וּבוֹחֲרִים אֶת הַנִּקּוּד הַנָּכוֹן'],
+           ['listen', 'syl', '👂 בָּ', 'אֵיזוֹ הֲבָרָה?', 'שׁוֹמְעִים הֲבָרָה, וּמוֹצְאִים אוֹתָהּ'],
+           ['listen', 'v-a', 'בָּ בַּ', 'קָמָץ וּפַתָּח', 'מְתַרְגְּלִים קָמָץ, פַּתָּח וַחֲטַף פַּתָּח'],
+           ['listen', 'v-i', 'בִּ בִּי', 'חִירִיק', 'מְתַרְגְּלִים חִירִיק וְחִירִיק מָלֵא'],
+           ['listen', 'v-e', 'בֵּ בֶּ', 'צֵירֵי וְסֶגּוֹל', 'מְתַרְגְּלִים צֵירֵי, סֶגּוֹל וַחֲטַף סֶגּוֹל'],
+           ['listen', 'v-o', 'בֹּ בּוֹ', 'חוֹלָם', 'מְתַרְגְּלִים חוֹלָם, חוֹלָם מָלֵא וַחֲטַף קָמָץ'],
+           ['listen', 'v-u', 'בּוּ בֻּ', 'שׁוּרוּק וְקֻבּוּץ', 'מְתַרְגְּלִים שׁוּרוּק וְקֻבּוּץ'],
+           ['listen', 'dagesh', 'בּ · ב', 'דָּגֵשׁ וְשִׁין', 'מַבְחִינִים בֵּין בּ לְ-ב, כּ לְ-כ, פּ לְ-פ, שׁ לְ-שׂ']],
+    lesson: [['listen', 4, 'vowel'], ['listen', 4, 'syl'], ['listen', 3, 'dagesh']],
+    test: [['listen', 5, 'vowel'], ['listen', 4, 'syl'], ['listen', 3, 'dagesh']] },
+  { name: 'הֲבָרוֹת', about: 'הֲבָרוֹת בְּכָל הַנִּקּוּד, וְלִמּוּד שְׁוָא נָח וְשְׁוָא נָע',
+    acts: [['rows', null, 'בָּ מִ לוֹ', 'שׁוּרַת הֲבָרוֹת', 'קוֹרְאִים שׁוּרָה בְּכָל הַנִּקּוּד בְּקוֹל, וְלוֹחֲצִים לִבְדֹּק'],
+           ['sound', 'syl', '🐟 דָּ', 'צְלִיל רִאשׁוֹן', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיךְ הִיא מַתְחִילָה'],
+           ['rows', 'shva-nach', 'אַרְ יַלְ', 'שְׁוָא נָח', 'קוֹרְאִים הֲבָרוֹת סְגוּרוֹת עִם שְׁוָא שֶׁעוֹצֵר אֶת הָאוֹת'],
+           ['listen', 'shva', '👂 יַלְ · יַ', 'שְׁוָא נָח: בּוֹחֲרִים', 'שׁוֹמְעִים הֲבָרָה, וּמַבְחִינִים בֵּין הֲבָרָה סְגוּרָה לִפְתוּחָה'],
+           ['sound', 'shva-na', '🍯 דְּ', 'שְׁוָא נָע', 'שׁוֹמְעִים מִלָּה שֶׁמַּתְחִילָה בִּשְׁוָא נָע, וּמוֹצְאִים אֵיךְ הִיא מַתְחִילָה']],
+    lesson: [['rows', 2], ['sound', 3, 'syl'], ['rows', 2, 'shva-nach'], ['listen', 3, 'shva'], ['sound', 3, 'shva-na']],
+    test: [['listen', 3, 'vowel'], ['sound', 3, 'syl'], ['listen', 3, 'shva'], ['sound', 3, 'shva-na']] },
   { name: 'מִלִּים קְצָרוֹת', about: 'מִלִּים שֶׁל הֲבָרָה אַחַת אוֹ שְׁתַּיִם',
     acts: [['read', 'easy', 'אַ·בָּא', 'קוֹרְאִים לְאַט', 'קוֹרְאִים חֵלֶק אַחֲרֵי חֵלֶק, וּמוֹצְאִים תְּמוּנָה'],
            ['pick', 'easy', '👂 יָד', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בֵּין מִלִּים דּוֹמוֹת'],
            ['build', 'easy', 'גָּ+מָל', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵהַחֲלָקִים'],
            ['miss', 'easy', '🐟 _ג', 'הָאוֹת הַחֲסֵרָה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיזוֹ אוֹת חֲסֵרָה בָּהּ'],
+           ['miss', 'finals', '🌊 יָ_', 'אוֹת סוֹפִית בַּמִּלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֶת הָאוֹת הַסּוֹפִית שֶׁחֲסֵרָה'],
            ['find', 'easy', '👀 🃏', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה, קוֹרְאִים אוֹתָהּ, וּמוֹצְאִים אֶת הַתְּמוּנָה']],
-    lesson: [['read', 3, 'easy'], ['miss', 3, 'easy'], ['pick', 3, 'easy'], ['find', 1, 'easy'], ['build', 2, 'easy']],
+    lesson: [['read', 3, 'easy'], ['miss', 2, 'easy'], ['miss', 2, 'finals'], ['pick', 3, 'easy'], ['find', 1, 'easy'], ['build', 2, 'easy']],
     test: [['pick', 4, 'easy'], ['read', 3, 'easy'], ['build', 2, 'easy']] },
-  { name: 'מִלִּים אֲרֻכּוֹת', about: 'מִלִּים אֲרֻכּוֹת, וּמִלִּים עִם שְׁוָא',
+  { name: 'מִלִּים אֲרֻכּוֹת', about: 'מִלִּים אֲרֻכּוֹת, שְׁוָא, חֲטָפִים וּפַתַח גְּנוּבָה',
     acts: [['read', 'long', 'מְ·נוֹ·רָה', 'קוֹרְאִים לְאַט', 'קוֹרְאִים חֵלֶק אַחֲרֵי חֵלֶק, וּמוֹצְאִים תְּמוּנָה'],
+           ['read', 'shva', 'יַלְ·דָּה', 'מִלִּים עִם שְׁוָא', 'קוֹרְאִים מִלִּים עִם שְׁוָא נָח וּשְׁוָא נָע'],
+           ['read', 'hataf', 'אֲ·נָ·נָס', 'חֲטָפִים', 'קוֹרְאִים מִלִּים עִם חֲטַף פַּתָּח, חֲטַף סֶגּוֹל וַחֲטַף קָמָץ'],
+           ['read', 'gnuva', 'תַּ·פּוּחַ', 'פַּתַח גְּנוּבָה', 'קוֹרְאִים מִלִּים עִם פַּתָּח בַּסּוֹף (חַ / עַ)'],
            ['pick', 'long', '👂 אַרְנָב', 'מוֹצְאִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אוֹתָהּ בֵּין מִלִּים דּוֹמוֹת'],
            ['build', 'long', 'אַרְ+נָב', 'בּוֹנִים מִלָּה', 'שׁוֹמְעִים מִלָּה, וּבוֹנִים אוֹתָהּ מֵהַחֲלָקִים'],
            ['find', 'long', '👀 🃏', 'קוֹרְאִים וּמוֹצְאִים', 'פּוֹתְחִים מִלָּה, קוֹרְאִים אוֹתָהּ, וּמוֹצְאִים אֶת הַתְּמוּנָה'],
            ['miss', 'long', '🐟 _ג', 'הָאוֹת הַחֲסֵרָה', 'שׁוֹמְעִים מִלָּה, וּמוֹצְאִים אֵיזוֹ אוֹת חֲסֵרָה בָּהּ']],
-    lesson: [['read', 3, 'long'], ['pick', 3, 'long'], ['find', 1, 'long'], ['build', 2, 'long']],
+    lesson: [['read', 2, 'shva'], ['read', 2, 'long'], ['pick', 3, 'long'], ['find', 1, 'long'], ['build', 2, 'long']],
     test: [['pick', 4, 'long'], ['find', 1, 'long'], ['build', 2, 'long']] },
   { name: 'מִשְׁפָּטִים', about: 'קוֹרְאִים מִשְׁפָּט קָצָר',
     acts: [['sentence', null, 'דָּג בַּיָּם', 'קוֹרְאִים מִשְׁפָּט', 'קוֹרְאִים מִלָּה אַחֲרֵי מִלָּה, וּמוֹצְאִים תְּמוּנָה'],
@@ -3144,8 +3433,11 @@ const PARTS = [
 const PASS = 0.75;   // share of answers right on the first try that passes a check
 const curLevel = () => Math.min(LEVELS.length, Math.max(1, settings.level || 1));
 function levelKeys(n) {
-  if (n === 1) return learnedLetters().map(id => nameItem(id).key);
-  if (n <= 3) { const gs = learnedGroups(); return learnedLetters().flatMap(id => gs.map(g => sylItem(id, g).key)); }
+  if (n === 1) return [...learnedLetters(), ...FINALS.map(f => f.id)].map(id => nameItem(id).key);
+  if (n <= 3) {
+    const gs = [...new Set(learnedVowels().map(id => V[id].g))].filter(g => n === 3 || g !== 'shva');
+    return learnedLetters().flatMap(id => gs.map(g => sylItem(id, g).key));
+  }
   if (n <= 5) return wordPool(n === 4 ? 'easy' : 'long').map(w => wordItem(w).key);
   if (n === 6) return sentencePool().map(x => sentItem(x).key);
   if (n === 7) return GAPS.map(gapKey);
@@ -3288,7 +3580,7 @@ function levelCard(n, now) {
 }
 function lessonAvailable([t, , v]) {
   if (t === 'sentence') return sentencePool(true).length > 0;
-  if (t === 'sound') return (v === 'letter' ? letterPool() : soundPool(true)).length >= 3;
+  if (t === 'sound') return (v === 'letter' ? letterPool() : v === 'shva-na' ? shvaNaPool() : v === 'plain' ? barePool() : soundPool(true)).length >= 3;
   return true;
 }
 // lesson.mode: 'lesson' (daily practice), 'test' (level check), 'place' (where do we start)
@@ -3302,8 +3594,8 @@ function runSteps(mode, steps, extra) {
 // and a short review of one skill that already passed. A skill at its bar gets no new practice; a skill not reached yet is never offered.
 const TODAY_N = 24;   // about ten minutes of questions
 const SKILL_PRACTICE = {
-  letters: [1, [['listen', 4, 'name'], ['sound', 3, 'letter']]],
-  nikud: [2, [['listen', 4, 'syl'], ['sound', 3, 'syl']]],
+  letters: [1, [['listen', 4, 'name'], ['sound', 3, 'letter'], ['listen', 3, 'finals']]],
+  nikud: [2, [['listen', 4, 'vowel'], ['listen', 4, 'syl'], ['sound', 3, 'syl'], ['listen', 3, 'shva', 3], ['sound', 3, 'shva-na', 3]]],
   words: [4, [['pick', 4, 'easy'], ['read', 3, 'easy'], ['build', 2, 'easy']]],
   long: [5, [['pick', 4, 'long'], ['read', 3, 'long'], ['build', 2, 'long']]],
   sentences: [6, [['sentence', 3], ['gap', 3, null, 7]]],
@@ -3775,8 +4067,10 @@ ENTER.parent = () => {
     id => { settings.letters = settings.letters.includes(id) ? settings.letters.filter(x => x !== id) : [...settings.letters, id]; rerender(); });
   $('#pAllL').onclick = () => { settings.letters = LETTERS.map(l => l.id); rerender(); };
   $('#pNoL').onclick = () => { settings.letters = []; rerender(); };
-  togGroup($('#pVowels'), VOWELS.map(v => [v.id, withV('א', v) + '  ' + plain(v.name)]), id => settings.vowels.includes(id),
+  togGroup($('#pVowels'), VOWELS.map(v => [v.id, withV(v.guttural ? 'א' : 'ב', v) + '  ' + plain(v.name)]), id => settings.vowels.includes(id),
     id => { settings.vowels = settings.vowels.includes(id) ? settings.vowels.filter(x => x !== id) : [...settings.vowels, id]; rerender(); }, 'small');
+  $('#pAllV').onclick = () => { settings.vowels = ALL_VOWELS.slice(); rerender(); };
+  $('#pBasicV').onclick = () => { settings.vowels = ['kamatz', 'patach']; rerender(); };
   togGroup($('#pLevel'), LEVELS.map((lv, i) => [i + 1, `${i + 1} · ${male(lv.name)}`]), n => settings.level === n,
     n => { settings.level = n; settings.levelSet = true; rerender(); }, 'small');
   $('#pLevelNote').textContent = LEVELS.map((lv, i) => { const p = levelProgress(i + 1); return `שלב ${i + 1} – ${p == null ? 'אין נתונים' : Math.round(p * 100) + '%'}${settings.passed.includes(i + 1) ? ' ✓' : ''}`; }).join('   ·   ');
@@ -3803,9 +4097,9 @@ ENTER.parent = () => {
 };
 function renderMap() {
   const m = $('#pMap'); m.innerHTML = '';
-  const gs = ['a', 'e', 'i', 'o', 'u'], gv = g => VOWELS.find(v => v.g === g);
+  const gs = ['a', 'i', 'e', 'o', 'u', 'shva'], gv = g => VOWELS.find(v => v.g === g);
   m.appendChild(el('span', 'mh', ''));
-  gs.forEach(g => m.appendChild(el('span', 'mh', withV('א', gv(g)))));
+  gs.forEach(g => m.appendChild(el('span', 'mh', g === 'shva' ? 'שְׁוָא' : withV('א', gv(g)))));
   learnedLetters().forEach(id => {
     m.appendChild(el('span', 'mh', L[id].ch));
     gs.forEach(g => {

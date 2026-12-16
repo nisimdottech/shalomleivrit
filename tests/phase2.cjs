@@ -28,9 +28,11 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
       const old = await load(st, before);
       // the language track's own activities from level 6 (the right form, he or she, a short conversation) are left out of the comparison
       [now, old].forEach(d => d.document.querySelectorAll('#freeMenu .act').forEach(b => { if (/הַצּוּרָה הַנְּכוֹנָה|הוּא אוֹ הִיא|שִׂיחָה קְצָרָה/.test(b.textContent)) b.remove(); }));
-      // all stages open for now: stages ahead are not greyed and enrichment is open, so those are left out of the comparison
+      // all stages open for now: stages ahead are not greyed and enrichment is open, so those are left out of the comparison;
+      // levels 1-5 gained new nikud, shva, finals, dagesh, hataf and patach-gnuva activities on purpose
       if (E('ALL_OPEN')) [now, old].forEach(d => { d.document.querySelectorAll('#freeMenu .lvl.later').forEach(l => l.classList.remove('later'));
         const en = d.document.querySelector('#freeMenu .part:last-child'); if (en) en.remove(); });
+      [now, old].forEach(d => [...d.document.querySelectorAll('#freeMenu .lvl')].slice(0, 5).forEach(l => l.remove()));
       // all stages open for now: the guided path no longer greys the other stages, so its menu differs on purpose
       for (const sel of [...(E('ALL_OPEN') && E('settings.guided') ? [] : ['#freeMenu']), '#home .top', '#end', '#listen .guide', '#pick .guide', '#placed']) {
         ok(now.document.querySelector(sel).innerHTML === old.document.querySelector(sel).innerHTML, `kids case ${i}: ${sel} same as before`);
@@ -54,7 +56,7 @@ const adultEn = { 'shalom-settings': { level: 4, levelSet: true, guided: true, l
   ok(w.document.querySelectorAll('#freeMenu .lvl').length === 10 && w.document.querySelectorAll('#freeMenu .lvl.dim').length === (E('ALL_OPEN') ? 0 : 9), 'guided adult: all ten levels listed, only the current one not greyed (none while all stages are open)');
   ok(!w.document.querySelector('#freeMenu .lvl.dim .act, #freeMenu .lvl.dim button'), 'guided adult: greyed levels have nothing to tap');
   const acts = [...w.document.querySelector('#freeMenu .pracH').parentNode.querySelectorAll('.act')];
-  ok(acts.length === 6, 'practice shows the 5 activities of level 4 plus the picture-meaning one, got ' + acts.length);
+  ok(acts.length === 7, 'practice shows the 6 activities of level 4 plus the picture-meaning one, got ' + acts.length);
   ok(acts.every(a => !EMOJI.test(a.querySelector('.big').textContent) || a.querySelector('.big').textContent.trim().split(/\s+/).every(t => EMOJI.test(t))), 'menu icons drop the cartoon pictures where letters remain');
   ok(acts.every(a => !a.querySelector('.en')), 'activity names have no English');
   ok(E("document.querySelector('.round.home').textContent") === '→' && E("document.querySelector('#end .softBtn.home').textContent") === 'בַּיִת', 'plain home buttons');

@@ -6,8 +6,8 @@ const rng = (a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>>
   const w = await load();
   const E = s => w.eval(s);
   w.Math.random = rng;
-  const acts = { listen: ['name', 'syl'], sound: ['letter', 'syl', 'plain'], rows: [null, 'plain'], read: ['easy', 'long'], build: ['easy', 'long'],
-    sentence: [null, 'plain'], pick: ['easy', 'long', null, 'plain'], gap: [null, 'plain'], story: [null, 'plain', 'talk'], find: ['easy', 'long', 'mix', 'plain'], miss: ['easy', 'long'], meaning: [null], heshe: [null] };
+  const acts = { listen: ['name', 'syl', 'finals', 'dagesh', 'vowel', 'v-a', 'v-i', 'v-e', 'v-o', 'v-u', 'shva'], sound: ['letter', 'syl', 'shva-na', 'plain'], rows: [null, 'shva-nach', 'plain'], read: ['easy', 'long', 'shva', 'hataf', 'gnuva'], build: ['easy', 'long'],
+    sentence: [null, 'plain'], pick: ['easy', 'long', null, 'plain'], gap: [null, 'plain'], story: [null, 'plain', 'talk'], find: ['easy', 'long', 'mix', 'plain'], miss: ['easy', 'long', 'finals'], meaning: [null], heshe: [null] };
   const next = { listen: 'nextListen', sound: 'nextSound', rows: 'nextRow', read: 'nextWord', build: 'nextBuild', sentence: 'nextSentence', pick: 'nextPick', gap: 'nextGap', story: 'nextStory', find: 'nextFind', miss: 'nextMiss', meaning: 'nextMeaning', heshe: 'nextHeshe' };
   const state = { listen: 'ls', sound: 'sd', rows: 'rw', read: 'rd', build: 'bd', sentence: 'st', pick: 'pk', gap: 'gp', story: 'sy', find: 'fd', miss: 'ms', meaning: 'mn', heshe: 'hs' };
   const fails = {};

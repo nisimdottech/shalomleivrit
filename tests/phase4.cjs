@@ -36,7 +36,7 @@ const ABOVE = { 4: s => s[0] === 'form' || s[0] === 'sentence' || s[0] === 'gap'
   ok(td && td.querySelector('.en') && /Today: Short words · New in this level · Review/.test(td.querySelector('.en').textContent), 'Today line help in English');
   const ph = w.document.querySelector('#freeMenu .pracH');
   ok(ph && /תִּרְגּוּל נוֹסָף/.test(ph.textContent) && /Extra practice/.test(ph.textContent), 'free choice sits under Extra practice');
-  ok(ph && ph.parentNode.querySelectorAll('.act').length === 6, 'Extra practice keeps every activity of the level');
+  ok(ph && ph.parentNode.querySelectorAll('.act').length === 7, 'Extra practice keeps every activity of the level');
 
   // Continue runs today's session to the end
   tap(w, '#dashGo');
