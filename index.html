@@ -111,6 +111,44 @@
   .holdTip { position: fixed;background: var(--ink); color: var(--bg); font-size: 16px; padding: 6px 12px; border-radius: 10px; z-index: 5; animation: rise .2s ease both; }
   #parentBtn.holding { box-shadow: inset 0 0 0 30px var(--accent-soft); transition: box-shadow 2s linear; }
 
+  /* syllabus (gradual study plan on the home screen) & lesson intro */
+  .syllabus { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 880px; }
+  .sylHero { border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 26px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .sylHeroTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .sylHeroTop b { font-size: clamp(20px, 4.6vw, 26px); font-family: var(--read); }
+  .sylCount { font-size: 16px; font-weight: 700; color: var(--accent); direction: ltr; }
+  .sylHero .bar { width: 100%; height: 10px; border-radius: 5px; }
+  .sylHeroTitle { font-size: clamp(22px, 5vw, 28px); font-weight: 700; font-family: var(--read); }
+  .sylHeroSub { font-size: clamp(16px, 3.6vw, 19px); color: var(--text2); }
+  .sylHeroBtns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .sylHeroBtns .lessonBtn { margin-top: 0; flex: 1 1 220px; }
+  .sylGroup { display: flex; flex-direction: column; gap: 8px; }
+  .sylGroupHead { font-size: clamp(18px, 4.2vw, 22px); font-weight: 700; color: var(--warnInk); padding: 4px 4px 0; font-family: var(--read); }
+  .sylList { display: flex; flex-direction: column; gap: 8px; }
+  .sylItem { display: flex; align-items: center; gap: 12px; width: 100%; text-align: right; background: var(--paper); border: 2px solid var(--line); border-radius: 20px; padding: 10px 14px; }
+  .sylItem:active { transform: scale(.99); background: var(--accent-soft); }
+  .sylItem.now { border-color: var(--accent); background: var(--accent-soft); }
+  .sylItem.done { border-color: var(--good); }
+  .sylNum { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); display: grid; place-items: center; font-size: 18px; font-weight: 700; color: var(--accent); }
+  .sylItem.now .sylNum { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
+  .sylItem.done .sylNum { background: var(--good); border-color: var(--good); color: #fff; }
+  .sylTxt { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; }
+  .sylTxt b { font-size: clamp(18px, 4.2vw, 22px); font-family: var(--read); }
+  .sylTxt small { font-size: clamp(14px, 3.2vw, 17px); color: var(--soft); line-height: 1.4; }
+  .sylBadge { font-size: clamp(16px, 3.6vw, 21px); font-weight: 700; color: var(--accent); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px; white-space: nowrap; font-family: var(--read); }
+  .freeWrap { width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 14px; }
+  .freeToggle { width: 100%; background: var(--paper); border: 2px solid var(--line); border-radius: 18px; padding: 12px 16px; font-size: clamp(17px, 4vw, 21px); font-weight: 700; color: var(--text2); display: flex; align-items: center; justify-content: space-between; font-family: var(--he); }
+  .freeWrap.collapsed #freeMenu { display: none; }
+  html[data-look="adult"] .freeToggle { display: none; }
+  html[data-look="adult"] .freeWrap.collapsed #freeMenu { display: flex; }
+  .introGrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; max-width: 840px; }
+  .inCard { min-width: clamp(128px, 28vw, 180px); background: var(--paper); border: 3px solid var(--line); border-radius: 22px; padding: 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: rise .25s ease both; }
+  .inCard:active { transform: scale(.96); }
+  .inCard.read { border-color: var(--good); background: var(--good-soft); }
+  .inCard .inBig { font-size: clamp(44px, 10vw, 72px); font-weight: 700; line-height: 1.25; font-family: var(--read); color: var(--accent); }
+  .inCard .inSub { font-size: clamp(17px, 3.8vw, 22px); font-weight: 700; font-family: var(--read); }
+  .inCard .inEx { font-size: clamp(18px, 4vw, 24px); color: var(--text2); font-family: var(--read); display: flex; align-items: center; gap: 6px; }
+
   /* letters board */
   .focus { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 40px); background: var(--paper);
     border: 2px solid var(--line); border-radius: 28px; padding: 10px 26px; min-height: 150px; width: 100%; max-width: 720px; }
@@ -427,7 +465,11 @@
     <button class="round" id="parentBtn" aria-label="הורים"><span>⚙</span>הוֹרִים</button>
   </div>
   <div class="stage">
-    <div class="menu" id="freeMenu"></div>
+    <div class="syllabus" id="syllabus"></div>
+    <div class="freeWrap" id="freeWrap">
+      <button class="freeToggle" id="freeToggle" type="button" aria-expanded="false"></button>
+      <div class="menu" id="freeMenu"></div>
+    </div>
   </div>
   <div class="parentHint">להורים: לחיצה ארוכה על ⚙ פותחת הגדרות – אילו אותיות ותנועות כבר נלמדו, והקלטת הצלילים בקול שלכם.</div>
 </section>
@@ -454,6 +496,16 @@
     </div>
     <div class="vrow" id="mxVowels"></div>
     <div class="lrow" id="mxLetters"></div>
+  </div>
+</section>
+
+<!-- ============ LESSON INTRO (meet new letters, nikud, or rules) ============ -->
+<section id="intro" class="screen">
+  <div class="top"><button class="round home" aria-label="בית">🏠</button><div class="title" id="inTitle"></div></div>
+  <button class="guide" id="inGuide"></button>
+  <div class="stage">
+    <div class="introGrid" id="inCards"></div>
+    <button class="softBtn" id="inNext">מְתַרְגְּלִים ←</button>
   </div>
 </section>
 
@@ -1028,7 +1080,9 @@ const INS = {
   shvaNach: 'קוֹרְאִים הֲבָרָה סְגוּרָה עִם שְׁוָא נָח, וְלוֹחֲצִים לִבְדֹּק',
   missFinals: 'שׁוֹמְעִים אֶת הַמִּלָּה, וּמוֹצְאִים אֶת הָאוֹת הַסּוֹפִית שֶׁחֲסֵרָה',
   hataf: 'קוֹרְאִים מִלִּים עִם חֲטָפִים, חֵלֶק אַחֲרֵי חֵלֶק',
-  gnuva: 'פַּתָּח בְּסוֹף הַמִּלָּה נִשְׁמָע לִפְנֵי הָאוֹת. קוֹרְאִים לְאַט'
+  gnuva: 'פַּתָּח בְּסוֹף הַמִּלָּה נִשְׁמָע לִפְנֵי הָאוֹת. קוֹרְאִים לְאַט',
+  intro: 'מַכִּירִים מָה חָדָשׁ בַּשִּׁעוּר: לוֹחֲצִים עַל כָּל כַּרְטִיס וּמַקְשִׁיבִים',
+  syllabusDone: 'סִיַּמְנוּ אֶת הַשִּׁעוּר! כָּל הַכָּבוֹד'
 };
 const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen: 'שומעים ובוחרים', read: 'קוראים לאט', whole: 'כל המילה', pic: 'איזו תמונה',
   sound: 'צליל ראשון', rows: 'שורת הברות', build: 'בונים מילה', sentence: 'קוראים משפט', sentWhole: 'כל המשפט', sentPic: 'תמונה למשפט',
@@ -1038,7 +1092,7 @@ const INS_LABEL = { board: 'אותיות', mixer: 'אות וניקוד', listen:
   find: 'קוראים ומוצאים', findFirst: 'קודם פותחים מילה', miss: 'האות החסרה', meaning: 'מה זה אומר', form: 'הצורה הנכונה', heshe: 'הוא או היא', talk: 'שיחה קצרה',
   finalPass: 'עברנו מבחן סיום', finalMore: 'מבחן סיום: עוד תרגול', partD: 'חלק ד', longStory: 'סיפור ארוך', reread: 'קוראים שוב',
   finals: 'אותיות סופיות', dagesh: 'דגש ושין', vowel: 'איזה ניקוד', shva: 'שווא', shvaNa: 'שווא נע', shvaNach: 'שווא נח',
-  missFinals: 'אות סופית חסרה', hataf: 'חטפים', gnuva: 'פתח גנובה' };
+  missFinals: 'אות סופית חסרה', hataf: 'חטפים', gnuva: 'פתח גנובה', intro: 'היכרות', syllabusDone: 'סיום שיעור בתוכנית' };
 
 
 
@@ -1280,7 +1334,7 @@ function partItem(p) {
 
 /* ================= SAVE ================= */
 const DEF = { letters: LETTERS.map(l => l.id), vowels: ALL_VOWELS.slice(), rate: 0.85, len: 8, readLen: 5, level: 1, font: 'book', cues: true, packVoice: 'he-IL-AvriNeural', theme: 'light', size: 1, guided: false,
-  voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {}, passed: [],
+  voice: '', ttsWords: 'natural', ttsSyl: 'natural', sylFix: {}, say: {}, passed: [], doneLessons: [], planStart: 1,
   // who is learning: { age: 'child'|'teen'|'adult', native: 'he'|'en'|'ru'|…, ui: 'he'|'en' }; skills: placement scores by skill
   learner: null, skills: null,
   // the look can be set by hand in Settings: 'auto' (by age), 'kids' or 'adult'
@@ -1290,6 +1344,7 @@ let hadSavedSettings = false;
 try { const raw = localStorage.getItem('shalom-settings'); hadSavedSettings = !!raw; Object.assign(settings, JSON.parse(raw || '{}')); } catch (e) {}
 if (!settings.levelSet) settings.level = 1;
 if (!Array.isArray(settings.passed)) settings.passed = [];
+if (!Array.isArray(settings.doneLessons)) settings.doneLessons = [];
 // two teaching approaches: 'reading' for Hebrew speakers learning to read (no translation needed),
 // 'language' for speakers of another language learning Hebrew (meaning and vocabulary first);
 // and two looks: 'kids' and 'adult'. No answer yet (and every device from before this) = a Hebrew-speaking child, as the app always was.
@@ -1619,7 +1674,7 @@ function combineStats() {
 }
 combineStats();
 // settings shared between the family's devices (voice, speed, colours and size stay per device)
-const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked', 'enrich'];
+const SYNC_KEYS = ['letters', 'vowels', 'level', 'levelSet', 'passed', 'doneLessons', 'planStart', 'len', 'readLen', 'guided', 'font', 'cues', 'packVoice', 'ttsWords', 'ttsSyl', 'sylFix', 'say', 'learner', 'skills', 'lookPref', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked', 'enrich'];
 // every synced setting carries the time it was last changed, so two devices that change different settings both keep their change
 // (older versions kept one time for all settings: it becomes the starting time of each one)
 let settingsKT = lsGet('shalom-settings-kt', null);
@@ -1648,13 +1703,13 @@ const keySnap = Object.fromEntries(SYNC_KEYS.map(k => [k, JSON.stringify(setting
 // different sounds, passing different levels or reading a story on different days all keep theirs.
 // Each entry (a path inside the object) carries its own change time; a time with no entry left means it was removed.
 // A reset clears a key at a time: entries from before it are dropped on every device, even ones this device never saw.
-const LEAF_KEYS = ['sylFix', 'say', 'passed', 'enrich'];
+const LEAF_KEYS = ['sylFix', 'say', 'passed', 'doneLessons', 'enrich'];
 const setOf = a => Object.fromEntries((Array.isArray(a) ? a : []).map(x => [x, 1]));
-// passed levels: a set of levels. Stories read again: a set of finished stories, and for the story being read, a set of days
-const asTree = (k, v) => k === 'passed' ? setOf(v)
+// passed levels and completed syllabus lessons: sets of numbers. Stories read again: finished stories and reading days
+const asTree = (k, v) => k === 'passed' || k === 'doneLessons' ? setOf(v)
   : k === 'enrich' ? { done: setOf(v && v.done), again: v && v.again ? { [v.again.id]: setOf(v.again.days) } : {} } : v;
 const fromTree = (k, o) => {
-  if (k === 'passed') return Object.keys(o).map(Number).sort((a, b) => a - b);
+  if (k === 'passed' || k === 'doneLessons') return Object.keys(o).map(Number).sort((a, b) => a - b);
   if (k !== 'enrich') return o;
   const ids = LONG_STORIES.map(x => x.id), idOf = t => ids.find(i => String(i) === t) ?? t;
   const done = Object.keys(o.done || {}).map(idOf), started = Object.keys(o.again || {}).map(idOf).filter(i => !done.includes(i));
@@ -1710,10 +1765,15 @@ function resetMyStatsAt(t) {
   statsLog.forEach(([k, ok]) => { const x = myStats[k] || (myStats[k] = { n: 0, w: 0, label: labels[k] || '' }); x.n++; if (!ok) x.w++; });
 }
 
-// the placement check uses every letter and nikud, whatever the parent has chosen so far
-let placing = false;
-const learnedLetters = () => { if (placing) return LETTERS.map(x => x.id); const l = settings.letters.filter(id => L[id] && !L[id].base); return l.length >= 3 ? l : LETTERS.map(x => x.id); };
-const learnedVowels = () => placing ? ALL_VOWELS : settings.vowels.filter(id => V[id]);
+// the placement check uses every letter and nikud, whatever the parent has chosen so far;
+// lessonScope restricts pools cumulatively during a syllabus lesson without altering parent Settings.
+let placing = false, lessonScope = null;
+const learnedLetters = () => {
+  if (placing) return LETTERS.map(x => x.id);
+  if (lessonScope && lessonScope.letters) return lessonScope.letters;
+  const l = settings.letters.filter(id => L[id] && !L[id].base); return l.length >= 3 ? l : LETTERS.map(x => x.id);
+};
+const learnedVowels = () => placing ? ALL_VOWELS : (lessonScope && lessonScope.vowels ? lessonScope.vowels : settings.vowels.filter(id => V[id]));
 
 /* ================= RECORDINGS (IndexedDB) ================= */
 const Rec = {
@@ -2025,12 +2085,13 @@ function fresh(tag, pool, round) {
   return x;
 }
 PRACTICE.forEach(id => $(`#${id} .top`).appendChild(el('span', 'step', '')));
+$('#intro .top').appendChild(el('span', 'step', ''));
 function go(id) {
   navGen++;
   Sound.stop();
   if (id !== 'parent' && id !== 'recwiz') Mic.close();
   if (current === 'recwiz' && id !== 'recwiz') { wizHalt(); wiz = null; }
-  if (id === 'home' || id === 'parent' || id === 'start') { lesson = null; placing = false; }
+  if (id === 'home' || id === 'parent' || id === 'start') { lesson = null; placing = false; lessonScope = null; }
   if (PRACTICE.includes(id) && !lesson) { lastRound = id; lastV = roundV; }
   $$('.step').forEach(s => s.textContent = lesson ? `${lesson.i + 1} / ${lesson.steps.length}` : '');
   current = id;
@@ -2186,7 +2247,14 @@ ENTER.listen = () => {
   nextListen(true);
 };
 function weightedPick(cands) {
-  const ws = cands.map(c => { const s = stats[c.item.key] || { n: 0, w: 0 }; const err = (s.w + 0.5) / (s.n + 1); return (1 + 4 * err) * (recentKeys.includes(c.item.key) ? 0.08 : 1); });
+  const fl = lessonScope && lessonScope.focusLetters;
+  const fv = lessonScope && lessonScope.focusVowels;
+  const ws = cands.map(c => {
+    const s = stats[c.item.key] || { n: 0, w: 0 };
+    const err = (s.w + 0.5) / (s.n + 1);
+    const boost = (fl && fl.length && fl.includes(c.id) ? 3 : 1) * (fv && fv.length && c.g && fv.some(v => V[v] && V[v].g === c.g) ? 2.5 : 1);
+    return (1 + 4 * err) * boost * (recentKeys.includes(c.item.key) ? 0.08 : 1);
+  });
   let r = Math.random() * ws.reduce((a, b) => a + b, 0);
   for (let i = 0; i < cands.length; i++) { r -= ws[i]; if (r <= 0) return cands[i]; }
   return cands[cands.length - 1];
@@ -2275,7 +2343,8 @@ function makeListenItem() {
       return list.map(v => opt(id, fg, v));
     });
     const t = weightedPick(cands), used = [t];
-    const og = shuffle(allGroups.filter(g => g !== fg));
+    const lOther = lGroups.filter(g => g !== fg);
+    const og = shuffle(lOther.length ? lOther : allGroups.filter(g => g !== fg));
     addUnique(used, opt(t.id, og[0]), true);
     const look = shuffle(lookalikes(t.id).filter(x => letters.includes(x) && !sameSound(x, t.id)));
     if (look.length) addUnique(used, opt(look[0], fg), true);
@@ -2365,12 +2434,24 @@ function wordPool(v) {
   if (p.length < 3) p = WORDS;
   return p;
 }
+function focusWords(pool) {
+  if (!lessonScope || Math.random() >= 0.7) return pool;
+  if (lessonScope.focusVowels && lessonScope.focusVowels.length) {
+    const f = pool.filter(w => w.vowels.some(v => lessonScope.focusVowels.includes(v)));
+    if (f.length >= 3) return f;
+  }
+  if (lessonScope.focusLetters && lessonScope.focusLetters.length) {
+    const f = pool.filter(w => w.letters.some(l => lessonScope.focusLetters.includes(l)));
+    if (f.length >= 3) return f;
+  }
+  return pool;
+}
 const readInsKey = v => v === 'hataf' ? 'hataf' : v === 'gnuva' ? 'gnuva' : 'read';
 ENTER.read = () => { rd = { q: 0, total: takeN(settings.readLen), results: [], v: takeV(defaultWordV()) }; nextWord(true); };
 function pickWord() {
-  const p = wordPool(rd.v);
-  let avail = p.filter(w => !recentWords.includes(w.w));
-  if (!avail.length) avail = p;
+  const p = wordPool(rd.v), src = focusWords(p);
+  let avail = src.filter(w => !recentWords.includes(w.w));
+  if (!avail.length) avail = src;
   const w = rnd(avail);
   recentWords.push(w.w); if (recentWords.length > Math.max(1, Math.floor(p.length * 0.6))) recentWords.shift();
   return w;
@@ -2506,7 +2587,7 @@ function letterOptions(id, letters) {
   const mk = x => ({ id: x, disp: L[x].ch, item: nameItem(x) });
   const target = mk(id), used = [target];
   const add = x => { if (!used.some(u => u.id === x || sameSound(u.id, x))) used.push(mk(x)); };
-  shuffle(lookalikes(id).filter(x => L[x] && !L[x].base)).slice(0, 1).forEach(add);
+  shuffle(lookalikes(id).filter(x => L[x] && !L[x].base && (!lessonScope || letters.includes(x)))).slice(0, 1).forEach(add);
   let guard = 0;
   while (used.length < 3 && guard++ < 200) add(rnd(letters));
   return { target, options: shuffle(used) };
@@ -2667,7 +2748,7 @@ function nextBuild(first) {
   if (bd.q >= bd.total) return finish(bd.results);
   dots($('#bdDots'), bd.total, bd.q);
   const pool = buildPool(bd.v);
-  const w = fresh('build', pool, bd.recent); bd.w = w; bd.firstTry = true; bd.idx = 0; bd.misses = 0;
+  const w = fresh('build', focusWords(pool), bd.recent); bd.w = w; bd.firstTry = true; bd.idx = 0; bd.misses = 0;
   const parts = w.s.split('|');
   const spare = [...new Set(pool.flatMap(x => x.s.split('|')))].filter(p => !parts.some(q => plain(q) === plain(p)));
   const pic = $('#bdPic'); pic.innerHTML = picHTML(w.e); pic.onclick = () => Sound.play([wordItem(w)], pic);
@@ -2800,7 +2881,7 @@ function nextPick(first) {
   if (pk.q >= pk.total) return finish(pk.results);
   dots($('#pkDots'), pk.total, pk.q);
   const pool = wordPool(pk.v);
-  const w = fresh('pick', pool, pk.recent); pk.w = w; pk.firstTry = true; pk.locked = false;
+  const w = fresh('pick', focusWords(pool), pk.recent); pk.w = w; pk.firstTry = true; pk.locked = false;
   const bare = pk.v === 'plain', face = x => bare ? male(x.w) : x.w;
   const near = (pool.length >= 6 ? pool : WORDS).filter(x => plain(x.w) !== plain(w.w) && face(x) !== face(w))
     .map(x => [x, wordLikeness(w, x)]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
@@ -3322,6 +3403,167 @@ function nextAgain(first) {
   if (first) Sound.play([insItem('reread')], g);
 }
 
+// the reading path as a gradual 21-lesson syllabus: each lesson introduces a small piece, blends listening, reading and building,
+// and unlocks letters and nikud cumulatively so children learn step by step without parents manually toggling settings.
+const SYLLABUS_GROUPS = [
+  { id: 1, name: 'חֵלֶק א · אוֹתִיּוֹת רִאשׁוֹנוֹת וְקָמָץ־פַּתָּח' },
+  { id: 2, name: 'חֵלֶק ב · כָּל הַתְּנוּעוֹת: חִירִיק, צֵירֵי, סֶגּוֹל, חוֹלָם וְשׁוּרוּק' },
+  { id: 3, name: 'חֵלֶק ג · דָּגֵשׁ, סוֹפִיּוֹת, שְׁוָא, חֲטָפִים וּפַתַח גְּנוּבָה' },
+  { id: 4, name: 'חֵלֶק ד · מִלִּים אֲרֻכּוֹת, מִשְׁפָּטִים, סִפּוּרִים וּבְלִי נִקּוּד' }
+];
+const lc = (...ids) => ids.map(id => ({ kind: 'letter', id }));
+const vc = (...ids) => ids.map(id => ({ kind: 'vowel', id }));
+const SYLLABUS = [
+  { id: 1, group: 1, title: 'אוֹתִיּוֹת רִאשׁוֹנוֹת', badge: 'א בּ ג ס',
+    sub: 'מַכִּירִים 4 אוֹתִיּוֹת רִאשׁוֹנוֹת וְשׁוֹמְעִים אוֹתָן בְּמִלִּים',
+    newL: ['alef', 'bet', 'gimel', 'samekh'], newV: ['kamatz', 'patach'], level: 1,
+    intro: lc('alef', 'bet', 'gimel', 'samekh'),
+    steps: [['intro', 1], ['listen', 4, 'name'], ['sound', 3, 'letter']] },
+  { id: 2, group: 1, title: 'קָמָץ וּפַתָּח — מִלִּים רִאשׁוֹנוֹת', badge: 'אַ·בָּא · סַ·בָּא · אַ·גָּס',
+    sub: 'מְחַבְּרִים אֶת 4 הָאוֹתִיּוֹת לְקָמָץ וּפַתָּח וְקוֹרְאִים מִלִּים רִאשׁוֹנוֹת',
+    level: 2, intro: vc('kamatz', 'patach'),
+    steps: [['intro', 1], ['listen', 4, 'syl'], ['rows', 2], ['read', 3, 'easy']] },
+  { id: 3, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ד י מ נ',
+    sub: 'מוֹסִיפִים 4 אוֹתִיּוֹת חֲדָשׁוֹת וְקוֹרְאִים הֲבָרוֹת בְּקָמָץ וּפַתָּח',
+    newL: ['dalet', 'yod', 'mem', 'nun'], level: 2,
+    intro: lc('dalet', 'yod', 'mem', 'nun'),
+    steps: [['intro', 1], ['listen', 4, 'name'], ['sound', 3, 'letter'], ['rows', 2]] },
+  { id: 4, group: 1, title: 'מִלִּים רִאשׁוֹנוֹת בְּקָמָץ וּפַתָּח', badge: 'דָּג · יָד · יָם',
+    sub: 'קוֹרְאִים וּבוֹנִים מִלִּים רִאשׁוֹנוֹת מִ-8 אוֹתִיּוֹת',
+    focusL: ['dalet', 'yod', 'mem', 'nun'], level: 4,
+    steps: [['listen', 3, 'syl'], ['read', 3, 'easy'], ['pick', 3, 'easy'], ['build', 2, 'easy']] },
+  { id: 5, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ל ר פּ ח',
+    sub: 'מַכִּירִים עוֹד 4 אוֹתִיּוֹת וּמְתַרְגְּלִים אוֹתָן בְּקָמָץ וּפַתָּח',
+    newL: ['lamed', 'resh', 'pe', 'het'], level: 2,
+    intro: lc('lamed', 'resh', 'pe', 'het'),
+    steps: [['intro', 1], ['listen', 4, 'name'], ['listen', 3, 'syl'], ['rows', 2]] },
+  { id: 6, group: 1, title: 'קוֹרְאִים וּבוֹנִים עִם 12 אוֹתִיּוֹת', badge: 'סַל · גָּמָל · פָּרָה',
+    sub: 'קוֹרְאִים, בּוֹנִים וּמַשְׁלִימִים מִלִּים מִ-12 אוֹתִיּוֹת',
+    focusL: ['lamed', 'resh', 'pe', 'het'], level: 4,
+    steps: [['sound', 3, 'syl'], ['read', 3, 'easy'], ['build', 2, 'easy'], ['miss', 3, 'easy']] },
+  { id: 7, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ה שׁ ת צ',
+    sub: 'מוֹסִיפִים עוֹד 4 אוֹתִיּוֹת לְ-16 אוֹתִיּוֹת בְּקָמָץ וּפַתָּח',
+    newL: ['he', 'shin', 'tav', 'tsadi'], level: 2,
+    intro: lc('he', 'shin', 'tav', 'tsadi'),
+    steps: [['intro', 1], ['listen', 4, 'name'], ['sound', 3, 'letter'], ['rows', 2]] },
+  { id: 8, group: 1, title: 'חֲזָרָה — קָמָץ וּפַתָּח', badge: 'נָחָשׁ · בָּצָל · מַתָּנָה',
+    sub: 'קוֹרְאִים מִלִּים וּמִשְׁפָּט רִאשׁוֹן מִ-16 אוֹתִיּוֹת בְּקָמָץ וּפַתָּח',
+    focusL: ['he', 'shin', 'tav', 'tsadi'], level: 4,
+    steps: [['read', 3, 'easy'], ['pick', 3, 'easy'], ['find', 1, 'easy'], ['sentence', 1]] },
+  { id: 9, group: 2, title: 'חִירִיק — צְלִיל i', badge: 'בִּ · בִּי',
+    sub: 'לוֹמְדִים חִירִיק וּמַבְחִינִים בֵּין a לְ-i',
+    newV: ['hirik', 'hirik-male'], focusV: ['hirik', 'hirik-male'], level: 2,
+    intro: vc('hirik', 'hirik-male'),
+    steps: [['intro', 1], ['listen', 4, 'v-i'], ['rows', 2], ['read', 3, 'easy']] },
+  { id: 10, group: 2, title: 'אוֹתִיּוֹת חֲדָשׁוֹת וּמִלִּים עִם חִירִיק', badge: 'כּ ע ק ז · אִמָּא · מִיץ',
+    sub: 'מוֹסִיפִים 4 אוֹתִיּוֹת חֲדָשׁוֹת וְקוֹרְאִים מִלִּים עִם חִירִיק',
+    newL: ['kaf', 'ayin', 'kuf', 'zayin'], focusV: ['hirik', 'hirik-male'], level: 4,
+    intro: lc('kaf', 'ayin', 'kuf', 'zayin'),
+    steps: [['intro', 1], ['listen', 3, 'name'], ['pick', 3, 'easy'], ['build', 2, 'easy']] },
+  { id: 11, group: 2, title: 'צֵירֵי וְסֶגּוֹל — צְלִיל e', badge: 'בֵּ · בֶּ',
+    sub: 'לוֹמְדִים צֵירֵי וְסֶגּוֹל וּמַבְחִינִים בֵּין התְּנוּעוֹת שֶׁלָּמַדְנוּ',
+    newV: ['tsere', 'segol'], focusV: ['tsere', 'segol'], level: 2,
+    intro: vc('tsere', 'segol'),
+    steps: [['intro', 1], ['listen', 4, 'v-e'], ['listen', 3, 'vowel'], ['rows', 2]] },
+  { id: 12, group: 2, title: 'מִלִּים וּמִשְׁפָּטִים עִם צֵירֵי וְסֶגּוֹל', badge: 'יֶלֶד · לֶחֶם · גֶּזֶר',
+    sub: 'קוֹרְאִים מִלִּים וּמִשְׁפָּטִים עִם a, i וְ-e',
+    focusV: ['tsere', 'segol'], level: 4,
+    steps: [['sound', 3, 'syl'], ['read', 3, 'easy'], ['build', 2, 'easy'], ['sentence', 2]] },
+  { id: 13, group: 2, title: 'וָו, טֵית וְחוֹלָם — צְלִיל o', badge: 'בֹּ · בּוֹ · ו ט',
+    sub: 'לוֹמְדִים וָו, טֵית וְחוֹלָם חָסֵר וּמָלֵא',
+    newL: ['vav', 'tet'], newV: ['holam', 'holam-male'], focusV: ['holam', 'holam-male'], level: 2,
+    intro: [...vc('holam', 'holam-male'), ...lc('vav', 'tet')],
+    steps: [['intro', 1], ['listen', 4, 'v-o'], ['listen', 3, 'vowel'], ['rows', 2]] },
+  { id: 14, group: 2, title: 'מִלִּים וּמִשְׁפָּטִים עִם חוֹלָם', badge: 'שָׁלוֹם · תּוֹדָה · לִימוֹן',
+    sub: 'תִּרְגּוּל מִלִּים וּמִשְׁפָּטִים עִם חוֹלָם וַחֲזָרָה עַל מָה שֶׁלָּמַדְנוּ',
+    focusV: ['holam', 'holam-male'], level: 4,
+    steps: [['read', 3, 'easy'], ['pick', 3, 'easy'], ['find', 1, 'easy'], ['sentence', 2]] },
+  { id: 15, group: 2, title: 'שׁוּרוּק וְקֻבּוּץ — צְלִיל u', badge: 'בּוּ · בֻּ',
+    sub: 'לוֹמְדִים שׁוּרוּק וְקֻבּוּץ וּמַבְחִינִים בֵּין כָּל 5 הַתְּנוּעוֹת',
+    newV: ['shuruk', 'kubutz'], focusV: ['shuruk', 'kubutz'], level: 3,
+    intro: vc('shuruk', 'kubutz'),
+    steps: [['intro', 1], ['listen', 4, 'v-u'], ['listen', 3, 'vowel'], ['rows', 2]] },
+  { id: 16, group: 2, title: 'מִלִּים עִם שׁוּרוּק וְקֻבּוּץ', badge: 'תּוּת · שׁוּם · תַּפּוּז',
+    sub: 'קוֹרְאִים וּבוֹנִים מִלִּים וּמִשְׁפָּטִים עִם שׁוּרוּק וְקֻבּוּץ',
+    focusV: ['shuruk', 'kubutz'], level: 4,
+    steps: [['sound', 3, 'syl'], ['read', 3, 'easy'], ['build', 2, 'easy'], ['sentence', 2]] },
+  { id: 17, group: 3, title: 'דָּגֵשׁ וְשִׁין־שִׂין — כָּל הָאוֹתִיּוֹת', badge: 'בּ/ב · כּ/כ · פּ/פ · שׁ/שׂ',
+    sub: 'מַשְׁלִימִים אֶת כָּל הָאוֹתִיּוֹת וּמַבְחִינִים בֵּין אוֹת עִם דָּגֵשׁ וּבְלִי',
+    newL: ['vet', 'khaf', 'fe', 'sin'], level: 4,
+    intro: DAGESH_PAIRS.map(([a, b]) => ({ kind: 'dagesh', a, b })),
+    steps: [['intro', 1], ['listen', 4, 'dagesh'], ['listen', 3, 'name'], ['read', 3, 'easy']] },
+  { id: 18, group: 3, title: 'אוֹתִיּוֹת סוֹפִיּוֹת', badge: 'ך ם ן ף ץ',
+    sub: 'מַכִּירִים אֶת 5 הָאוֹתִיּוֹת הַסּוֹפִיּוֹת וּמַשְׁלִימִים אוֹתָן בְּסוֹף מִלָּה',
+    level: 4,
+    intro: lc('khaf-f', 'mem-f', 'nun-f', 'fe-f', 'tsadi-f'),
+    steps: [['intro', 1], ['listen', 4, 'finals'], ['miss', 4, 'finals'], ['find', 1, 'easy']] },
+  { id: 19, group: 3, title: 'חֲזָרָה — כָּל הַתְּנוּעוֹת וְהָאוֹתִיּוֹת', badge: 'a i e o u',
+    sub: 'תַּחֲנַת חֲזָרָה עַל כָּל הָאוֹתִיּוֹת וְכָל 5 הַתְּנוּעוֹת',
+    level: 4,
+    steps: [['listen', 4, 'vowel'], ['read', 3, 'easy'], ['pick', 3, 'easy'], ['sentence', 2]] },
+  { id: 20, group: 3, title: 'שְׁוָא נָח (סוֹגֵר הֲבָרָה)', badge: 'אַרְ·נָב · יַלְ·דָּה',
+    sub: 'לוֹמְדִים שְׁוָא נָח שֶׁעוֹצֵר אֶת הַהֲבָרָה וְקוֹרְאִים מִלִּים עִם שְׁוָא',
+    newV: ['shva'], focusV: ['shva'], level: 3,
+    intro: [
+      { kind: 'pair', open: 'יַ', closed: 'יַלְ', word: 'יַלְדָּה', pic: '👧' },
+      { kind: 'pair', open: 'אַ', closed: 'אַרְ', word: 'אַרְנָב', pic: '🐰' },
+      { kind: 'pair', open: 'פַּ', closed: 'פַּרְ', word: 'פַּרְפַּר', pic: '🦋' },
+      { kind: 'pair', open: 'סַ', closed: 'סַבְ', word: 'סַבְתָּא', pic: '👵' }
+    ],
+    steps: [['intro', 1], ['rows', 2, 'shva-nach'], ['listen', 4, 'shva'], ['read', 3, 'shva']] },
+  { id: 21, group: 3, title: 'שְׁוָא נָע (בַּהַתְחָלָה)', badge: 'דְּ·בַשׁ · נְ·מָ·לָה',
+    sub: 'לוֹמְדִים שְׁוָא נָע בִּתְחִלַּת מִלָּה וְקוֹרְאִים מִלִּים עִם שְׁוָא נָע',
+    focusV: ['shva'], level: 5,
+    intro: [
+      { kind: 'shvaNa', id: 'dalet', word: 'דְּבַשׁ', pic: '🍯' },
+      { kind: 'shvaNa', id: 'nun', word: 'נְמָלָה', pic: '🐜' },
+      { kind: 'shvaNa', id: 'gimel', word: 'גְּלִידָה', pic: '🍦' },
+      { kind: 'shvaNa', id: 'zayin', word: 'זְאֵב', pic: '🐺' }
+    ],
+    steps: [['intro', 1], ['sound', 4, 'shva-na'], ['listen', 3, 'shva'], ['read', 3, 'shva']] },
+  { id: 22, group: 3, title: 'תִּרְגּוּל שְׁוָא — מִלִּים וּמִשְׁפָּטִים', badge: 'פַּרְפַּר · גְּלִידָה',
+    sub: 'מְחַזְּקִים קְרִיאָה וּבְנִיַּת מִלִּים וּמִשְׁפָּטִים עִם שְׁוָא',
+    focusV: ['shva'], level: 5,
+    steps: [['read', 3, 'shva'], ['build', 2, 'long'], ['pick', 3, 'long'], ['sentence', 2]] },
+  { id: 23, group: 3, title: 'חֲטָפִים', badge: 'אֲ · אֱ · אֳ',
+    sub: 'לוֹמְדִים חֲטַף פַּתָּח, חֲטַף סֶגּוֹל וַחֲטַף קָמָץ בְּתוֹךְ מִלִּים',
+    newV: ['hataf-patach', 'hataf-segol', 'hataf-kamatz'], focusV: ['hataf-patach', 'hataf-segol', 'hataf-kamatz'], level: 5,
+    intro: vc('hataf-patach', 'hataf-segol', 'hataf-kamatz'),
+    steps: [['intro', 1], ['read', 4, 'hataf'], ['pick', 3, 'long'], ['sentence', 2]] },
+  { id: 24, group: 3, title: 'פַּתַח גְּנוּבָה — כָּל הַנִּקּוּד שָׁלֵם!', badge: 'תַּפּוּחַ · רוּחַ · יָרֵחַ',
+    sub: 'לוֹמְדִים פַּתַח גְּנוּבָה בְּסוֹף מִלָּה וּמַשְׁלִימִים אֶת כָּל 14 סִימָנֵי הַנִּקּוּד',
+    level: 5,
+    intro: [{ kind: 'word', word: 'תַּפּוּחַ', pic: '🍎' }, { kind: 'word', word: 'רוּחַ', pic: '💨' }, { kind: 'word', word: 'יָרֵחַ', pic: '🌙' }],
+    steps: [['intro', 1], ['read', 4, 'gnuva'], ['find', 1, 'long'], ['sentence', 2]] },
+  { id: 25, group: 4, title: 'מִלִּים אֲרֻכּוֹת וּמִשְׁפָּטִים', badge: 'מְ·נוֹ·רָה · מִשְׁפָּט',
+    sub: 'קוֹרְאִים מִלִּים בְּנוּיוֹת מִכַּמָּה הֲבָרוֹת וּמִשְׁפָּטִים שְׁלֵמִים',
+    level: 6, steps: [['read', 3, 'long'], ['build', 2, 'long'], ['sentence', 3]] },
+  { id: 26, group: 4, title: 'מְבִינִים מָה קוֹרְאִים', badge: 'דָּג ＿ בַּיָּם',
+    sub: 'קוֹרְאִים מִשְׁפָּטִים וּמוֹצְאִים אֶת הַמִּלָּה שֶׁמַּתְאִימָה לַמַּשְׁמָעוּת',
+    level: 7, steps: [['sentence', 2], ['gap', 4], ['pick', 3, 'long']] },
+  { id: 27, group: 4, title: 'סִפּוּרִים קְצָרִים', badge: '📖 סִפּוּר קָצָר',
+    sub: 'קוֹרְאִים סִפּוּר קָצָר שׁוּרָה אַחֲרֵי שׁוּרָה וְעוֹנִים עַל שְׁאֵלָה',
+    level: 8, steps: [['gap', 2], ['story', 2]] },
+  { id: 28, group: 4, title: 'צַעַד רִאשׁוֹן בְּלִי נִקּוּד', badge: 'דֹּב · דוב',
+    sub: 'מַתְחִילִים לִקְרֹא מִלִּים בְּלִי נִקּוּד בְּהַדְרָגָה',
+    level: 9, steps: [['find', 1, 'mix'], ['rows', 2, 'plain'], ['sound', 3, 'plain'], ['pick', 3, 'plain']] },
+  { id: 29, group: 4, title: 'קוֹרְאִים בְּלִי נִקּוּד', badge: 'דג בים · 📖',
+    sub: 'קוֹרְאִים מִלִּים, מִשְׁפָּטִים וְסִפּוּרִים בְּלִי נִקּוּד',
+    level: 9, steps: [['find', 1, 'plain'], ['sentence', 2, 'plain'], ['gap', 3, 'plain'], ['story', 1, 'plain']] },
+  { id: 30, group: 4, title: 'הַעֲשָׁרָה — סִפּוּרִים אֲרֻכִּים', badge: '📚 🔁',
+    sub: 'סִפּוּרִים אֲרֻכִּים בְּנִקּוּד, בְּנִקּוּד חֶלְקִי וּבְקְרִיאָה חוֹזֶרֶת',
+    level: 10, steps: [['reread', 1], ['story', 1, 'long'], ['story', 1, 'part']] }
+];
+(() => {
+  const cL = [], cV = [];
+  SYLLABUS.forEach(u => {
+    (u.newL || []).forEach(x => { if (!cL.includes(x)) cL.push(x); });
+    (u.newV || []).forEach(x => { if (!cV.includes(x)) cV.push(x); });
+    u.cumL = cL.slice(); u.cumV = cV.slice();
+  });
+})();
+const syllabusStartForLevel = n => n <= 1 ? 1 : n === 2 ? 2 : n === 3 ? 9 : n === 4 ? 17 : n === 5 ? 20 : n === 6 ? 25 : n === 7 ? 26 : n === 8 ? 27 : n === 9 ? 28 : 30;
+
 /* ================= LEVELS (the reading path), PARTS, CHECKS, PLACEMENT ================= */
 // act: [screen, variant, example, title, what you do]; lesson / test: [screen, rounds, variant]
 const LEVELS = [
@@ -3457,7 +3699,130 @@ function setLevel(n) {
   if (settings.level >= 4) settings.vowels = ALL_VOWELS.slice();
   saveSettings();
 }
+/* ================= LESSON INTRO (meet new letters, nikud, or rules) ================= */
+ENTER.intro = () => {
+  const title = lesson && lesson.title ? lesson.title : 'הֶכֵּרוּת';
+  $('#inTitle').textContent = title;
+  const g = $('#inGuide'); g.textContent = INS.intro; g.onclick = () => Sound.play([insItem('intro')], g);
+  const box = $('#inCards'); box.innerHTML = '';
+  const cards = (lesson && lesson.introCards && lesson.introCards.length) ? lesson.introCards : lc('alef', 'bet');
+  const next = $('#inNext'); next.classList.remove('main');
+  const nodes = cards.map(c => {
+    const b = el('button', 'inCard');
+    let items = [];
+    if (c.kind === 'letter') {
+      const l = L[c.id];
+      b.appendChild(el('span', 'inBig', l.ch));
+      b.appendChild(el('span', 'inSub', l.name));
+      b.appendChild(el('span', 'inEx', `${l.ex[0]} ${l.ex[1]}`));
+      items = [nameItem(l.id), wordItem({ w: l.ex[0] })];
+    } else if (c.kind === 'vowel') {
+      const v = V[c.id], ch = v.guttural ? 'א' : 'בּ';
+      b.appendChild(el('span', 'inBig', withV(ch, v)));
+      b.appendChild(el('span', 'inSub', v.name));
+      b.appendChild(el('span', 'inEx', `${v.ex[0]} ${v.ex[1]}`));
+      items = [vowelNameItem(v), wordItem({ w: v.ex[0] })];
+    } else if (c.kind === 'dagesh') {
+      const la = L[c.a], lb = L[c.b];
+      b.appendChild(el('span', 'inBig', `${la.ch} · ${lb.ch}`));
+      b.appendChild(el('span', 'inSub', `${la.name} / ${lb.name}`));
+      items = [sylItem(c.a, 'a'), sylItem(c.b, 'a')];
+    } else if (c.kind === 'pair') {
+      b.appendChild(el('span', 'inBig', `${c.open} ← ${c.closed}`));
+      b.appendChild(el('span', 'inSub', c.word));
+      b.appendChild(el('span', 'inEx', c.pic));
+      items = [partItem(c.open), partItem(c.closed), wordItem({ w: c.word })];
+    } else if (c.kind === 'shvaNa') {
+      b.appendChild(el('span', 'inBig', withV(L[c.id].ch, V.shva)));
+      b.appendChild(el('span', 'inSub', c.word));
+      b.appendChild(el('span', 'inEx', c.pic));
+      items = [sylItem(c.id, 'shva'), wordItem({ w: c.word })];
+    } else if (c.kind === 'word') {
+      b.appendChild(el('span', 'inBig', c.word));
+      b.appendChild(el('span', 'inEx', c.pic));
+      items = [wordItem({ w: c.word })];
+    }
+    b.onclick = () => {
+      b.classList.add('read');
+      if (nodes.every(x => x.classList.contains('read'))) next.classList.add('main');
+      Sound.play(items, b);
+    };
+    box.appendChild(b);
+    return b;
+  });
+  next.onclick = () => { Sound.stop(); finish([]); };
+  Sound.play([insItem('intro')], g);
+};
+
+/* ================= SYLLABUS RENDERING & EXECUTION ================= */
+let freeOpen = false;
+function nextSyllabusLesson() {
+  const done = new Set(settings.doneLessons || []);
+  const start = Math.max(1, settings.planStart || 1);
+  return SYLLABUS.find(u => u.id >= start && !done.has(u.id)) || SYLLABUS.find(u => !done.has(u.id)) || SYLLABUS[SYLLABUS.length - 1];
+}
+function startSyllabusLesson(id) {
+  const u = SYLLABUS.find(x => x.id === id) || SYLLABUS[0];
+  lessonScope = { letters: u.cumL, vowels: u.cumV, focusLetters: u.focusL || u.newL || [], focusVowels: u.focusV || [] };
+  runSteps('syllabus', u.steps, { sylId: u.id, title: u.title, introCards: u.intro || [] });
+}
+function renderSyllabus() {
+  const box = $('#syllabus'), fw = $('#freeWrap'), ft = $('#freeToggle');
+  if (!box || !fw || !ft) return;
+  const adult = look() === 'adult';
+  box.style.display = adult ? 'none' : '';
+  fw.classList.toggle('collapsed', !adult && !freeOpen);
+  ft.textContent = freeOpen ? '📚 תִּרְגּוּל חָפְשִׁי לְפִי שְׁלָבִים ▴' : '📚 תִּרְגּוּל חָפְשִׁי לְפִי שְׁלָבִים ▾';
+  ft.setAttribute('aria-expanded', String(adult || freeOpen));
+  ft.onclick = () => { freeOpen = !freeOpen; fw.classList.toggle('collapsed', !freeOpen); ft.textContent = freeOpen ? '📚 תִּרְגּוּל חָפְשִׁי לְפִי שְׁלָבִים ▴' : '📚 תִּרְגּוּל חָפְשִׁי לְפִי שְׁלָבִים ▾'; ft.setAttribute('aria-expanded', String(freeOpen)); };
+  if (adult) { box.innerHTML = ''; return; }
+
+  const done = new Set(settings.doneLessons || []), next = nextSyllabusLesson();
+  box.innerHTML = '';
+  const hero = el('div', 'sylHero');
+  const htop = el('div', 'sylHeroTop');
+  htop.appendChild(el('b', '', 'הַתָּכְנִית שֶׁלָּנוּ'));
+  htop.appendChild(el('span', 'sylCount', `${done.size} / ${SYLLABUS.length}`));
+  hero.appendChild(htop);
+  const bar = el('span', 'bar'), fill = el('i'); fill.style.width = Math.round((done.size / SYLLABUS.length) * 100) + '%'; bar.appendChild(fill);
+  hero.appendChild(bar);
+  hero.appendChild(el('div', 'sylHeroTitle', `שִׁעוּר ${next.id}: ${next.title}`));
+  hero.appendChild(el('div', 'sylHeroSub', next.sub));
+  const hbtns = el('div', 'sylHeroBtns');
+  const goBtn = el('button', 'lessonBtn', `▶ הַשִּׁעוּר הַבָּא · שִׁעוּר ${next.id}`);
+  goBtn.id = 'sylNextBtn';
+  goBtn.onclick = () => startSyllabusLesson(next.id);
+  hbtns.appendChild(goBtn);
+  const startBtn = el('button', 'startLink', '🧭 מֵאֵיפֹה מַתְחִילִים?');
+  startBtn.onclick = () => go('start');
+  hbtns.appendChild(startBtn);
+  hero.appendChild(hbtns);
+  box.appendChild(hero);
+
+  SYLLABUS_GROUPS.forEach(gr => {
+    const gdiv = el('div', 'sylGroup');
+    gdiv.appendChild(el('div', 'sylGroupHead', gr.name));
+    const list = el('div', 'sylList');
+    SYLLABUS.filter(u => u.group === gr.id).forEach(u => {
+      const isDone = done.has(u.id), isNow = u.id === next.id;
+      const item = el('button', 'sylItem' + (isNow ? ' now' : isDone ? ' done' : ''));
+      item.dataset.syl = String(u.id);
+      item.appendChild(el('span', 'sylNum', isDone ? '✓' : String(u.id)));
+      const txt = el('span', 'sylTxt');
+      txt.appendChild(el('b', '', `שִׁעוּר ${u.id} · ${u.title}`));
+      txt.appendChild(el('small', '', u.sub));
+      item.appendChild(txt);
+      if (u.badge) item.appendChild(el('span', 'sylBadge', u.badge));
+      item.onclick = () => startSyllabusLesson(u.id);
+      list.appendChild(item);
+    });
+    gdiv.appendChild(list);
+    box.appendChild(gdiv);
+  });
+}
+
 function renderLevels() {
+  renderSyllabus();
   const box = $('#freeMenu'); box.innerHTML = '';
   const now = curLevel(), adult = look() === 'adult';
   if (adult) box.appendChild(dashboard(now));
@@ -3743,7 +4108,23 @@ function finish(results) {
   runStep();
 }
 function lessonDone() {
-  const l = lesson; lesson = null;
+  const l = lesson; lesson = null; lessonScope = null;
+  if (l.mode === 'syllabus') {
+    const ok = passed(l.results);
+    settings.sinceCheck = (settings.sinceCheck || 0) + 1;
+    if (ok) {
+      if (!settings.doneLessons.includes(l.sylId)) settings.doneLessons.push(l.sylId);
+      const u = SYLLABUS.find(x => x.id === l.sylId);
+      if (u && u.level > curLevel()) { settings.level = u.level; settings.levelSet = true; }
+    }
+    saveSettings();
+    const nx = SYLLABUS.find(x => x.id === l.sylId + 1);
+    return endRound(l.results, ok
+      ? { ins: 'syllabusDone', sub: `שִׁעוּר ${l.sylId}: ${l.title}`,
+          again: nx ? [`▶ שִׁעוּר ${nx.id}: ${nx.title}`, () => startSyllabusLesson(nx.id)] : ['↺ עוֹד פַּעַם', () => startSyllabusLesson(l.sylId)] }
+      : { ins: 'testMore', mark: '🌱', sub: `שִׁעוּר ${l.sylId}: ${l.title}`,
+          again: ['↺ עוֹד פַּעַם', () => startSyllabusLesson(l.sylId)] });
+  }
   if (l.mode === 'place') return placeDone(l.level == null ? PLACE_TOP : l.level, l.scores);
   if (l.mode === 'retest') return retestDone(l);
   if (l.mode === 'final') return finalDone(l);
@@ -3757,9 +4138,10 @@ function lessonDone() {
     again: ['▶ מַתְחִילִים', startLesson] });
 }
 function placeDone(n, scores) {
-  lesson = null; placing = false;
+  lesson = null; placing = false; lessonScope = null;
   // skills not reached are left out: unknown, not zero
   settings.skills = Object.assign({ at: Date.now(), level: n }, scores);
+  settings.planStart = syllabusStartForLevel(n);
   setLevel(n);
   go('placed');
 }
@@ -3796,7 +4178,7 @@ ENTER.start = () => {
     const b = el('button', 'act' + (to === 'check' ? ' check' : ''));
     b.appendChild(el('span', 'big', icon));
     const t = el('span', 'txt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', who)); b.appendChild(t);
-    b.onclick = () => { if (to === 'check') return startPlacement(); setLevel(to); go('home'); };
+    b.onclick = () => { if (to === 'check') return startPlacement(); settings.planStart = syllabusStartForLevel(to); setLevel(to); go('home'); };
     box.appendChild(b);
   });
   Sound.play([insItem('start')], $('#start .guide'));
@@ -4472,7 +4854,7 @@ $('#statsYes').onclick = () => {
   const m = $('#resetMsg'), t = 'נתוני התרגול נמחקו.'; m.textContent = t; if (look() === 'adult') addHelp(m, t);
 };
 // resetting the app: what to clear is chosen after a warning; the parent's recordings are always kept
-const PROGRESS_KEYS = ['learner', 'skills', 'level', 'levelSet', 'passed', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked', 'enrich'];
+const PROGRESS_KEYS = ['learner', 'skills', 'level', 'levelSet', 'passed', 'doneLessons', 'planStart', 'sinceCheck', 'skillLog', 'graduated', 'finalTries', 'whoAsked', 'enrich'];
 $('#resetOpen').onclick = () => { const b = $('#resetBox'); b.style.display = b.style.display === 'none' ? '' : 'none'; };
 $('#resetCancel').onclick = () => { $('#resetBox').style.display = 'none'; };
 async function resetApp(what) {

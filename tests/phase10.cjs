@@ -1,0 +1,111 @@
+// Phase 10: gradual 30-lesson syllabus on the opening page, interactive #intro cards,
+// cumulative lessonScope (without mutating parent Settings), focus weighting, completion, and sync.
+const { load, errors } = require('./harness.cjs');
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
+const J = (w, s) => JSON.parse(w.eval(`JSON.stringify(${s})`));
+const st = (o = {}) => ({ 'shalom-settings': Object.assign({ level: 1, levelSet: true, guided: false }, o) });
+
+(async () => {
+  // 1. Syllabus structure and cumulative unlocking
+  let w = await load(st()), E = s => w.eval(s);
+  ok(E('SYLLABUS.length === 30 && SYLLABUS_GROUPS.length === 4'), '30-lesson syllabus across 4 groups');
+  ok(E('SYLLABUS.every((u, i) => u.id === i + 1 && u.steps.length >= 2)'), 'sequential lesson IDs 1..30 with steps');
+  ok(E('SYLLABUS[0].cumL.length === 4 && SYLLABUS[0].cumV.length === 2'), 'Lesson 1 starts small: 4 letters, 2 nikud (kamatz+patach)');
+  ok(E('SYLLABUS.every(u => !u.intro || u.intro.length <= 5)'), 'all intro screens kept concise (at most 5 cards)');
+  ok(E('SYLLABUS[29].cumL.length === LETTERS.length && SYLLABUS[29].cumV.length === ALL_VOWELS.length'), 'Lesson 30 unlocks all 26 letters and all 14 nikud');
+  ok(E("SYNC_KEYS.includes('doneLessons') && LEAF_KEYS.includes('doneLessons') && PROGRESS_KEYS.includes('doneLessons')"), 'doneLessons synced and tracked in progress');
+
+  // 2. Opening page on kids look: #syllabus visible, #freeWrap collapsed with toggle
+  const syl = w.document.querySelector('#syllabus');
+  const fw = w.document.querySelector('#freeWrap');
+  ok(!!syl && syl.style.display !== 'none', 'kids look shows syllabus on opening page');
+  ok(!!w.document.querySelector('#sylNextBtn') && w.document.querySelectorAll('#syllabus .sylItem').length === 30, 'hero next button and all 30 lesson cards shown');
+  ok(fw.classList.contains('collapsed') && w.document.querySelector('#freeToggle').getAttribute('aria-expanded') === 'false', 'free stage grid starts collapsed behind toggle');
+  w.document.querySelector('#freeToggle').click();
+  ok(!fw.classList.contains('collapsed') && w.document.querySelector('#freeToggle').getAttribute('aria-expanded') === 'true', 'clicking toggle expands free practice stages');
+
+  // 3. Adult look hides #syllabus and keeps #freeMenu expanded
+  let wAd = await load({ 'shalom-adult': true, 'shalom-settings': { level: 4, levelSet: true, learner: { native: 'en', age: 'adult', ui: 'help', g: 'f' } } });
+  ok(wAd.document.querySelector('#syllabus').style.display === 'none' && !wAd.document.querySelector('#freeWrap').classList.contains('collapsed'), 'adult look keeps dashboard & free menu open');
+
+  // 4. Interactive #intro screen & cumulative lessonScope isolation (4 letters in L1, 3 words in L2)
+  E("settings.letters = ['alef', 'bet']; settings.vowels = ['kamatz', 'patach'];");
+  E('startSyllabusLesson(1)');
+  ok(E("current === 'intro' && lesson.mode === 'syllabus' && lesson.sylId === 1"), 'Lesson 1 opens on interactive #intro');
+  ok(w.document.querySelectorAll('#inCards .inCard').length === 4, 'Lesson 1 intro shows 4 letter cards');
+  ok(E("learnedLetters().length === 4 && learnedVowels().length === 2"), 'lessonScope unlocks Lesson 1 letters/vowels during lesson');
+  ok(E("settings.letters.length === 2"), 'parent Settings.letters is untouched by lessonScope');
+  w.document.querySelectorAll('#inCards .inCard').forEach(b => b.click());
+  ok(w.document.querySelector('#inNext').classList.contains('main'), 'tapping all intro cards highlights Continue');
+  w.document.querySelector('#inNext').click();
+  ok(E("current === 'listen' && lesson.i === 1 && lesson.results.length === 0"), 'intro advances to listen without inflating accuracy results');
+  E('finish([true, true, true, true])'); // advance to sound ('letter')
+  let l1SoundOk = true;
+  for (let i = 0; i < 6; i++) {
+    E('sd.q = 0; nextSound()');
+    const opts = [...w.document.querySelectorAll('#sdChoices .opt')].map(b => b.textContent);
+    if (opts.length !== 3 || opts.some(t => !'אבּגס'.includes(t) && !['א', 'בּ', 'ג', 'ס'].includes(t))) l1SoundOk = false;
+  }
+  ok(l1SoundOk, 'Lesson 1 sound (letter) keeps all choices within the 4 learned letters');
+  E('finish([true, true, true])');
+
+  // Lesson 2 easy words are strictly the 3 words built from alef, bet, gimel, samekh + kamatz/patach
+  E('startSyllabusLesson(2)');
+  ok(J(w, "wordPool('easy').map(x => x.w).sort()").join(',') === ['אַבָּא', 'אַגָּס', 'סַבָּא'].sort().join(','), 'Lesson 2 wordPool("easy") yields strictly the 3 first words');
+
+  // 5. Lesson 9 (חירִיק: only a + i unlocked) never offers unlearned vowels (o/u/e) in v-i drill
+  E('startSyllabusLesson(9)');
+  ok(E("current === 'intro'"), 'Lesson 9 starts with intro');
+  E('finish([])'); // v-i right after intro
+  ok(E("current === 'listen' && ls.mode === 'v-i'"), 'Lesson 9 reaches v-i drill');
+  let v9Ok = true;
+  for (let i = 0; i < 10; i++) {
+    E('ls.q = 0; nextListen()');
+    const opts = [...w.document.querySelectorAll('#lsChoices .opt')].map(b => b.textContent);
+    if (opts.length !== 3 || opts.some(t => /[ֵֶֹֻ]|וּ|וֹ/.test(t))) v9Ok = false;
+  }
+  ok(v9Ok, 'Lesson 9 v-i drill contrasts i only against learned kamatz/patach (no e/o/u)');
+
+  // 6. Walk through EVERY ONE of the 30 syllabus lessons and every step cleanly
+  let allWalked = true;
+  for (let id = 1; id <= 30; id++) {
+    let gw = await load(st());
+    gw.eval(`startSyllabusLesson(${id})`);
+    let guard = 0;
+    while (gw.eval('!!lesson') && guard++ < 20) {
+      const scr = gw.eval('current');
+      if (!scr || scr === 'home' || scr === 'end') { allWalked = false; break; }
+      gw.eval(scr === 'intro' ? 'finish([])' : 'finish([true, true])');
+    }
+    if (gw.eval('current !== "end" || !settings.doneLessons.includes(' + id + ') || lessonScope !== null')) {
+      allWalked = false;
+      console.log('FAIL walk lesson', id, gw.eval('current'), gw.eval('settings.doneLessons'), gw.eval('lessonScope'));
+    }
+  }
+  ok(allWalked, 'all 30 syllabus lessons walk through every step, mark doneLessons, and clear lessonScope');
+
+  // 7. Failing (< 75%) does NOT mark lesson complete; passing (>= 75%) advances hero to next lesson
+  let wProg = await load(st());
+  wProg.eval('startSyllabusLesson(1)');
+  wProg.eval('finish([])'); // intro
+  wProg.eval('finish([false, false, false, false])');
+  wProg.eval('finish([false, false, false])');
+  ok(wProg.eval('settings.doneLessons.length === 0'), 'failing a syllabus lesson does not mark it done');
+  wProg.eval('startSyllabusLesson(1)');
+  wProg.eval('finish([])');
+  wProg.eval('finish([true, true, true, true])');
+  wProg.eval('finish([true, true, true])');
+  ok(J(wProg, 'settings.doneLessons').join() === '1', 'passing Lesson 1 records doneLessons=[1]');
+  wProg.eval("go('home')");
+  ok(/שִׁעוּר 2/.test(wProg.document.querySelector('#sylNextBtn').textContent), 'home hero advances to Lesson 2');
+  ok(wProg.document.querySelector('#syllabus .sylItem[data-syl="1"]').classList.contains('done'), 'Lesson 1 card marked done');
+  ok(wProg.document.querySelector('#syllabus .sylItem[data-syl="2"]').classList.contains('now'), 'Lesson 2 card highlighted as current');
+
+  // 8. Voice list contains the two new instructions
+  const vl = J(w, 'voiceList()');
+  ok(!!vl['ins-intro'] && !!vl['ins-syllabusDone'], 'ins-intro and ins-syllabusDone in voiceList()');
+
+  console.log(`phase10: ${pass} passed, ${fail} failed; page errors: ${errors.length}`, errors.slice(0, 5));
+  process.exit(fail || errors.length ? 1 : 0);
+})();
