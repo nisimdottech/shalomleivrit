@@ -93,6 +93,33 @@ const st = (o = {}) => ({ 'shalom-settings': Object.assign({ level: 2, levelSet:
       'ins-finals', 'ins-dagesh', 'ins-vowel', 'ins-shva', 'ins-shvaNa', 'ins-shvaNach', 'ins-missFinals', 'ins-hataf', 'ins-gnuva',
       'word-אגוז', 'word-שלחן', 'word-צהרים', 'word-שבוע'].every(k => !!vl[k]), 'all new voice keys in voiceList()');
 
+  // 11. Hataf-kamatz is never expected in O-sound drills; vav+holam/holam-male renders as ווֹ (never bare וֹ)
+  ok(E("withV('ו', V['holam-male']) === 'ווֹ' && withV('ו', V['holam']) === 'ווֹ'"), 'vav with holam/holam-male renders as ווֹ, not bare וֹ');
+  ok(E("sylLabel('vav', 'o') === 'ווֹ' && !sylLabel('alef', 'o').includes('ֳ')"), 'sylLabel renders ווֹ for vav and excludes hataf-kamatz for O');
+  let noHatafO = true, noBareVavO = true;
+  for (const mode of ['v-o', 'vowel', 'syl']) {
+    E(`roundV = '${mode}'; roundN = 4; go('listen')`);
+    for (let i = 0; i < 60; i++) {
+      E('ls.q = 0; nextListen()');
+      const chs = [...w.document.querySelectorAll('#lsChoices .opt')].map(b => b.textContent);
+      if (chs.some(t => t.includes('ֳ'))) noHatafO = false;
+      if (chs.some(t => t === 'וֹ')) noBareVavO = false;
+    }
+  }
+  E("roundV = null; roundN = 4; go('rows')");
+  for (let i = 0; i < 30; i++) {
+    E(`rw.q = ${i % 3}; nextRow()`);
+    const chs = [...w.document.querySelectorAll('#rwRow .chip')].map(c => c.textContent);
+    if (chs.some(t => t.includes('ֳ'))) noHatafO = false;
+    if (chs.some(t => t === 'וֹ')) noBareVavO = false;
+  }
+  ok(noHatafO, 'listen (v-o/vowel/syl) and rows never expect hataf-kamatz for O sound');
+  ok(noBareVavO, 'listen (v-o/vowel/syl) and rows never display bare וֹ (always ווֹ for vav+o)');
+  ok(E("!soundPool().some(w => w.fc && w.fc.v.id === 'hataf-kamatz')"), 'soundPool excludes hataf-kamatz openings');
+  E("go('mixer'); mx.letter = 'vav'; mx.vowel = 'holam-male'; renderMixer()");
+  ok(w.document.querySelector('#mxCombo').textContent === 'ווֹ', 'mixer displays ווֹ for vav + holam-male');
+  ok([...w.document.querySelectorAll('#mxVowels .vbtn')].every(b => b.textContent !== 'וֹ'), 'mixer vowel bar never shows bare וֹ');
+
   console.log(`phase9: ${pass} passed, ${fail} failed; page errors: ${errors.length}`, errors.slice(0, 5));
   process.exit(fail || errors.length ? 1 : 0);
 })();
