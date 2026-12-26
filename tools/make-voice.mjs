@@ -40,6 +40,13 @@ async function call(url, body) {
 }
 const isAzure = voice => /Neural$/.test(voice);
 const xml = s => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]);
+// words where Azure picks the wrong Hebrew stress (e.g. פיצה as verb piTZA instead of food PItza)
+const AZURE_IPA = [[/פ[ִּ]*יצ[ַָ]?ה/g, 'ˈpi.tsa']];
+const azureSsml = s => {
+  let out = xml(s);
+  for (const [re, ph] of AZURE_IPA) out = out.replace(re, m => `<phoneme alphabet="ipa" ph="${ph}">${m}</phoneme>`);
+  return out;
+};
 let azure = null, azureNext = 0;
 async function azureSynth(text, voice) {
   azure = azure || { key: secret('AZURE_TTS_KEY', '.shalom-azure-key'), region: secret('AZURE_TTS_REGION', '.shalom-azure-region') };
@@ -51,7 +58,7 @@ async function azureSynth(text, voice) {
     headers: { 'Ocp-Apim-Subscription-Key': azure.key, 'Content-Type': 'application/ssml+xml',
       'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'shalom-voice-pack' },
     // a little slower than normal, like the app's default speed for Edge (0.85)
-    body: `<speak version="1.0" xml:lang="he-IL"><voice name="${voice}"><prosody rate="-15%">${xml(text)}</prosody></voice></speak>`
+    body: `<speak version="1.0" xml:lang="he-IL"><voice name="${voice}"><prosody rate="-15%">${azureSsml(text)}</prosody></voice></speak>`
   });
   if (!r.ok) throw new Error(`${r.status} ${await r.text().catch(() => '')}`.trim());
   return Buffer.from(await r.arrayBuffer());
@@ -97,7 +104,8 @@ if (cmd === 'voices') {
   const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'voice-list.json'), 'utf8'));
   const DIR = path.join(OUT, arg);
   fs.mkdirSync(DIR, { recursive: true });
-  const name = t => crypto.createHash('sha1').update(arg + '\n' + t).digest('hex').slice(0, 12) + '.mp3';
+  const hashKey = t => isAzure(arg) && azureSsml(t) !== xml(t) ? azureSsml(t) : t;
+  const name = t => crypto.createHash('sha1').update(arg + '\n' + hashKey(t)).digest('hex').slice(0, 12) + '.mp3';
   const texts = [...new Set(Object.values(list).flat())];
   let made = 0, done = 0;
   for (let i = 0; i < texts.length; i += 2) {

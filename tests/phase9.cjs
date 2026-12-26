@@ -119,6 +119,7 @@ const st = (o = {}) => ({ 'shalom-settings': Object.assign({ level: 2, levelSet:
   E("go('mixer'); mx.letter = 'vav'; mx.vowel = 'holam-male'; renderMixer()");
   ok(w.document.querySelector('#mxCombo').textContent === 'ווֹ', 'mixer displays ווֹ for vav + holam-male');
   ok([...w.document.querySelectorAll('#mxVowels .vbtn')].every(b => b.textContent !== 'וֹ'), 'mixer vowel bar never shows bare וֹ');
+  ok(E("phon('לִבְדֹּק') === 'לבדוק'"), 'phon maps לִבְדֹּק to unpointed לבדוק for livdok pronunciation');
 
   console.log(`phase9: ${pass} passed, ${fail} failed; page errors: ${errors.length}`, errors.slice(0, 5));
   process.exit(fail || errors.length ? 1 : 0);
