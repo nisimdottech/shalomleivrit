@@ -40,8 +40,8 @@ async function call(url, body) {
 }
 const isAzure = voice => /Neural$/.test(voice);
 const xml = s => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]);
-// words where Azure picks the wrong Hebrew stress (e.g. פיצה as verb piTZA instead of food PItza)
-const AZURE_IPA = [[/פ[ִּ]*יצ[ַָ]?ה/g, 'ˈpi.tsa']];
+// words where Azure picks the wrong Hebrew stress (פיצה as verb piTZA instead of food PItza; קמץ as mileil instead of milra)
+const AZURE_IPA = [[/פ[ִּ]*יצ[ַָ]?ה/g, 'ˈpi.tsa'], [/קָ?מָ?ץ/g, 'ka.ˈmats']];
 const azureSsml = s => {
   let out = xml(s);
   for (const [re, ph] of AZURE_IPA) out = out.replace(re, m => `<phoneme alphabet="ipa" ph="${ph}">${m}</phoneme>`);
