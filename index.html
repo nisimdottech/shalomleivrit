@@ -2247,24 +2247,45 @@ function renderMixer() {
 let ls = {}, recentKeys = [];
 const LISTEN_INS = { finals: 'finals', dagesh: 'dagesh', vowel: 'vowel', shva: 'shva' };
 function listenInsKey(m) { return LISTEN_INS[m] || (/^v-/.test(m) ? 'vowel' : 'listen'); }
+function listenCap(m) {
+  const letters = learnedLetters();
+  const lGroups = [...new Set(learnedVowels().map(id => V[id].g))].filter(g => g !== 'shva');
+  let mode = m;
+  if (mode === 'syl' && !lGroups.length) mode = 'name';
+  if (mode === 'finals') return FINALS.length;
+  if (mode === 'shva') {
+    const kl = new Set(letters), ex = SHVA_NACH_PARTS.filter(x => x.letters.every(l => kl.has(l)));
+    return (ex.length >= 3 ? ex : SHVA_NACH_PARTS).length;
+  }
+  if (mode === 'dagesh') return DAGESH_PAIRS.flat().length * (lGroups.length || 5);
+  if (mode === 'vowel') return letters.length * (lGroups.length >= 3 ? lGroups.length : 5);
+  if (/^v-/.test(mode)) return letters.length;
+  return mode === 'name' ? letters.length : letters.length * lGroups.length;
+}
 ENTER.listen = () => {
-  ls = { q: 0, total: takeN(settings.len), results: [], mode: takeV(settings.level <= 1 ? 'name' : 'syl') };
+  const mode = takeV(settings.level <= 1 ? 'name' : 'syl');
+  ls = { q: 0, total: Math.max(1, Math.min(takeN(settings.len), listenCap(mode))), results: [], mode, used: new Set() };
   const ik = listenInsKey(ls.mode), g = $('#listen .guide');
   g.textContent = INS[ik]; g.onclick = () => Sound.play([insItem(ik)], g);
   nextListen(true);
 };
 function weightedPick(cands) {
+  const used = ls.used || (ls.used = new Set());
+  const unused = cands.filter(c => !used.has(c.item.key));
+  const pool = unused.length ? unused : cands;
   const fl = lessonScope && lessonScope.focusLetters;
   const fv = lessonScope && lessonScope.focusVowels;
-  const ws = cands.map(c => {
+  const ws = pool.map(c => {
     const s = stats[c.item.key] || { n: 0, w: 0 };
     const err = (s.w + 0.5) / (s.n + 1);
     const boost = (fl && fl.length && fl.includes(c.id) ? 3 : 1) * (fv && fv.length && c.g && fv.some(v => V[v] && V[v].g === c.g) ? 2.5 : 1);
     return (1 + 4 * err) * boost * (recentKeys.includes(c.item.key) ? 0.08 : 1);
   });
   let r = Math.random() * ws.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < cands.length; i++) { r -= ws[i]; if (r <= 0) return cands[i]; }
-  return cands[cands.length - 1];
+  let pick = pool[pool.length - 1];
+  for (let i = 0; i < pool.length; i++) { r -= ws[i]; if (r <= 0) { pick = pool[i]; break; } }
+  used.add(pick.item.key);
+  return pick;
 }
 function dispVowel(g, id) {
   const ok = v => v.g === g && !v.noQuiz && (!v.guttural || !id || GUTTURALS.includes(id)) && !(id === 'vav' && v.id === 'holam');
@@ -2441,25 +2462,29 @@ function wordPool(v) {
   if (p.length < 3) p = WORDS;
   return p;
 }
-function focusWords(pool) {
-  if (!lessonScope || Math.random() >= 0.7) return pool;
+function focusWords(pool, used = []) {
+  const avail = pool.filter(w => !used.includes(w));
+  const base = avail.length ? avail : pool;
+  if (!lessonScope || Math.random() >= 0.7) return base;
   if (lessonScope.focusVowels && lessonScope.focusVowels.length) {
-    const f = pool.filter(w => w.vowels.some(v => lessonScope.focusVowels.includes(v)));
-    if (f.length >= 3) return f;
+    const f = base.filter(w => w.vowels.some(v => lessonScope.focusVowels.includes(v)));
+    if (f.length >= 1) return f;
   }
   if (lessonScope.focusLetters && lessonScope.focusLetters.length) {
-    const f = pool.filter(w => w.letters.some(l => lessonScope.focusLetters.includes(l)));
-    if (f.length >= 3) return f;
+    const f = base.filter(w => w.letters.some(l => lessonScope.focusLetters.includes(l)));
+    if (f.length >= 1) return f;
   }
-  return pool;
+  return base;
 }
 const readInsKey = v => v === 'hataf' ? 'hataf' : v === 'gnuva' ? 'gnuva' : 'read';
-ENTER.read = () => { rd = { q: 0, total: takeN(settings.readLen), results: [], v: takeV(defaultWordV()) }; nextWord(true); };
+ENTER.read = () => {
+  const v = takeV(defaultWordV());
+  rd = { q: 0, total: Math.max(1, Math.min(takeN(settings.readLen), wordPool(v).length)), results: [], recent: [], v };
+  nextWord(true);
+};
 function pickWord() {
-  const p = wordPool(rd.v), src = focusWords(p);
-  let avail = src.filter(w => !recentWords.includes(w.w));
-  if (!avail.length) avail = src;
-  const w = rnd(avail);
+  const p = wordPool(rd.v);
+  const w = fresh('read', focusWords(p, rd.recent), rd.recent);
   recentWords.push(w.w); if (recentWords.length > Math.max(1, Math.floor(p.length * 0.6))) recentWords.shift();
   return w;
 }
@@ -2627,7 +2652,9 @@ function bareSoundOptions(w) {
   return { target, options: shuffle([target, ...others]) };
 }
 ENTER.sound = () => {
-  sd = { q: 0, total: takeN(6), results: [], recent: [], mode: takeV(settings.level <= 1 ? 'letter' : 'syl') };
+  const mode = takeV(settings.level <= 1 ? 'letter' : 'syl');
+  const pool = mode === 'letter' ? letterPool() : mode === 'plain' ? barePool() : mode === 'shva-na' ? shvaNaPool() : soundPool();
+  sd = { q: 0, total: Math.max(1, Math.min(takeN(6), pool.length)), results: [], recent: [], mode };
   const k = sd.mode === 'letter' ? 'soundLetter' : sd.mode === 'shva-na' ? 'shvaNa' : 'sound', g = $('#sdGuide');
   g.textContent = INS[k]; g.onclick = () => Sound.play([insItem(k)], g);
   nextSound(true);
@@ -2674,7 +2701,14 @@ function nextSound(first) {
 let rw = {};
 // variant 'plain': a row of short words without nikud (syllables without nikud cannot be told apart)
 ENTER.rows = () => {
-  rw = { q: 0, total: takeN(4), results: [], v: takeV(null), recent: [] };
+  const v = takeV(null);
+  let cap = Infinity;
+  if (v === 'plain') cap = Math.max(1, Math.floor(wordPool('easy').filter(w => !MALE_FIX[w.w]).length / 4));
+  else if (v === 'shva-nach') {
+    const kl = new Set(learnedLetters()), ex = SHVA_NACH_PARTS.filter(x => x.letters.every(l => kl.has(l)));
+    cap = Math.max(1, Math.floor((ex.length >= 5 ? ex : SHVA_NACH_PARTS).length / 5));
+  }
+  rw = { q: 0, total: Math.max(1, Math.min(takeN(4), cap)), results: [], v, recent: [], usedV: new Set(), usedL: new Set() };
   const ik = rw.v === 'shva-nach' ? 'shvaNach' : 'rows', g = $('#rows .guide');
   g.textContent = INS[ik]; g.onclick = () => Sound.play([insItem(ik)], g);
   nextRow(true);
@@ -2700,16 +2734,22 @@ function makeRow(kind) {
     return compat.length ? rnd(compat) : VOWELS.find(v => !v.guttural && !v.noQuiz && !(id === 'vav' && v.id === 'holam'));
   };
   if (kind === 'letter' && new Set(vv.map(v => v.g)).size >= 2) {
-    const id = letters[0];
+    const ul = rw.usedL || (rw.usedL = new Set());
+    const id = letters.find(x => !ul.has(x)) || letters[0];
+    ul.add(id);
     const compat = shuffle(vv.filter(v => (!v.guttural || GUTTURALS.includes(id)) && !(id === 'vav' && v.id === 'holam')));
     return (compat.length ? compat : [V.kamatz]).slice(0, 5).map(v => ({ id, v }));
   }
-  if (kind === 'mixed') {
+  const uv = rw.usedV || (rw.usedV = new Set());
+  const nonGut = vv.filter(x => !x.guttural);
+  const freshV = nonGut.filter(x => !uv.has(x.id));
+  if (kind === 'mixed' || !freshV.length) {
     const out = [], seen = new Set(); let g = 0;
     while (out.length < 5 && g++ < 100) { const id = rnd(letters), v = pickV(id), k = id + v.id; if (!seen.has(k)) { seen.add(k); out.push({ id, v }); } }
     return out;
   }
-  const v = rnd(vv.filter(x => !x.guttural)) || V.kamatz;
+  const v = rnd(freshV) || V.kamatz;
+  uv.add(v.id);
   return letters.slice(0, 5).map(id => ({ id, v: id === 'vav' && v.id === 'holam' ? V['holam-male'] : v }));
 }
 function nextRow(first) {
@@ -2750,12 +2790,16 @@ function buildPool(v) {
   let p = wordPool(v).filter(multi); if (p.length >= 3) return p;
   p = wordPool().filter(multi); return p.length >= 3 ? p : WORDS.filter(multi);
 }
-ENTER.build = () => { bd = { q: 0, total: takeN(4), results: [], recent: [], v: takeV(defaultWordV()) }; nextBuild(true); };
+ENTER.build = () => {
+  const v = takeV(defaultWordV());
+  bd = { q: 0, total: Math.max(1, Math.min(takeN(4), buildPool(v).length)), results: [], recent: [], v };
+  nextBuild(true);
+};
 function nextBuild(first) {
   if (bd.q >= bd.total) return finish(bd.results);
   dots($('#bdDots'), bd.total, bd.q);
   const pool = buildPool(bd.v);
-  const w = fresh('build', focusWords(pool), bd.recent); bd.w = w; bd.firstTry = true; bd.idx = 0; bd.misses = 0;
+  const w = fresh('build', focusWords(pool, bd.recent), bd.recent); bd.w = w; bd.firstTry = true; bd.idx = 0; bd.misses = 0;
   const parts = w.s.split('|');
   const spare = [...new Set(pool.flatMap(x => x.s.split('|')))].filter(p => !parts.some(q => plain(q) === plain(p)));
   const pic = $('#bdPic'); pic.innerHTML = picHTML(w.e); pic.onclick = () => Sound.play([wordItem(w)], pic);
@@ -2810,7 +2854,11 @@ const sentItem = x => ({ key: 'sent-' + plain(x.s), cat: 'word', text: x.s, labe
 const sentWordItem = wd => ({ key: 'word-' + plain(wd), cat: 'word', text: wd, label: wd });
 // variant 'plain': the sentence is shown without nikud (full spelling); the recordings stay the same
 const bareSentKey = x => 'km-' + plain(x.s);
-ENTER.sentence = () => { st = { q: 0, total: takeN(3), results: [], recent: [], v: takeV(null) }; nextSentence(true); };
+ENTER.sentence = () => {
+  const v = takeV(null);
+  st = { q: 0, total: Math.max(1, Math.min(takeN(3), sentencePool().length)), results: [], recent: [], v };
+  nextSentence(true);
+};
 function stGuide(k) { const g = $('#stGuide'); g.textContent = INS[k]; g.onclick = () => Sound.play([insItem(k)], g); return g; }
 function nextSentence(first) {
   if (st.q >= st.total) return finish(st.results);
@@ -2883,12 +2931,16 @@ function wordLikeness(a, b) {
   let shared = 0; la.forEach(x => { const i = rest.indexOf(x); if (i >= 0) { shared++; rest.splice(i, 1); } });
   return (la[0] === lb[0] ? 3 : 0) + shared + (la.length === lb.length ? 1 : 0) + a.vowels.filter(v => b.vowels.includes(v)).length * 0.5 + Math.random();
 }
-ENTER.pick = () => { pk = { q: 0, total: takeN(6), results: [], recent: [], v: takeV(defaultWordV()) }; nextPick(true); };
+ENTER.pick = () => {
+  const v = takeV(defaultWordV());
+  pk = { q: 0, total: Math.max(1, Math.min(takeN(6), wordPool(v).length)), results: [], recent: [], v };
+  nextPick(true);
+};
 function nextPick(first) {
   if (pk.q >= pk.total) return finish(pk.results);
   dots($('#pkDots'), pk.total, pk.q);
   const pool = wordPool(pk.v);
-  const w = fresh('pick', focusWords(pool), pk.recent); pk.w = w; pk.firstTry = true; pk.locked = false;
+  const w = fresh('pick', focusWords(pool, pk.recent), pk.recent); pk.w = w; pk.firstTry = true; pk.locked = false;
   const bare = pk.v === 'plain', face = x => bare ? male(x.w) : x.w;
   const near = (pool.length >= 6 ? pool : WORDS).filter(x => plain(x.w) !== plain(w.w) && face(x) !== face(w))
     .map(x => [x, wordLikeness(w, x)]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
@@ -2937,24 +2989,31 @@ function vocabUnit() {
   return null;
 }
 const partnerOf = w => w.of ? WORDS.find(x => x.w === w.of) : WORDS.find(x => x.of === w.w);
-function meaningPool(q) {
+function meaningPool(q, used = []) {
   const all = lookWords();
-  if (lesson && (lesson.mode === 'place' || lesson.mode === 'retest' || lesson.mode === 'final')) return all;
+  const unused = list => list.filter(w => !used.includes(w));
+  if (lesson && (lesson.mode === 'place' || lesson.mode === 'retest' || lesson.mode === 'final')) return unused(all).length ? unused(all) : all;
   const t = vocabUnit(), order = THEME_ORDER[look()];
-  if (!t) return all;
+  if (!t) return unused(all).length ? unused(all) : all;
   const unit = all.filter(w => w.t === t), before = all.filter(w => order.indexOf(w.t) < order.indexOf(t));
   if (q % 3 === 2 && before.length) {
-    const missed = before.filter(w => { const s = stats[meanKey(w)]; return s && s.w > 0 && !wordKnown(w); });
-    return missed.length ? missed : before;
+    const missed = unused(before.filter(w => { const s = stats[meanKey(w)]; return s && s.w > 0 && !wordKnown(w); }));
+    if (missed.length) return missed;
+    const ub = unused(before);
+    if (ub.length) return ub;
   }
-  const open = unit.filter(w => !wordKnown(w));
-  return open.length >= 2 ? open : unit;
+  const open = unused(unit.filter(w => !wordKnown(w)));
+  if (open.length >= 2) return open;
+  const uu = unused(unit);
+  if (uu.length) return uu;
+  const ua = unused(all);
+  return ua.length ? ua : unit;
 }
-ENTER.meaning = () => { mn = { q: 0, total: takeN(6), results: [], recent: [] }; nextMeaning(true); };
+ENTER.meaning = () => { mn = { q: 0, total: Math.max(1, Math.min(takeN(6), lookWords().length)), results: [], recent: [] }; nextMeaning(true); };
 function nextMeaning(first) {
   if (mn.q >= mn.total) return finish(mn.results);
   dots($('#mnDots'), mn.total, mn.q);
-  const w = fresh('meaning', meaningPool(mn.q), mn.recent); mn.w = w; mn.firstTry = true; mn.locked = false;
+  const w = fresh('meaning', meaningPool(mn.q, mn.recent), mn.recent); mn.w = w; mn.firstTry = true; mn.locked = false;
   // the other form first when it has its own picture (👨‍⚕️ / 👩‍⚕️), then words from the same unit, then any
   const seen = new Set([w.e]), others = [], pair = partnerOf(w), all = lookWords();
   [...(pair ? [pair] : []), ...shuffle(all.filter(x => x.t === w.t)), ...shuffle(all)]
@@ -2989,12 +3048,19 @@ function nextMeaning(first) {
 // the cards on one board look alike (same letters, same start), so the picture can be found only by reading the whole word
 const bareKey = w => 'km-' + plain(w.w);
 let fd = {};
-ENTER.find = () => { fd = { q: 0, total: takeN(2), results: [], recent: [], v: takeV(defaultWordV()) }; nextFind(true); };
+ENTER.find = () => {
+  const v = takeV(defaultWordV()), n = v === 'easy' ? 4 : 6;
+  const pool = wordPool(v === 'easy' || v === 'long' ? v : null);
+  fd = { q: 0, total: Math.max(1, Math.min(takeN(2), Math.floor(pool.length / n) || 1)), results: [], recent: [], v };
+  nextFind(true);
+};
 function findBoard(pool, n) {
   const first = fresh('find', pool, fd.recent);
   const out = [first], seen = x => out.some(y => y.e === x.e || plain(y.w) === plain(x.w) || male(y.w) === male(x.w));
-  const near = pool.filter(x => x !== first).map(x => [x, wordLikeness(first, x)]).sort((a, b) => b[1] - a[1]).slice(0, n * 2).map(x => x[0]);
-  for (const x of [...shuffle(near), ...shuffle(pool), ...shuffle(WORDS)]) { if (out.length >= n) break; if (!seen(x)) out.push(x); }
+  const rest = pool.filter(x => x !== first && !fd.recent.includes(x));
+  const near = rest.map(x => [x, wordLikeness(first, x)]).sort((a, b) => b[1] - a[1]).slice(0, n * 2).map(x => x[0]);
+  for (const x of [...shuffle(near), ...shuffle(rest), ...shuffle(pool), ...shuffle(WORDS)]) { if (out.length >= n) break; if (!seen(x)) out.push(x); }
+  out.slice(1).forEach(x => fd.recent.push(x));
   return out;
 }
 function nextFind(first) {
@@ -3092,7 +3158,8 @@ function finalLetterOptions(id) {
   return { target, options: shuffle(used) };
 }
 ENTER.miss = () => {
-  ms = { q: 0, total: takeN(5), results: [], recent: [], v: takeV(defaultWordV()) };
+  const v = takeV(defaultWordV());
+  ms = { q: 0, total: Math.max(1, Math.min(takeN(5), missPool(v).length)), results: [], recent: [], v };
   const ik = ms.v === 'finals' ? 'missFinals' : 'miss', g = $('#miss .guide');
   g.textContent = INS[ik]; g.onclick = () => Sound.play([insItem(ik)], g);
   nextMiss(true);
@@ -3146,7 +3213,7 @@ let gp = {}, recentGaps = [];
 const gapKey = x => 'gap-' + plain(x.full);
 // variant 'plain': sentence and choices without nikud (full spelling); the recordings stay the same
 const bareGapKey = x => 'km-' + gapKey(x);
-ENTER.gap = () => { gp = { q: 0, total: takeN(5), results: [], recent: [], v: takeV(null) }; nextGap(true); };
+ENTER.gap = () => { gp = { q: 0, total: Math.max(1, Math.min(takeN(5), GAPS.length)), results: [], recent: [], v: takeV(null) }; nextGap(true); };
 function nextGap(first) {
   if (gp.q >= gp.total) return finish(gp.results);
   dots($('#gpDots'), gp.total, gp.q);
@@ -3199,7 +3266,7 @@ function formParts(x) {
 }
 const formKey = x => 'form-' + plain(x.s) + (x.k === 'me' ? '-' + addr() : '');
 let fm = {}, recentForms = [];
-ENTER.form = () => { fm = { q: 0, total: takeN(6), results: [], recent: [] }; nextForm(true); };
+ENTER.form = () => { fm = { q: 0, total: Math.max(1, Math.min(takeN(6), formPool().length)), results: [], recent: [] }; nextForm(true); };
 function nextForm(first) {
   if (fm.q >= fm.total) return finish(fm.results);
   dots($('#fmDots'), fm.total, fm.q);
@@ -3250,7 +3317,7 @@ const HESHE = PATTERNS.flatMap(p => p.v.map((v, i) => ({ s: v + ' ' + p.rest, wh
 const heshePhrase = x => ({ key: 'hs-' + plain(x.s), cat: 'word', text: x.s, label: x.s, small: true });
 const whoPic = i => WHO[i][look() === 'adult' ? 1 : 2];
 let hs = {};
-ENTER.heshe = () => { hs = { q: 0, total: takeN(6), results: [], recent: [] }; nextHeshe(true); };
+ENTER.heshe = () => { hs = { q: 0, total: Math.max(1, Math.min(takeN(6), HESHE.length)), results: [], recent: [] }; nextHeshe(true); };
 function nextHeshe(first) {
   if (hs.q >= hs.total) return finish(hs.results);
   dots($('#hsDots'), hs.total, hs.q);
@@ -3292,7 +3359,11 @@ const storyKey = s => 'story-' + s.id;
 function syGuide(text, item) { const g = $('#syGuide'); g.textContent = text; g.onclick = () => Sound.play([item], g); return g; }
 // variant 'plain': lines and question without nikud (full spelling); the recordings stay the same
 const bareStoryKey = s => 'km-' + storyKey(s);
-ENTER.story = () => { sy = { q: 0, total: takeN(2), results: [], recent: [], v: takeV(null) }; nextStory(true); };
+ENTER.story = () => {
+  const v = takeV(null);
+  sy = { q: 0, total: Math.max(1, Math.min(takeN(2), storyPool(v).length)), results: [], recent: [], v };
+  nextStory(true);
+};
 // stage 10's longer stories: 'long' with nikud, 'part' with nikud only where the plain spelling is unclear, 'longplain' without
 const LONG_V = ['long', 'part', 'longplain'];
 const isLong = v => LONG_V.includes(v);
@@ -3425,11 +3496,11 @@ const SYLLABUS = [
     sub: 'מַכִּירִים 4 אוֹתִיּוֹת רִאשׁוֹנוֹת וְשׁוֹמְעִים אוֹתָן בְּמִלִּים',
     newL: ['alef', 'bet', 'gimel', 'samekh'], newV: ['kamatz', 'patach'], level: 1,
     intro: lc('alef', 'bet', 'gimel', 'samekh'),
-    steps: [['intro', 1], ['listen', 8, 'name'], ['sound', 6, 'letter']] },
+    steps: [['intro', 1], ['listen', 4, 'name'], ['sound', 8, 'letter']] },
   { id: 2, group: 1, title: 'קָמָץ וּפַתָּח — מִלִּים רִאשׁוֹנוֹת', badge: 'אַ·בָּא · סַ·בָּא · אַ·גָּס',
     sub: 'מְחַבְּרִים אֶת 4 הָאוֹתִיּוֹת לְקָמָץ וּפַתָּח וְקוֹרְאִים מִלִּים רִאשׁוֹנוֹת',
     level: 2, intro: vc('kamatz', 'patach'),
-    steps: [['intro', 1], ['listen', 8, 'syl'], ['rows', 4], ['read', 6, 'easy']] },
+    steps: [['intro', 1], ['listen', 4, 'syl'], ['rows', 3], ['read', 3, 'easy']] },
   { id: 3, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ד י מ נ',
     sub: 'מוֹסִיפִים 4 אוֹתִיּוֹת חֲדָשׁוֹת וְקוֹרְאִים הֲבָרוֹת בְּקָמָץ וּפַתָּח',
     newL: ['dalet', 'yod', 'mem', 'nun'], level: 2,
@@ -3438,7 +3509,7 @@ const SYLLABUS = [
   { id: 4, group: 1, title: 'מִלִּים רִאשׁוֹנוֹת בְּקָמָץ וּפַתָּח', badge: 'דָּג · יָד · יָם',
     sub: 'קוֹרְאִים וּבוֹנִים מִלִּים רִאשׁוֹנוֹת מִ-8 אוֹתִיּוֹת',
     focusL: ['dalet', 'yod', 'mem', 'nun'], level: 4,
-    steps: [['listen', 6, 'syl'], ['read', 6, 'easy'], ['pick', 6, 'easy'], ['build', 4, 'easy']] },
+    steps: [['listen', 6, 'syl'], ['read', 6, 'easy'], ['pick', 6, 'easy'], ['build', 3, 'easy']] },
   { id: 5, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ל ר פּ ח',
     sub: 'מַכִּירִים עוֹד 4 אוֹתִיּוֹת וּמְתַרְגְּלִים אוֹתָן בְּקָמָץ וּפַתָּח',
     newL: ['lamed', 'resh', 'pe', 'het'], level: 2,
@@ -3503,7 +3574,7 @@ const SYLLABUS = [
     sub: 'מַכִּירִים אֶת 5 הָאוֹתִיּוֹת הַסּוֹפִיּוֹת וּמַשְׁלִימִים אוֹתָן בְּסוֹף מִלָּה',
     level: 4,
     intro: lc('khaf-f', 'mem-f', 'nun-f', 'fe-f', 'tsadi-f'),
-    steps: [['intro', 1], ['listen', 8, 'finals'], ['miss', 8, 'finals'], ['find', 2, 'easy']] },
+    steps: [['intro', 1], ['listen', 5, 'finals'], ['miss', 8, 'finals'], ['find', 2, 'easy']] },
   { id: 19, group: 3, title: 'חֲזָרָה — כָּל הַתְּנוּעוֹת וְהָאוֹתִיּוֹת', badge: 'a i e o u',
     sub: 'תַּחֲנַת חֲזָרָה עַל כָּל הָאוֹתִיּוֹת וְכָל 5 הַתְּנוּעוֹת',
     level: 4,
@@ -3579,7 +3650,7 @@ const LEVELS = [
            ['listen', 'name', '👂 א', 'אֵיזוֹ אוֹת?', 'שׁוֹמְעִים שֵׁם שֶׁל אוֹת, וּמוֹצְאִים אוֹתָהּ'],
            ['sound', 'letter', '🐟 ד', 'אוֹת רִאשׁוֹנָה', 'רוֹאִים תְּמוּנָה, וּמוֹצְאִים בְּאֵיזוֹ אוֹת הִיא מַתְחִילָה'],
            ['listen', 'finals', 'ך ם ן ף ץ', 'אוֹתִיּוֹת סוֹפִיּוֹת', 'שׁוֹמְעִים שֵׁם שֶׁל אוֹת סוֹפִית, וּמוֹצְאִים אוֹתָהּ']],
-    lesson: [['listen', 6, 'name'], ['sound', 6, 'letter'], ['listen', 6, 'finals'], ['listen', 4, 'name']],
+    lesson: [['listen', 6, 'name'], ['sound', 6, 'letter'], ['listen', 5, 'finals'], ['listen', 4, 'name']],
     test: [['listen', 5, 'name'], ['listen', 2, 'finals'], ['sound', 3, 'letter']] },
   { name: 'אוֹת וְנִקּוּד', about: 'כָּל הַנִּקּוּד: קָמָץ וּפַתָּח, חִירִיק, צֵירֵי וְסֶגּוֹל, חוֹלָם, שׁוּרוּק וְקֻבּוּץ',
     acts: [['mixer', null, 'בָּ', 'אוֹת וְנִקּוּד', 'בּוֹחֲרִים אוֹת וְנִקּוּד, וְשׁוֹמְעִים אֵיךְ הֵם נִשְׁמָעִים'],

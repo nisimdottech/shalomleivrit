@@ -106,6 +106,96 @@ const st = (o = {}) => ({ 'shalom-settings': Object.assign({ level: 1, levelSet:
   const vl = J(w, 'voiceList()');
   ok(!!vl['ins-intro'] && !!vl['ins-syllabusDone'], 'ins-intro and ins-syllabusDone in voiceList()');
 
+  // 9. Zero repetition within any exercise step across all 30 syllabus lessons
+  const noRep = J(w, `(() => {
+    const bad = [];
+    for (let id = 1; id <= SYLLABUS.length; id++) {
+      startSyllabusLesson(id);
+      let guard = 0;
+      while (lesson && guard++ < 20) {
+        const scr = current;
+        if (scr === 'listen') {
+          const seen = new Set([ls.cur.target.item.key]);
+          for (let q = 1; q < ls.total; q++) {
+            ls.q = q; nextListen();
+            const k = ls.cur.target.item.key;
+            if (seen.has(k)) bad.push('L' + id + '/listen:' + ls.mode + ':' + k);
+            seen.add(k);
+          }
+        } else if (scr === 'read') {
+          const seen = new Set([rd.w.w]);
+          for (let q = 1; q < rd.total; q++) {
+            rd.q = q; nextWord();
+            if (seen.has(rd.w.w)) bad.push('L' + id + '/read:' + rd.w.w);
+            seen.add(rd.w.w);
+          }
+        } else if (scr === 'pick') {
+          const seen = new Set([pk.w.w]);
+          for (let q = 1; q < pk.total; q++) {
+            pk.q = q; nextPick();
+            if (seen.has(pk.w.w)) bad.push('L' + id + '/pick:' + pk.w.w);
+            seen.add(pk.w.w);
+          }
+        } else if (scr === 'build') {
+          const seen = new Set([bd.w.w]);
+          for (let q = 1; q < bd.total; q++) {
+            bd.q = q; nextBuild();
+            if (seen.has(bd.w.w)) bad.push('L' + id + '/build:' + bd.w.w);
+            seen.add(bd.w.w);
+          }
+        } else if (scr === 'miss') {
+          const seen = new Set([ms.w.w]);
+          for (let q = 1; q < ms.total; q++) {
+            ms.q = q; nextMiss();
+            if (seen.has(ms.w.w)) bad.push('L' + id + '/miss:' + ms.w.w);
+            seen.add(ms.w.w);
+          }
+        } else if (scr === 'sound') {
+          const seen = new Set([sd.w.w]);
+          for (let q = 1; q < sd.total; q++) {
+            sd.q = q; nextSound();
+            if (seen.has(sd.w.w)) bad.push('L' + id + '/sound:' + sd.w.w);
+            seen.add(sd.w.w);
+          }
+        } else if (scr === 'sentence') {
+          const seen = new Set([st.x.s]);
+          for (let q = 1; q < st.total; q++) {
+            st.q = q; nextSentence();
+            if (seen.has(st.x.s)) bad.push('L' + id + '/sentence:' + st.x.s);
+            seen.add(st.x.s);
+          }
+        } else if (scr === 'gap') {
+          const seen = new Set([gp.x.s]);
+          for (let q = 1; q < gp.total; q++) {
+            gp.q = q; nextGap();
+            if (seen.has(gp.x.s)) bad.push('L' + id + '/gap:' + gp.x.s);
+            seen.add(gp.x.s);
+          }
+        } else if (scr === 'story') {
+          const seen = new Set([sy.s.id]);
+          for (let q = 1; q < sy.total; q++) {
+            sy.q = q; nextStory();
+            if (seen.has(sy.s.id)) bad.push('L' + id + '/story:' + sy.s.id);
+            seen.add(sy.s.id);
+          }
+        } else if (scr === 'find') {
+          const seen = new Set(fd.recent.map(x => x.w));
+          for (let q = 1; q < fd.total; q++) {
+            const before = fd.recent.length;
+            fd.q = q; nextFind();
+            for (const x of fd.recent.slice(before)) {
+              if (seen.has(x.w)) bad.push('L' + id + '/find:' + x.w);
+              seen.add(x.w);
+            }
+          }
+        }
+        finish(scr === 'intro' ? [] : [true, true]);
+      }
+    }
+    return bad;
+  })()`);
+  ok(noRep.length === 0, 'zero item repetition within any step across all 30 lessons' + (noRep.length ? ': ' + noRep.slice(0, 8).join(', ') : ''));
+
   console.log(`phase10: ${pass} passed, ${fail} failed; page errors: ${errors.length}`, errors.slice(0, 5));
   process.exit(fail || errors.length ? 1 : 0);
 })();
