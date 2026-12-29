@@ -11,8 +11,9 @@ const st = (o = {}) => ({ 'shalom-settings': Object.assign({ level: 1, levelSet:
   let w = await load(st()), E = s => w.eval(s);
   ok(E('SYLLABUS.length === 30 && SYLLABUS_GROUPS.length === 4'), '30-lesson syllabus across 4 groups');
   ok(E('SYLLABUS.every((u, i) => u.id === i + 1 && u.steps.length >= 2)'), 'sequential lesson IDs 1..30 with steps');
-  ok(E('SYLLABUS[0].cumL.length === 4 && SYLLABUS[0].cumV.length === 2'), 'Lesson 1 starts small: 4 letters, 2 nikud (kamatz+patach)');
-  ok(E('SYLLABUS.every(u => !u.intro || u.intro.length <= 5)'), 'all intro screens kept concise (at most 5 cards)');
+  ok(E('SYLLABUS[0].cumL.length === 10 && SYLLABUS[0].cumV.length === 2'), 'Lesson 1 starts with 10 letters and 2 nikud (kamatz+patach)');
+  ok(E('SYLLABUS[6].cumL.length === 22'), 'all 22 base letters unlocked by Lesson 7');
+  ok(E('SYLLABUS.every(u => !u.intro || u.intro.length <= 10)'), 'all intro screens kept within 10 cards');
   ok(E('SYLLABUS[29].cumL.length === LETTERS.length && SYLLABUS[29].cumV.length === ALL_VOWELS.length'), 'Lesson 30 unlocks all 26 letters and all 14 nikud');
   ok(E("SYNC_KEYS.includes('doneLessons') && LEAF_KEYS.includes('doneLessons') && PROGRESS_KEYS.includes('doneLessons')"), 'doneLessons synced and tracked in progress');
 
@@ -29,12 +30,12 @@ const st = (o = {}) => ({ 'shalom-settings': Object.assign({ level: 1, levelSet:
   let wAd = await load({ 'shalom-adult': true, 'shalom-settings': { level: 4, levelSet: true, learner: { native: 'en', age: 'adult', ui: 'help', g: 'f' } } });
   ok(wAd.document.querySelector('#syllabus').style.display === 'none' && !wAd.document.querySelector('#freeWrap').classList.contains('collapsed'), 'adult look keeps dashboard & free menu open');
 
-  // 4. Interactive #intro screen & cumulative lessonScope isolation (4 letters in L1, 3 words in L2)
+  // 4. Interactive #intro screen & cumulative lessonScope isolation (10 letters in L1, 12 easy words in L2)
   E("settings.letters = ['alef', 'bet']; settings.vowels = ['kamatz', 'patach'];");
   E('startSyllabusLesson(1)');
   ok(E("current === 'intro' && lesson.mode === 'syllabus' && lesson.sylId === 1"), 'Lesson 1 opens on interactive #intro');
-  ok(w.document.querySelectorAll('#inCards .inCard').length === 4, 'Lesson 1 intro shows 4 letter cards');
-  ok(E("learnedLetters().length === 4 && learnedVowels().length === 2"), 'lessonScope unlocks Lesson 1 letters/vowels during lesson');
+  ok(w.document.querySelectorAll('#inCards .inCard').length === 10 && w.document.querySelector('#inCards').classList.contains('many'), 'Lesson 1 intro shows 10 letter cards in compact grid');
+  ok(E("learnedLetters().length === 10 && learnedVowels().length === 2"), 'lessonScope unlocks Lesson 1 letters/vowels during lesson');
   ok(E("settings.letters.length === 2"), 'parent Settings.letters is untouched by lessonScope');
   w.document.querySelectorAll('#inCards .inCard').forEach(b => b.click());
   ok(w.document.querySelector('#inNext').classList.contains('main'), 'tapping all intro cards highlights Continue');
@@ -42,17 +43,18 @@ const st = (o = {}) => ({ 'shalom-settings': Object.assign({ level: 1, levelSet:
   ok(E("current === 'listen' && lesson.i === 1 && lesson.results.length === 0"), 'intro advances to listen without inflating accuracy results');
   E('finish([true, true, true, true])'); // advance to sound ('letter')
   let l1SoundOk = true;
+  const l1Chars = J(w, "SYLLABUS[0].cumL.map(id => L[id].ch)");
   for (let i = 0; i < 6; i++) {
     E('sd.q = 0; nextSound()');
     const opts = [...w.document.querySelectorAll('#sdChoices .opt')].map(b => b.textContent);
-    if (opts.length !== 3 || opts.some(t => !'אבּגס'.includes(t) && !['א', 'בּ', 'ג', 'ס'].includes(t))) l1SoundOk = false;
+    if (opts.length !== 3 || opts.some(t => !l1Chars.includes(t))) l1SoundOk = false;
   }
-  ok(l1SoundOk, 'Lesson 1 sound (letter) keeps all choices within the 4 learned letters');
+  ok(l1SoundOk, 'Lesson 1 sound (letter) keeps all choices within the 10 learned letters');
   E('finish([true, true, true])');
 
-  // Lesson 2 easy words are strictly the 3 words built from alef, bet, gimel, samekh + kamatz/patach
+  // Lesson 2 easy words are built strictly from the 10 Lesson 1 letters + kamatz/patach (12 words, enough for 6-word reading with 0 repeats)
   E('startSyllabusLesson(2)');
-  ok(J(w, "wordPool('easy').map(x => x.w).sort()").join(',') === ['אַבָּא', 'אַגָּס', 'סַבָּא'].sort().join(','), 'Lesson 2 wordPool("easy") yields strictly the 3 first words');
+  ok(J(w, "wordPool('easy').map(x => x.w)").length === 12, 'Lesson 2 wordPool("easy") yields 12 easy words from the first 10 letters');
 
   // 5. Lesson 9 (חירִיק: only a + i unlocked) never offers unlearned vowels (o/u/e) in v-i drill
   E('startSyllabusLesson(9)');

@@ -142,10 +142,13 @@
   html[data-look="adult"] .freeToggle { display: none; }
   html[data-look="adult"] .freeWrap.collapsed #freeMenu { display: flex; }
   .introGrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; max-width: 840px; }
+  .introGrid.many { max-width: 960px; gap: 10px; }
   .inCard { min-width: clamp(128px, 28vw, 180px); background: var(--paper); border: 3px solid var(--line); border-radius: 22px; padding: 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: rise .25s ease both; }
+  .introGrid.many .inCard { min-width: clamp(104px, 20vw, 152px); padding: 8px 10px; border-radius: 18px; }
   .inCard:active { transform: scale(.96); }
   .inCard.read { border-color: var(--good); background: var(--good-soft); }
   .inCard .inBig { font-size: clamp(44px, 10vw, 72px); font-weight: 700; line-height: 1.25; font-family: var(--read); color: var(--accent); }
+  .introGrid.many .inCard .inBig { font-size: clamp(36px, 8vw, 56px); }
   .inCard .inSub { font-size: clamp(17px, 3.8vw, 22px); font-weight: 700; font-family: var(--read); }
   .inCard .inEx { font-size: clamp(18px, 4vw, 24px); color: var(--text2); font-family: var(--read); display: flex; align-items: center; gap: 6px; }
 
@@ -3492,52 +3495,51 @@ const SYLLABUS_GROUPS = [
 const lc = (...ids) => ids.map(id => ({ kind: 'letter', id }));
 const vc = (...ids) => ids.map(id => ({ kind: 'vowel', id }));
 const SYLLABUS = [
-  { id: 1, group: 1, title: 'אוֹתִיּוֹת רִאשׁוֹנוֹת', badge: 'א בּ ג ס',
-    sub: 'מַכִּירִים 4 אוֹתִיּוֹת רִאשׁוֹנוֹת וְשׁוֹמְעִים אוֹתָן בְּמִלִּים',
-    newL: ['alef', 'bet', 'gimel', 'samekh'], newV: ['kamatz', 'patach'], level: 1,
-    intro: lc('alef', 'bet', 'gimel', 'samekh'),
-    steps: [['intro', 1], ['listen', 4, 'name'], ['sound', 8, 'letter']] },
-  { id: 2, group: 1, title: 'קָמָץ וּפַתָּח — מִלִּים רִאשׁוֹנוֹת', badge: 'אַ·בָּא · סַ·בָּא · אַ·גָּס',
-    sub: 'מְחַבְּרִים אֶת 4 הָאוֹתִיּוֹת לְקָמָץ וּפַתָּח וְקוֹרְאִים מִלִּים רִאשׁוֹנוֹת',
+  { id: 1, group: 1, title: 'אוֹתִיּוֹת רִאשׁוֹנוֹת', badge: 'א בּ ג ד י ל מ נ ס פּ',
+    sub: 'מַכִּירִים 10 אוֹתִיּוֹת רִאשׁוֹנוֹת וְשׁוֹמְעִים אוֹתָן בְּמִלִּים',
+    newL: ['alef', 'bet', 'gimel', 'dalet', 'yod', 'lamed', 'mem', 'nun', 'samekh', 'pe'], newV: ['kamatz', 'patach'], level: 1,
+    intro: lc('alef', 'bet', 'gimel', 'dalet', 'yod', 'lamed', 'mem', 'nun', 'samekh', 'pe'),
+    steps: [['intro', 1], ['listen', 8, 'name'], ['sound', 8, 'letter']] },
+  { id: 2, group: 1, title: 'קָמָץ וּפַתָּח — מִלִּים רִאשׁוֹנוֹת', badge: 'אַ·בָּא · דָּג · גָּ·מָל',
+    sub: 'מְחַבְּרִים אֶת 10 הָאוֹתִיּוֹת לְקָמָץ וּפַתָּח וְקוֹרְאִים מִלִּים רִאשׁוֹנוֹת',
     level: 2, intro: vc('kamatz', 'patach'),
-    steps: [['intro', 1], ['listen', 4, 'syl'], ['rows', 3], ['read', 3, 'easy']] },
-  { id: 3, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ד י מ נ',
+    steps: [['intro', 1], ['listen', 8, 'syl'], ['rows', 4], ['read', 6, 'easy']] },
+  { id: 3, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ר ח ה שׁ',
     sub: 'מוֹסִיפִים 4 אוֹתִיּוֹת חֲדָשׁוֹת וְקוֹרְאִים הֲבָרוֹת בְּקָמָץ וּפַתָּח',
-    newL: ['dalet', 'yod', 'mem', 'nun'], level: 2,
-    intro: lc('dalet', 'yod', 'mem', 'nun'),
+    newL: ['resh', 'het', 'he', 'shin'], level: 2,
+    intro: lc('resh', 'het', 'he', 'shin'),
     steps: [['intro', 1], ['listen', 8, 'name'], ['sound', 6, 'letter'], ['rows', 4]] },
-  { id: 4, group: 1, title: 'מִלִּים רִאשׁוֹנוֹת בְּקָמָץ וּפַתָּח', badge: 'דָּג · יָד · יָם',
-    sub: 'קוֹרְאִים וּבוֹנִים מִלִּים רִאשׁוֹנוֹת מִ-8 אוֹתִיּוֹת',
-    focusL: ['dalet', 'yod', 'mem', 'nun'], level: 4,
-    steps: [['listen', 6, 'syl'], ['read', 6, 'easy'], ['pick', 6, 'easy'], ['build', 3, 'easy']] },
-  { id: 5, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ל ר פּ ח',
+  { id: 4, group: 1, title: 'מִלִּים בְּקָמָץ וּפַתָּח', badge: 'פָּ·רָה · נָ·חָשׁ · הַר',
+    sub: 'קוֹרְאִים וּבוֹנִים מִלִּים מִ-14 אוֹתִיּוֹת בְּקָמָץ וּפַתָּח',
+    focusL: ['resh', 'het', 'he', 'shin'], level: 4,
+    steps: [['listen', 6, 'syl'], ['read', 6, 'easy'], ['pick', 6, 'easy'], ['build', 4, 'easy']] },
+  { id: 5, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ת צ כּ ע',
     sub: 'מַכִּירִים עוֹד 4 אוֹתִיּוֹת וּמְתַרְגְּלִים אוֹתָן בְּקָמָץ וּפַתָּח',
-    newL: ['lamed', 'resh', 'pe', 'het'], level: 2,
-    intro: lc('lamed', 'resh', 'pe', 'het'),
+    newL: ['tav', 'tsadi', 'kaf', 'ayin'], level: 2,
+    intro: lc('tav', 'tsadi', 'kaf', 'ayin'),
     steps: [['intro', 1], ['listen', 8, 'name'], ['listen', 6, 'syl'], ['rows', 4]] },
-  { id: 6, group: 1, title: 'קוֹרְאִים וּבוֹנִים עִם 12 אוֹתִיּוֹת', badge: 'סַל · גָּמָל · פָּרָה',
-    sub: 'קוֹרְאִים, בּוֹנִים וּמַשְׁלִימִים מִלִּים מִ-12 אוֹתִיּוֹת',
-    focusL: ['lamed', 'resh', 'pe', 'het'], level: 4,
+  { id: 6, group: 1, title: 'קוֹרְאִים וּבוֹנִים עִם 18 אוֹתִיּוֹת', badge: 'בָּ·צָל · עָ·נָן · נַ·עַל',
+    sub: 'קוֹרְאִים, בּוֹנִים וּמַשְׁלִימִים מִלִּים מִ-18 אוֹתִיּוֹת',
+    focusL: ['tav', 'tsadi', 'kaf', 'ayin'], level: 4,
     steps: [['sound', 6, 'syl'], ['read', 6, 'easy'], ['build', 4, 'easy'], ['miss', 6, 'easy']] },
-  { id: 7, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת', badge: 'ה שׁ ת צ',
-    sub: 'מוֹסִיפִים עוֹד 4 אוֹתִיּוֹת לְ-16 אוֹתִיּוֹת בְּקָמָץ וּפַתָּח',
-    newL: ['he', 'shin', 'tav', 'tsadi'], level: 2,
-    intro: lc('he', 'shin', 'tav', 'tsadi'),
+  { id: 7, group: 1, title: 'עוֹד 4 אוֹתִיּוֹת — כָּל 22 הָאוֹתִיּוֹת', badge: 'ק ז ו ט',
+    sub: 'מוֹסִיפִים אֶת 4 הָאוֹתִיּוֹת הָאַחֲרוֹנוֹת לְ-22 אוֹתִיּוֹת בְּקָמָץ וּפַתָּח',
+    newL: ['kuf', 'zayin', 'vav', 'tet'], level: 2,
+    intro: lc('kuf', 'zayin', 'vav', 'tet'),
     steps: [['intro', 1], ['listen', 8, 'name'], ['sound', 6, 'letter'], ['rows', 4]] },
-  { id: 8, group: 1, title: 'חֲזָרָה — קָמָץ וּפַתָּח', badge: 'נָחָשׁ · בָּצָל · מַתָּנָה',
-    sub: 'קוֹרְאִים מִלִּים וּמִשְׁפָּט רִאשׁוֹן מִ-16 אוֹתִיּוֹת בְּקָמָץ וּפַתָּח',
-    focusL: ['he', 'shin', 'tav', 'tsadi'], level: 4,
+  { id: 8, group: 1, title: 'חֲזָרָה — קָמָץ וּפַתָּח', badge: 'מָ·רָק · סָ·לָט · בָּ·רָק',
+    sub: 'קוֹרְאִים מִלִּים וּמִשְׁפָּט רִאשׁוֹן מִכָּל 22 הָאוֹתִיּוֹת בְּקָמָץ וּפַתָּח',
+    focusL: ['kuf', 'zayin', 'vav', 'tet'], level: 4,
     steps: [['read', 6, 'easy'], ['pick', 6, 'easy'], ['find', 2, 'easy'], ['sentence', 1]] },
   { id: 9, group: 2, title: 'חִירִיק — צְלִיל i', badge: 'בִּ · בִּי',
     sub: 'לוֹמְדִים חִירִיק וּמַבְחִינִים בֵּין a לְ-i',
     newV: ['hirik', 'hirik-male'], focusV: ['hirik', 'hirik-male'], level: 2,
     intro: vc('hirik', 'hirik-male'),
     steps: [['intro', 1], ['listen', 8, 'v-i'], ['rows', 4], ['read', 6, 'easy']] },
-  { id: 10, group: 2, title: 'אוֹתִיּוֹת חֲדָשׁוֹת וּמִלִּים עִם חִירִיק', badge: 'כּ ע ק ז · אִמָּא · מִיץ',
-    sub: 'מוֹסִיפִים 4 אוֹתִיּוֹת חֲדָשׁוֹת וְקוֹרְאִים מִלִּים עִם חִירִיק',
-    newL: ['kaf', 'ayin', 'kuf', 'zayin'], focusV: ['hirik', 'hirik-male'], level: 4,
-    intro: lc('kaf', 'ayin', 'kuf', 'zayin'),
-    steps: [['intro', 1], ['listen', 6, 'name'], ['pick', 6, 'easy'], ['build', 4, 'easy']] },
+  { id: 10, group: 2, title: 'מִלִּים עִם חִירִיק', badge: 'אִמָּא · מִיץ · פִּיל',
+    sub: 'קוֹרְאִים, בּוֹנִים וּמַשְׁלִימִים מִלִּים עִם חִירִיק',
+    focusV: ['hirik', 'hirik-male'], level: 4,
+    steps: [['read', 6, 'easy'], ['pick', 6, 'easy'], ['build', 4, 'easy'], ['miss', 6, 'easy']] },
   { id: 11, group: 2, title: 'צֵירֵי וְסֶגּוֹל — צְלִיל e', badge: 'בֵּ · בֶּ',
     sub: 'לוֹמְדִים צֵירֵי וְסֶגּוֹל וּמַבְחִינִים בֵּין התְּנוּעוֹת שֶׁלָּמַדְנוּ',
     newV: ['tsere', 'segol'], focusV: ['tsere', 'segol'], level: 2,
@@ -3547,10 +3549,10 @@ const SYLLABUS = [
     sub: 'קוֹרְאִים מִלִּים וּמִשְׁפָּטִים עִם a, i וְ-e',
     focusV: ['tsere', 'segol'], level: 4,
     steps: [['sound', 6, 'syl'], ['read', 6, 'easy'], ['build', 4, 'easy'], ['sentence', 4]] },
-  { id: 13, group: 2, title: 'וָו, טֵית וְחוֹלָם — צְלִיל o', badge: 'בֹּ · בּוֹ · ו ט',
-    sub: 'לוֹמְדִים וָו, טֵית וְחוֹלָם חָסֵר וּמָלֵא',
-    newL: ['vav', 'tet'], newV: ['holam', 'holam-male'], focusV: ['holam', 'holam-male'], level: 2,
-    intro: [...vc('holam', 'holam-male'), ...lc('vav', 'tet')],
+  { id: 13, group: 2, title: 'חוֹלָם — צְלִיל o', badge: 'בֹּ · בּוֹ',
+    sub: 'לוֹמְדִים חוֹלָם חָסֵר וּמָלֵא וּמַבְחִינִים בֵּין הַתְּנוּעוֹת שֶׁלָּמַדְנוּ',
+    newV: ['holam', 'holam-male'], focusV: ['holam', 'holam-male'], level: 2,
+    intro: vc('holam', 'holam-male'),
     steps: [['intro', 1], ['listen', 8, 'v-o'], ['listen', 6, 'vowel'], ['rows', 4]] },
   { id: 14, group: 2, title: 'מִלִּים וּמִשְׁפָּטִים עִם חוֹלָם', badge: 'שָׁלוֹם · תּוֹדָה · לִימוֹן',
     sub: 'תִּרְגּוּל מִלִּים וּמִשְׁפָּטִים עִם חוֹלָם וַחֲזָרָה עַל מָה שֶׁלָּמַדְנוּ',
@@ -3784,6 +3786,7 @@ ENTER.intro = () => {
   const g = $('#inGuide'); g.textContent = INS.intro; g.onclick = () => Sound.play([insItem('intro')], g);
   const box = $('#inCards'); box.innerHTML = '';
   const cards = (lesson && lesson.introCards && lesson.introCards.length) ? lesson.introCards : lc('alef', 'bet');
+  box.classList.toggle('many', cards.length > 6);
   const next = $('#inNext'); next.classList.remove('main');
   const nodes = cards.map(c => {
     const b = el('button', 'inCard');
